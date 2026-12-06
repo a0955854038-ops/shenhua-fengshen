@@ -6,8 +6,8 @@ export const BGM_CONFIG = {
   enabled: true, master: 0.5, fade: 1.2,
   // 每一關只用一首曲子（探索、戰鬥、Boss、通關都同一首）；file：可放該關自己的音檔（例：music/stage3.mp3），進那一關才下載，失敗就改用 track 的合成曲
   scenes: {
-    menu: { track: 'xuanjiang', volume: 0.7 }, sandbox: { track: 'zhangu', volume: 0.7 },
-    stage1: { track: 'tianbing', volume: 0.75, file: '' }, stage2: { track: 'kx3', volume: 0.75, file: '' }, stage3: { track: 'leizhen', volume: 0.75, file: '' }, stage4: { track: 'shichao', volume: 0.75, file: '' }, stage5: { track: 'jiuwei', volume: 0.8, file: '' },
+    menu: { track: 'xuanjiang', volume: 0.7, file: 'music/menu.mp3' }, sandbox: { track: 'zhangu', volume: 0.7 },
+    stage1: { track: 'tianbing', volume: 0.75, file: 'music/stage1.mp3' }, stage2: { track: 'kx3', volume: 0.75, file: 'music/stage2.mp3' }, stage3: { track: 'leizhen', volume: 0.75, file: 'music/stage3.mp3' }, stage4: { track: 'shichao', volume: 0.75, file: 'music/stage4.mp3' }, stage5: { track: 'jiuwei', volume: 0.8, file: '' },
     stage6: { track: 'yingzhai', volume: 0.75, file: '' }, stage7: { track: 'jueZhen', volume: 0.75, file: '' }, stage8: { track: 'shabao', volume: 0.75, file: '' }, stage9: { track: 'jianyu', volume: 0.75, file: '' }, stage10: { track: 'tongtian', volume: 0.85, file: '' },
   },
 

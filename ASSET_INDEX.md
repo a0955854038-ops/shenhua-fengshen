@@ -30,3 +30,12 @@
 - 神化楊戩_武器已綁定.glb → yangjian_d；神化哪吒_1_anim.glb → nezha_d；嘯天犬_anim.glb → xiaotian（使用者提供，2026-12-06）。
 - 夔_anim.glb → kui_boss（使用者提供，2026-12-06）。
 - 凡身黃天化_anim.glb、神化黃天化_anim.glb → huangtianhua_h/d（使用者提供，2026-12-06）；八角玉銅錘依使用者設定圖程序化製作。
+
+## 音樂（使用者提供，public/music/）
+| 檔案 | 原檔名 | 用途 |
+|---|---|---|
+| music/menu.mp3 | 封神一念.mp3 | 選角畫面片頭曲 |
+| music/stage1.mp3 | 天降衝突.mp3 | 第一關 |
+| music/stage2.mp3 | 東龍宮.mp3 | 第二關 |
+| music/stage3.mp3 | 灵洞寻踪.mp3 | 第三關 |
+| music/stage4.mp3 | 边关夜鼓.mp3 | 第四關 |
