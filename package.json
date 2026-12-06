@@ -1,0 +1,29 @@
+{
+  "name": "mecha-fengshen",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "《神話封神》— 中國神話 3D 即時動作 RPG（Three.js，瀏覽器／PC＋Android）",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "serve": "node tools/serve.mjs",
+    "check:boundaries": "node tools/check-boundaries.mjs",
+    "test": "python3 tools/fengshen_test.py",
+    "build:artifact": "node tools/build-artifact.mjs",
+    "start": "node server/index.mjs"
+  },
+  "dependencies": {
+    "three": "^0.170.0",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "pixelfx": "github:patch-gg/pixelfx#5294518ce7c72e48b6100a744596e0acf57f2826",
+    "sharp": "^0.35.6",
+    "vite": "^6.0.0"
+  }
+}

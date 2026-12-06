@@ -1,0 +1,32 @@
+# 素材索引
+妖獸、場景、武器（三尖兩刃刀）為程式自製；音效與內建背景音樂為程式即時合成（audio/Bgm.js）。GM 編輯器上傳的自訂音樂只存在使用者瀏覽器，不進專案。
+
+## 角色模型（使用者提供，2026-12-04）
+| 遊戲內檔案 | 原始檔 | 內容 | 來源／授權 | 處理 |
+|---|---|---|---|---|
+| public/models/yangjian_h.glb | 凡身楊戩_3_anim.glb | 人形楊戩＋7 段動畫 | 使用者提供（使用者自行製作／取得，授權由使用者確認） | 貼圖 4096→1024 WebP、量化 |
+| public/models/yangjian_d.glb | 神化楊戩_1_anim.glb | 神化楊戩＋7 段動畫 | 同上 | 同上 |
+| public/models/daji_h.glb | 凡身妲己.glb | 人形妲己（無動畫） | 同上 | 同上 |
+| public/models/daji_d.glb | 神化妲己_3_anim.glb | 九尾天狐＋7 段動畫 | 同上 | 同上 |
+| public/models/nezha_h.glb | 凡身哪吒_anim.glb | 人形哪吒（含火尖槍）＋7 段動畫 | 使用者提供（2026-12-05） | 貼圖 4096→1024 WebP、量化 |
+| public/models/nezha_d.glb | 神化哪吒_武器已綁定.glb | 神化哪吒（劍、長槍綁在手骨）＋7 段動畫＋2 段武器綁定 | 同上 | 同上 |
+| public/models/leizhenzi_h.glb | 凡身雷震子_anim.glb | 人形雷震子＋8 段動畫（含 Fly） | 同上 | 同上 |
+| public/models/leizhenzi_d.glb | 神化雷震子_anim.glb | 神化雷震子（雷翼）＋8 段動畫（含 Fly） | 同上 | 同上 |
+| public/models/villager_m.glb | 村男1.glb | 村男＋4 段動畫 | 同上 | 貼圖 2048→512 WebP、量化 |
+| public/models/villager_f.glb | 村女1.glb | 村女＋5 段動畫 | 同上 | 同上 |
+
+原始檔在 神話封神\素材下載\（不進 Git）。若模型是用 AI 生成或動作庫服務製作，商用前請確認該服務的授權條款並補記在此。
+導入外部素材時，在此記錄：檔案、來源網址、作者、版本、授權、商用、署名義務、處理方式。
+
+## 技能特效（開源，2026-12-05）
+| 遊戲內檔案 | 來源 | 授權 | 處理 |
+|---|---|---|---|
+| public/vfx/vfx_atlas.png | Kenney Particle Pack 1.1（Kenney Vleugels，https://kenney.nl/assets/particle-pack，GitHub 鏡像 https://github.com/Calinou/kenney-particle-pack）挑 16 張 | CC0（公眾領域，可商用，不需標示）；授權文字 public/vfx/KENNEY_LICENSE.txt | tools/build-vfx-atlas.mjs：轉灰階、256px、拼 4×4 |
+| public/vfx/pfx/*.webp、manifest.json | pixelfx 0.3.1（Patch，https://github.com/patch-gg/pixelfx，commit 5294518）挑 18 個特效渲染 | MIT（Copyright (c) 2026 Patch、Hugo Duprez；部分改編自 Sprite Fusion、Hollow Crown，皆 MIT）；授權與 NOTICE 在 public/vfx/pfx/PIXELFX_LICENSE.txt、PIXELFX_NOTICE.txt。Patch Pixel 字型不在 MIT 範圍，**未使用** | tools/build-pixelfx.mjs：去前搖、裁邊、最多 24 幀、無損 WebP；妲己狐火改粉紅、雷震子雷電改金色（pixelfx 調色盤參數） |
+
+## 第四、五關（2026-12-05）
+沒有新增外部素材。地圖（軒轅墳、朝歌）、妖獸（殭屍、骷髏、商軍、妖狐…）、Boss（九頭雉雞精、玉石琵琶精、九尾妖狐）全部是程式碼產生的幾何模型（自製），背景音樂為程式即時合成；之後可換成使用者提供的 GLB。
+- 敖丙：凡身敖炳_anim.glb、神化敖炳_anim.glb（使用者提供，E:\神話封神\動作模型），最佳化後 public/models/aobing_h.glb、aobing_d.glb。
+- 神化楊戩_武器已綁定.glb → yangjian_d；神化哪吒_1_anim.glb → nezha_d；嘯天犬_anim.glb → xiaotian（使用者提供，2026-12-06）。
+- 夔_anim.glb → kui_boss（使用者提供，2026-12-06）。
+- 凡身黃天化_anim.glb、神化黃天化_anim.glb → huangtianhua_h/d（使用者提供，2026-12-06）；八角玉銅錘依使用者設定圖程序化製作。

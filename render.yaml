@@ -1,0 +1,11 @@
+# Render.com 一鍵部署（Blueprint）：New → Blueprint → 選這個 GitHub repo
+services:
+  - type: web
+    name: shenhua-fengshen
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "20"

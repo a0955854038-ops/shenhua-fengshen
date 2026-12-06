@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>神話封神（開發中）</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #140f14; color: #f3ece4; font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
+  #app, #app canvas { position: fixed; inset: 0; display: block; }
+  .ui { position: fixed; z-index: 5; }
+  .noev { pointer-events: none; }
+  /* 左上：返回／暫停＋體力 */
+  #topL { left: max(10px, env(safe-area-inset-left)); top: max(8px, env(safe-area-inset-top)); display: flex; gap: 8px; align-items: flex-start; }
+  .ib { background: #1d141bd9; color: #fff; border: 1px solid #ffffff44; border-radius: 10px; width: 42px; height: 42px; font-size: 20px; display: flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; font-family: inherit; }
+  #stat { background: #1d141bb3; border: 1px solid #ffd9a022; border-radius: 9px; padding: 5px 9px; width: min(230px, 42vw); font-size: 12px; }
+  #stat b { color: #ffd9a0; letter-spacing: 1px; } #foes { float: right; opacity: .75; font-size: 11px; margin-top: 2px; }
+  .bar { height: 9px; background: #ffffff1a; border-radius: 5px; overflow: hidden; margin-top: 4px; } .bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #e8584a, #ffb06a); transition: width .1s; }
+  #hpText { font-size: 10px; opacity: .7; }
+  #fps { right: 10px; top: max(10px, env(safe-area-inset-top)); font: 11px monospace; opacity: .55; padding: 4px; cursor: pointer; }
+  #diag { left: 8px; right: 8px; top: 30%; display: none; white-space: pre-wrap; font: 11px/1.45 monospace; background: #000c; color: #9fffb0; border: 1px solid #9fffb066; border-radius: 8px; padding: 8px; z-index: 30; max-height: 60vh; overflow: auto; }
+  /* 鎖定目標 */
+  #target { left: 50%; top: max(10px, env(safe-area-inset-top)); transform: translateX(-50%); width: min(320px, 50vw); text-align: center; display: none; font-size: 13px; text-shadow: 0 1px 3px #000; }
+  #target .bar i { background: linear-gradient(90deg, #b8322c, #ff7a5a); }
+  #combo { right: 18%; top: 28%; font-size: 30px; font-weight: 900; color: #ffd34a; text-shadow: 0 2px 8px #000c; opacity: 0; transition: opacity .2s; } #combo.show { opacity: 1; }
+  #move { left: 50%; bottom: calc(env(safe-area-inset-bottom) + 92px); transform: translateX(-50%); font-size: 14px; color: #ffe3b0; text-shadow: 0 1px 4px #000; }
+  /* 浮動傷害數字 */
+  #dmgLayer { inset: 0; overflow: hidden; z-index: 4; }
+  .dmg { position: absolute; left: 0; top: 0; font-weight: 900; font-size: 20px; color: #fff; text-shadow: 0 2px 4px #000, 0 0 2px #000; white-space: nowrap; }
+  .dmg.crit { color: #ffd34a; font-size: 26px; } .dmg.hurt { color: #ff6a5a; } .dmg.block { color: #8fd0ff; font-size: 16px; } .dmg.dodge { color: #b8ffb0; font-size: 16px; }
+  #flash { inset: 0; background: radial-gradient(ellipse at center, transparent 50%, #c0202088); opacity: 0; transition: opacity .15s; z-index: 3; } #flash.on { opacity: 1; transition: none; }
+  /* 電腦：技能列與操作提示 */
+  #skillbar { left: 50%; bottom: calc(env(safe-area-inset-bottom) + 14px); transform: translateX(-50%); display: flex; gap: 8px; }
+  .sk { position: relative; width: 62px; height: 62px; border-radius: 12px; background: #1d141bd9; border: 1px solid #ffd9a055; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; overflow: hidden; }
+  .sk::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--cd, 0) * 100%); background: #000a; }
+  .sk b { font-size: 16px; color: #ffd9a0; } .sk i { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 20px; font-weight: 900; z-index: 2; }
+  #help { right: 10px; bottom: calc(env(safe-area-inset-bottom) + 12px); font-size: 11px; line-height: 1.6; opacity: .7; text-align: right; text-shadow: 0 1px 3px #000; }
+  body.touch #skillbar, body.touch #help { display: none; }
+  /* 手機觸控按鈕 */
+  #touch { display: none; } body.touch #touch { display: block; }
+  .tb { position: fixed; z-index: 6; border-radius: 50%; background: #1d141bcc; border: 2px solid #ffd9a066; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; overflow: hidden; touch-action: none; opacity: var(--op, .9); }
+  .tb.down { background: #ffd9a0; color: #1d141b; }
+  .tb::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--cd, 0) * 100%); background: #000a; pointer-events: none; }
+  .tb i { position: absolute; font-style: normal; font-size: 18px; z-index: 2; }
+  #tAtk { width: 86px; height: 86px; right: calc(env(safe-area-inset-right) + 22px); bottom: calc(env(safe-area-inset-bottom) + 22px); font-size: 18px; background: #a8302acc; }
+  #tDodge { width: 58px; height: 58px; right: calc(env(safe-area-inset-right) + 122px); bottom: calc(env(safe-area-inset-bottom) + 16px); }
+  #tJump { width: 54px; height: 54px; right: calc(env(safe-area-inset-right) + 30px); bottom: calc(env(safe-area-inset-bottom) + 122px); }
+  #tBlock { width: 54px; height: 54px; right: calc(env(safe-area-inset-right) + 190px); bottom: calc(env(safe-area-inset-bottom) + 18px); }
+  #tS1 { width: 54px; height: 54px; right: calc(env(safe-area-inset-right) + 118px); bottom: calc(env(safe-area-inset-bottom) + 86px); }
+  #tS2 { width: 54px; height: 54px; right: calc(env(safe-area-inset-right) + 96px); bottom: calc(env(safe-area-inset-bottom) + 150px); }
+  #tS3 { width: 54px; height: 54px; right: calc(env(safe-area-inset-right) + 168px); bottom: calc(env(safe-area-inset-bottom) + 132px); }
+  #tLock { width: 44px; height: 44px; right: calc(env(safe-area-inset-right) + 18px); top: calc(env(safe-area-inset-top) + 40px); font-size: 12px; }
+  /* 疊加畫面 */
+  .ov { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; background: #0a070acc; }
+  .panel { background: #1d141b; border: 1px solid #ffd9a044; border-radius: 14px; padding: 18px 20px; width: min(380px, 88vw); text-align: center; }
+  .panel h2 { margin: 0 0 10px; color: #ffd9a0; }
+  .panel button, .panel a { display: block; width: 100%; box-sizing: border-box; margin: 8px 0 0; padding: 11px; border-radius: 10px; border: 1px solid #ffffff33; background: #2a1f28; color: #fff; font: inherit; font-size: 15px; text-decoration: none; cursor: pointer; }
+  .panel .pri { background: #ffd9a0; color: #1d141b; font-weight: 700; }
+  .panel p { font-size: 13px; opacity: .8; line-height: 1.6; text-align: left; }
+  #clear { left: 50%; top: 22%; transform: translateX(-50%); display: none; background: #1d141be6; border: 2px solid #ffd34a; border-radius: 14px; padding: 12px 20px; text-align: center; }
+  #clear b { font-size: 22px; color: #ffd34a; } #clear button { margin-top: 8px; padding: 8px 14px; border-radius: 9px; border: none; background: #ffd34a; color: #1d141b; font: inherit; font-weight: 700; }
+  #dead { background: #300808aa; } #dead .panel { border-color: #ff6a5a; }
+  /* 神力條與神化 */
+  .pw { margin-top: 3px; } .pw .bar { height: 7px; } .pw .bar i { background: linear-gradient(90deg, #b08a2a, #ffd36a); }
+  .pw.transformed .bar i { background: linear-gradient(90deg, #4f8fff, #bfe6ff); } .pw.cooldown .bar i { background: #6a6a7a; }
+  .pw.ready .bar { box-shadow: 0 0 8px #ffd36a; } #pwText { font-size: 10px; opacity: .85; } .pw.ready #pwText { color: #ffd36a; font-weight: 700; }
+  .tf.ready { border-color: #ffd36a !important; box-shadow: 0 0 14px #ffd36a; animation: tfpulse 0.8s infinite alternate; } @keyframes tfpulse { to { box-shadow: 0 0 4px #ffd36a; } }
+  #tTf { width: 64px; height: 64px; right: calc(env(safe-area-inset-right) + 196px); bottom: calc(env(safe-area-inset-bottom) + 92px); background: #3a2a10cc; color: #ffd36a; }
+  .tb.cam { width: 40px; height: 40px; font-size: 18px; top: calc(env(safe-area-inset-top) + 40px); }
+  #tRotL { right: calc(env(safe-area-inset-right) + 162px); } #tRotR { right: calc(env(safe-area-inset-right) + 116px); } #tZin { right: calc(env(safe-area-inset-right) + 70px); top: calc(env(safe-area-inset-top) + 88px); } #tZout { right: calc(env(safe-area-inset-right) + 18px); top: calc(env(safe-area-inset-top) + 88px); }
+  #tLock { right: calc(env(safe-area-inset-right) + 70px) !important; top: calc(env(safe-area-inset-top) + 40px) !important; }
+  #banner { left: 50%; top: 30%; transform: translate(-50%, -50%) scale(.8); font-size: clamp(22px, 4vw, 38px); font-weight: 900; letter-spacing: 4px; color: #ffe3a0; text-shadow: 0 0 18px #ffb84a, 0 2px 4px #000; opacity: 0; transition: all .25s; white-space: nowrap; } #banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .dmg.skillname { color: #ffe3a0; font-size: 18px; }
+  body.divine #stat { border-color: #8fd0ff66; } body.divine .sk { border-color: #8fd0ff88; }
+  .sk.tf { cursor: pointer; pointer-events: auto; color: #ffd36a; }
+  /* 神化鍵：神力滿才浮出；神化技能鍵：神化時浮出 */
+  .tb.float { transform: scale(0); opacity: 0; pointer-events: none; transition: transform .35s cubic-bezier(.3,1.7,.5,1), opacity .2s; }
+  .tb.float.show { transform: scale(var(--ts, 1)); opacity: 1; pointer-events: auto; }
+  .sk.float { display: none; } .sk.float.show { display: flex; animation: popin .4s cubic-bezier(.3,1.7,.5,1); }
+  @keyframes popin { 0% { transform: scale(0) translateY(24px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+  .pop { animation: popin .45s cubic-bezier(.3,1.7,.5,1); }
+  body.divine [data-skill] { border-color: #ffd36a !important; background: #3a2a10e0; color: #ffe3a0; }
+  /* 直式手機：鏡頭與鎖定鍵改成右側直排，不擋到狀態面板 */
+  @media (orientation: portrait) {
+    .tb.cam, #tLock { right: calc(env(safe-area-inset-right) + 10px) !important; width: 42px; height: 42px; }
+    #tLock { top: calc(env(safe-area-inset-top) + 36px) !important; }
+    #tRotL { top: calc(env(safe-area-inset-top) + 86px); } #tRotR { top: calc(env(safe-area-inset-top) + 134px); }
+    #tZin { top: calc(env(safe-area-inset-top) + 182px); } #tZout { top: calc(env(safe-area-inset-top) + 230px); }
+    #stat { width: min(230px, 58vw); }
+  }
+
+  /* 角色選擇 */
+  #select { position: fixed; inset: 0; z-index: 25; display: none; align-items: flex-end; justify-content: flex-start; pointer-events: none; background: linear-gradient(90deg, #0a070ad9 0%, #0a070a80 45%, transparent 70%); }
+  body.menu #select { display: flex; }
+  .selp { pointer-events: auto; margin: 0 0 max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); width: min(500px, 92vw); }
+  .selp h1 { margin: 0; font-size: clamp(26px, 5vw, 40px); letter-spacing: 6px; color: #ffd9a0; text-shadow: 0 0 18px #ff9a4a88; }
+  .selp h3 { margin: 2px 0 12px; font-weight: 400; font-size: 14px; opacity: .85; letter-spacing: 2px; }
+  #selCards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .card.locked { opacity: .5; cursor: not-allowed; filter: grayscale(.7); } .card.locked i { background: #555; }
+  .card { flex: 1; text-align: left; background: #1d141be6; border: 2px solid #ffffff22; border-radius: 12px; padding: 10px 11px; color: #f3ece4; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
+  .card.on { border-color: var(--c); box-shadow: 0 0 16px var(--c); }
+  .card i { font-style: normal; font-size: 22px; width: 36px; height: 36px; border-radius: 50%; background: var(--c); color: #1d141b; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+  .card b { font-size: 20px; color: var(--c); } .card small { font-size: 11px; opacity: .75; } .card span { font-size: 11.5px; line-height: 1.45; opacity: .85; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } .card em { font-style: normal; font-size: 11px; color: #ffe3a0; }
+  #selStart { pointer-events: auto; margin-top: 12px; width: 100%; padding: 13px; border-radius: 11px; border: none; background: #ffd9a0; color: #1d141b; font: inherit; font-size: 17px; font-weight: 900; letter-spacing: 4px; cursor: pointer; }
+  #selStages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  .stg { background: #1d141be6; border: 2px solid #ffffff22; border-radius: 10px; padding: 7px 6px; color: #f3ece4; font: inherit; font-size: 12.5px; line-height: 1.35; cursor: pointer; }
+  .stg.on { border-color: #ffd9a0; color: #ffd9a0; box-shadow: 0 0 12px #ffd9a088; } .stg.locked { opacity: .45; cursor: not-allowed; } .stg small { display: block; font-size: 10.5px; opacity: .7; }
+  @media (max-width: 600px) { .stg { font-size: 11px; padding: 5px 3px; } .stg small { font-size: 9.5px; } }
+  #coopOpen { pointer-events: auto; margin-top: 8px; width: 100%; padding: 10px; border-radius: 11px; border: 1px solid #ffd9a088; background: rgba(40,28,36,.85); color: #ffd9a0; font: inherit; font-size: 15px; cursor: pointer; }
+  #coop { z-index: 40; } .coopP { max-width: 420px; } .coopTip { font-size: 13px; opacity: .8; } .coopRow { display: flex; gap: 8px; margin-top: 10px; } .coopRow input { flex: 1; padding: 10px; border-radius: 9px; border: 1px solid #ffd9a066; background: #1d141b; color: #fff; font: inherit; font-size: 18px; letter-spacing: 3px; text-transform: uppercase; }
+  #coopList { margin: 10px 0; padding-left: 22px; font-size: 15px; line-height: 1.8; } #coopWait { text-align: center; opacity: .8; margin: 8px 0; } #coopStatus { font-size: 12.5px; opacity: .85; min-height: 18px; } .coopRoom b { font-size: 20px; letter-spacing: 3px; color: #ffd34a; }
+  #coopBadge { display: none; position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 30; background: rgba(20,40,60,.8); color: #9ae0ff; padding: 4px 12px; border-radius: 12px; font-size: 12px; pointer-events: none; }
+  #selStart:disabled { opacity: .5; } #selLoad { font-size: 12px; opacity: .75; margin-top: 6px; min-height: 16px; }
+  @media (orientation: portrait) { .card span { display: none; } #select { background: linear-gradient(0deg, #0a070ae6 0%, #0a070a80 40%, transparent 65%); } }
+  body.menu #topL, body.menu #touch, body.menu #skillbar, body.menu #help, body.menu #fps, body.menu #move { display: none !important; }
+  /* 劇情：過場時隱藏操作 UI；對話框；任務目標；Boss 血條；關卡結算 */
+  body.cutscene #topL, body.cutscene #obj, body.cutscene #touch, body.cutscene #skillbar, body.cutscene #help, body.cutscene #move, body.cutscene #combo, body.cutscene #target { display: none !important; }
+  body.cutscene::before, body.cutscene::after { content: ""; position: fixed; left: 0; right: 0; height: 7vh; background: #000; z-index: 4; pointer-events: none; }
+  body.cutscene::before { top: 0; } body.cutscene::after { bottom: 0; }
+  #dlg { left: 50%; bottom: calc(env(safe-area-inset-bottom) + 9vh); transform: translateX(-50%); width: min(720px, 92vw); display: none; background: #140d12ee; border: 1px solid #ffd9a066; border-radius: 12px; padding: 12px 16px 10px; z-index: 22; cursor: pointer; }
+  #dlg.show { display: block; animation: popin .25s; } #dlg.r { border-color: #ff9ac088; } #dlg.r #dlgName { color: #ff9ac0; }
+  #dlgName { font-weight: 900; color: #ffd9a0; font-size: 15px; letter-spacing: 2px; } #dlgText { font-size: clamp(15px, 2.2vw, 18px); line-height: 1.6; margin-top: 4px; } #dlg small { display: block; text-align: right; font-size: 11px; opacity: .5; }
+  #obj { left: max(10px, env(safe-area-inset-left)); top: calc(max(8px, env(safe-area-inset-top)) + 92px); display: none; background: #1d141bb3; border-left: 3px solid #ffd36a; padding: 5px 10px; font-size: 13px; color: #ffe3a0; border-radius: 0 8px 8px 0; max-width: 60vw; }
+  #boss { left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%); width: min(520px, 60vw); display: none; text-align: center; text-shadow: 0 1px 3px #000; }
+  #boss .bar { height: 12px; border: 1px solid #ff9ac066; } #boss .bar i { background: linear-gradient(90deg, #a0204a, #ff7ab0); } #bossName { font-weight: 900; color: #ffb0d0; letter-spacing: 2px; font-size: 14px; } #bossPhase { font-size: 11px; color: #ff6a8a; }
+  body:has(#boss[style*="block"]) #target { display: none !important; }
+  #stageClear .panel { border-color: #ffd34a; } #stageClear h2 { font-size: 26px; letter-spacing: 4px; } #stageClear td { padding: 3px 8px; font-size: 14px; } #stageClear table { margin: 6px auto 4px; }
+  @media (orientation: portrait) { #obj { top: calc(max(8px, env(safe-area-inset-top)) + 96px); } #boss { top: calc(env(safe-area-inset-top) + 100px); width: 80vw; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="ui noev" id="dmgLayer"></div>
+<div class="ui noev" id="flash"></div>
+<div class="ui" id="topL">
+  <button class="ib" id="btnPause" title="暫停（Esc）">☰</button>
+  <div id="stat" class="noev"><b id="formName">楊戩・人形</b><span id="foes"></span><div class="bar"><i id="hpFill"></i></div><span id="hpText"></span>
+    <div class="pw" id="pw"><div class="bar"><i id="pwFill"></i></div><span id="pwText"></span></div></div>
+</div>
+<div class="ui" id="fps"></div>
+<div class="ui noev" id="diag"></div>
+<div class="ui noev" id="target"><span id="tName"></span><div class="bar"><i id="tFill"></i></div></div>
+<div class="ui noev" id="combo"></div>
+<div class="ui noev" id="move"></div>
+<div class="ui noev" id="skillbar">
+  <div class="sk" data-skill="0"><b>1</b><span class="sn">裂步突刺</span><i></i></div>
+  <div class="sk" data-skill="1"><b>2</b><span class="sn">迴旋斬</span><i></i></div>
+  <div class="sk" data-skill="2"><b>3</b><span class="sn">氣勁波</span><i></i></div>
+  <div class="sk" data-dodge><b>Shift</b>閃避<i></i></div>
+  <div class="sk tf float" data-btn="transform"><b>G</b>神化</div>
+</div>
+<div class="ui noev" id="help">點畫面鎖定滑鼠・移動滑鼠轉鏡頭・Z/C 旋轉・滾輪／+ - 縮放<br>WASD 移動（持續移動自動奔跑）・左鍵／J 普攻（連按三段）<br>右鍵／K 格擋・Shift 閃避・空白 跳躍・1/2/3 技能・G 神化・Tab 鎖定・Esc 暫停</div>
+<div id="touch">
+  <div class="tb" id="tAtk" data-btn="attack">攻擊</div>
+  <div class="tb" id="tDodge" data-btn="dodge" data-dodge>閃避<i></i></div>
+  <div class="tb" id="tJump" data-btn="jump">跳</div>
+  <div class="tb" id="tBlock" data-btn="block" data-hold>格擋</div>
+  <div class="tb" id="tS1" data-btn="s1" data-skill="0"><span class="sn">突刺</span><i></i></div>
+  <div class="tb" id="tS2" data-btn="s2" data-skill="1"><span class="sn">迴旋</span><i></i></div>
+  <div class="tb" id="tS3" data-btn="s3" data-skill="2"><span class="sn">氣波</span><i></i></div>
+  <div class="tb" id="tLock" data-btn="lock">鎖定</div>
+  <div class="tb tf float" id="tTf" data-btn="transform">神化</div>
+  <div class="tb cam" id="tRotL" data-btn="rotL" data-hold>⟲</div><div class="tb cam" id="tRotR" data-btn="rotR" data-hold>⟳</div>
+  <div class="tb cam" id="tZin" data-btn="zoomIn" data-hold>＋</div><div class="tb cam" id="tZout" data-btn="zoomOut" data-hold>－</div>
+</div>
+<div class="ui noev" id="banner"></div>
+<div class="ui noev" id="obj"></div>
+<div class="ui noev" id="boss"><span id="bossName"></span><div class="bar"><i id="bossFill"></i></div><span id="bossPhase"></span></div>
+<div class="ui" id="dlg"><div id="dlgName"></div><div id="dlgText"></div><small>點擊／Enter 繼續 ▶</small></div>
+<div id="select"><div class="selp"><h1>神話封神</h1><h3 id="selSub">第一關・妖亂村口　—　選擇角色</h3><div id="selCards"></div><div id="selStages"></div><button id="selStart" disabled>開始第一關</button><button id="coopOpen">🌐 多人連線（最多 4 人）</button><div id="selLoad">模型載入中…</div></div></div>
+<div class="ov" id="coop"><div class="panel coopP"><h2>多人連線</h2>
+  <p class="coopTip">最多 4 人一起闖關。房主（最早進房的人）選關卡並開始，其他人選好自己的角色後等待。</p>
+  <div id="coopOut"><button class="pri" id="coopCreate">建立房間</button><div class="coopRow"><input id="coopCode" maxlength="8" placeholder="輸入房號" autocomplete="off"><button id="coopJoin">加入</button></div></div>
+  <div id="coopIn" style="display:none"><div class="coopRoom">房號：<b id="coopRoomCode"></b>（把房號告訴朋友）</div><ol id="coopList"></ol>
+    <button class="pri" id="coopStart">開始連線</button><div id="coopWait">等待房主開始…（可以先換角色）</div><button id="coopLeave">離開房間</button></div>
+  <p id="coopStatus"></p><button id="coopClose">關閉</button></div></div>
+<div id="coopBadge"></div>
+<div class="ov" id="stageClear"><div class="panel"><h2 id="scTitle">第一關 完成！</h2><p style="text-align:center" id="scDesc">九尾天狐的妖氣散去，村子恢復了平靜。</p>
+  <table><tr><td>通關時間</td><td id="scTime"></td></tr><tr><td>最佳紀錄</td><td id="scBest"></td></tr><tr><td>擊破妖獸</td><td id="scKills"></td></tr></table>
+  <button class="pri" id="scNext" style="display:none">下一關</button><button id="scRetry">再挑戰一次</button><button id="scSelect">選擇角色</button></div></div>
+<div class="ui" id="clear"><b>測試場景清空！</b><div style="font-size:12px;opacity:.8">妖獸全數擊破（神魂碎片、Boss 將於 P4／P5 加入）</div><button id="cReset">再來一次（R）</button></div>
+<div class="ov" id="pause"><div class="panel"><h2>暫停</h2>
+  <p>《神話封神》開發中。第一關：救下被妖獸追殺的村民，前往後山天壇擊敗神化妲己。神力滿按 G 神化（60 秒）。</p>
+  <button class="pri" id="pResume">繼續</button><button id="pReset">重新開始（R）</button><button id="pSelect">更換角色</button><a href="./gm.html" target="_blank" rel="noopener">GM 編輯器（數值／動作／音樂／特效）</a><button id="pSafe">安全顯示模式（畫面異常時用）</button><button id="pDiag">顯示除錯資訊</button></div></div>
+<div class="ov" id="dead"><div class="panel"><h2>力竭倒下</h2><p style="text-align:center">3 秒後於村口重生</p></div></div>
+<script type="module" src="/src/fengshen/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>神話封神 GM 編輯器</title>
+<style>
+  :root { --bg: #140f14; --panel: #1d141b; --line: #ffffff1f; --gold: #ffd9a0; --text: #f3ece4; --mut: #f3ece499; --hot: #ff9a6a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; font-size: 14px; }
+  header { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; background: #1d141bf2; border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
+  header h1 { margin: 0 12px 0 0; font-size: 18px; color: var(--gold); letter-spacing: 3px; }
+  header .sp { flex: 1; }
+  button, .btn { background: #2a1f28; color: var(--text); border: 1px solid #ffffff33; border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer; text-decoration: none; display: inline-block; }
+  button:hover, .btn:hover { border-color: var(--gold); } .pri { background: var(--gold); color: #1d141b; font-weight: 800; border-color: var(--gold); } .warn { border-color: #ff6a5a88; color: #ffb0a0; }
+  #status { font-size: 12px; color: var(--mut); } #status.dirty { color: var(--hot); font-weight: 700; }
+  .wrap { display: flex; min-height: calc(100% - 56px); }
+  nav { width: 200px; flex: none; border-right: 1px solid var(--line); padding: 10px 8px; position: sticky; top: 56px; align-self: flex-start; }
+  nav button { display: block; width: 100%; text-align: left; margin: 0 0 4px; background: transparent; border-color: transparent; }
+  nav button.on { background: #2a1f28; border-color: var(--gold); color: var(--gold); } nav .grp { font-size: 11px; color: var(--mut); margin: 10px 6px 4px; letter-spacing: 2px; }
+  nav button i { font-style: normal; color: var(--hot); margin-left: 4px; }
+  main { flex: 1; padding: 14px 18px 60px; min-width: 0; }
+  main h2 { margin: 0 0 4px; color: var(--gold); } main .desc { color: var(--mut); margin: 0 0 12px; font-size: 13px; line-height: 1.6; }
+  fieldset { border: 1px solid var(--line); border-radius: 10px; margin: 0 0 10px; padding: 8px 12px 10px; } legend { color: var(--gold); padding: 0 6px; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; }
+  label.f { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--mut); } label.f.chg span { color: var(--hot); } label.f.chg span::after { content: " ●"; }
+  input, select { background: #0f0a0e; color: var(--text); border: 1px solid #ffffff2a; border-radius: 6px; padding: 5px 7px; font: inherit; width: 100%; }
+  input[type=color] { padding: 1px; height: 30px; } input[type=checkbox] { width: auto; } input[type=range] { padding: 0; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; } .row > * { width: auto; }
+  .tuple { display: flex; gap: 4px; align-items: center; margin: 2px 0; } .tuple select { width: 110px; } .tuple input { width: 80px; } .tuple button { padding: 3px 8px; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 460px); gap: 16px; align-items: start; }
+  .sticky { position: sticky; top: 70px; }
+  canvas.view { width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; border: 1px solid var(--line); background: #0b080b; display: block; }
+  table { border-collapse: collapse; width: 100%; } td, th { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; } th { color: var(--mut); font-weight: 400; font-size: 12px; }
+  .chip { display: inline-block; padding: 1px 7px; border-radius: 9px; font-size: 11px; background: #ffffff14; }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; margin-right: 10px; font-size: 12px; } .legend b { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  @media (max-width: 860px) { .wrap { flex-direction: column; } nav { width: auto; position: static; display: flex; flex-wrap: wrap; gap: 4px; } nav .grp { width: 100%; } nav button { width: auto; } .two { grid-template-columns: 1fr; } .sticky { position: static; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>神話封神 GM 編輯器</h1>
+  <button class="pri" id="bSave">儲存並套用</button>
+  <button id="bRevert">放棄未儲存修改</button>
+  <button id="bResetTab" class="warn">此頁恢復預設</button>
+  <span id="status"></span>
+  <span class="sp"></span>
+  <a class="btn" href="./index.html?start=1" target="fengshen-game">開啟遊戲・第一關</a>
+  <a class="btn" href="./index.html?mode=sandbox" target="fengshen-game">測試場</a>
+  <button id="bExport">匯出</button><button id="bImport">匯入</button><input type="file" id="fImport" accept=".json" hidden>
+  <button id="bResetAll" class="warn">全部恢復預設</button>
+</header>
+<div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
+<script type="module" src="/src/gm/gm.js"></script>
+</body>
+</html>
