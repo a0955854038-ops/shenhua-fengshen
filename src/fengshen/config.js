@@ -94,7 +94,7 @@ export const FS_SPAWNS = [
 // 第一關 Boss：神化妲己（九尾天狐）
 export const FS_BOSS = {
   daji: {
-    name: '神化妲己・九尾天狐', hp: 4200, atk: 26, def: 8, speed: 3.4, radius: 1.1, height: 3.6, aggro: 40,
+    name: '神化妲己・九尾天狐', hp: 5700, atk: 26, def: 8, speed: 3.4, radius: 1.1, height: 3.6, aggro: 40,
     poise: 0.07, stagger: 1.6,                      // 累積傷害達最大體力 7% → 破防踉蹌 1.6 秒
     phase2: { name: '九尾怒焰', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['imp', -8, -128], ['imp', 8, -128], ['wisp', 0, -124]] },
     moves: {
@@ -107,7 +107,7 @@ export const FS_BOSS = {
   },
   // 第二關：東海三太子敖丙（程序化長龍）
   aobing: {
-    name: '東海三太子・敖丙', model: 'aobing_d', hp: 5200, atk: 28, def: 9, speed: 3.6, radius: 1.4, height: 3.8, aggro: 50, keep: 4.5, color: '#7ad8ff', warn: '#3a8aff',
+    name: '東海三太子・敖丙', model: 'aobing_d', hp: 7000, atk: 28, def: 9, speed: 3.6, radius: 1.4, height: 3.8, aggro: 50, keep: 4.5, color: '#7ad8ff', warn: '#3a8aff',
     poise: 0.07, stagger: 1.5,
     phase2: { name: '龍王之怒', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['jelly', -10, -140], ['jelly', 10, -140], ['shrimp', -6, -132], ['shrimp', 6, -132]] },
     moves: {
@@ -121,7 +121,7 @@ export const FS_BOSS = {
   },
   // 第三關：雷獸夔（程序化，一足雷獸）
   kui: {
-    name: '雷獸・夔', model: 'kui_boss', hp: 6400, atk: 30, def: 12, speed: 3.2, radius: 1.7, height: 4.2, aggro: 50, keep: 3.6, color: '#fff36a', warn: '#ffc83a',
+    name: '雷獸・夔', model: 'kui_boss', hp: 8600, atk: 30, def: 12, speed: 3.2, radius: 1.7, height: 4.2, aggro: 50, keep: 3.6, color: '#fff36a', warn: '#ffc83a',
     poise: 0.065, stagger: 1.5,
     phase2: { name: '萬雷擂鼓', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['wolf', -10, -150], ['wolf', 10, -150], ['thunderSpirit', 0, -144]] },
     moves: {
@@ -135,7 +135,7 @@ export const FS_BOSS = {
   },
   // 第四關：九頭雉雞精（程序化，九首火鳥）
   pheasant: {
-    name: '九頭雉雞精', model: 'pheasant_boss', hp: 7400, atk: 31, def: 12, speed: 3.8, radius: 2.0, height: 4.6, aggro: 50, keep: 4.2, color: '#ff7a3a', warn: '#ff3a2a',
+    name: '九頭雉雞精', model: 'pheasant_boss', hp: 10000, atk: 31, def: 12, speed: 3.8, radius: 2.0, height: 4.6, aggro: 50, keep: 4.2, color: '#ff7a3a', warn: '#ff3a2a',
     poise: 0.06, stagger: 1.4,
     phase2: { name: '九首焚天', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['jiangshi', -10, -146], ['jiangshi', 10, -146], ['ghost', -6, -138], ['ghost', 6, -138]] },
     moves: {
@@ -150,7 +150,7 @@ export const FS_BOSS = {
   },
   // 第五關中頭目：玉石琵琶精（飄浮的玉琵琶，音波攻擊）
   pipa: {
-    name: '玉石琵琶精', hp: 3600, atk: 26, def: 8, speed: 3.0, radius: 1.4, height: 3.4, aggro: 50, keep: 6, color: '#9affd8', warn: '#3affb0',
+    name: '玉石琵琶精', hp: 4900, atk: 26, def: 8, speed: 3.0, radius: 1.4, height: 3.4, aggro: 50, keep: 6, color: '#9affd8', warn: '#3affb0',
     poise: 0.08, stagger: 1.3,
     phase2: { name: '十面埋伏', at: 0.5, speedMul: 1.25, windupMul: 0.8, summon: [['fox', -8, -94], ['fox', 8, -94]] },
     moves: {
@@ -164,7 +164,7 @@ export const FS_BOSS = {
   },
   // 第五關最終 Boss：九尾妖狐・妲己真身（三階段）
   jiuwei: {
-    name: '九尾妖狐・妲己真身', hp: 9800, atk: 33, def: 13, speed: 4.0, radius: 2.4, height: 5.2, aggro: 60, keep: 4.6, color: '#ff4a8a', warn: '#ff2a5a',
+    name: '九尾妖狐・妲己真身', hp: 13200, atk: 33, def: 13, speed: 4.0, radius: 2.4, height: 5.2, aggro: 60, keep: 4.6, color: '#ff4a8a', warn: '#ff2a5a',
     poise: 0.055, stagger: 1.3,
     phase2: { name: '九尾怒焰', at: 0.6, speedMul: 1.25, windupMul: 0.85, summon: [['fox', -10, -146], ['fox', 10, -146], ['foxElite', 0, -140]] },
     phase3: { name: '九尾天狐・狂', at: 0.25, speedMul: 1.45, windupMul: 0.7, summon: [['foxElite', -9, -144], ['foxElite', 9, -144], ['ghostElite', 0, -136]] },
@@ -306,15 +306,21 @@ export const FS_STAGE1 = {
     { id: 'village', name: '村落', objective: '清除村中妖獸', zone: [-15, 52], barrierZ: -15, respawn: [0, 50],
       waves: [
         { at: 'enter', text: '妖獸從屋後衝出來了！', spawns: [['imp', -16, 20], ['imp', 16, 28], ['imp', -15, 4], ['imp', 15, 12], ['wisp', -8, 18], ['impElite', 0, 14]] },
+        { at: 'clear', text: '更多妖獸從林子裡竄出！', spawns: [['imp', -16, 20], ['imp', 16, 28], ['wisp', -15, 4], ['wisp', 15, 12], ['brute', 0, 24]] },
+        { at: 'clear', text: '小妖頭目率眾反撲！', spawns: [['impElite', -8, 14], ['impElite', 8, 18], ['imp', -15, 4], ['imp', 15, 12], ['wisp', 0, 30]] },
       ] },
     { id: 'plaza', name: '神殿前廣場', objective: '擊破神殿前的妖獸', zone: [-73, -15], barrierZ: -73, respawn: [0, -26],
       waves: [
         { at: 'enter', text: '牌樓後有伏兵！', spawns: [['imp', -6, -36], ['imp', 6, -36], ['imp', -12, -46], ['imp', 12, -46], ['wisp', -16, -60], ['wisp', 16, -60]] },
+        { at: 'clear', text: '神殿石燈亮起……鬼火群聚！', spawns: [['wisp', -6, -36], ['wisp', 6, -36], ['wispElite', -12, -46], ['imp', 12, -46], ['imp', -16, -60], ['imp', 16, -60]] },
+        { at: 'clear', text: '力士妖從牌樓後殺出！', spawns: [['brute', -8, -58], ['brute', 8, -58], ['imp', -6, -36], ['imp', 6, -36], ['wisp', -14, -44], ['wisp', 14, -44]] },
         { at: 'clear', text: '妖氣增強！精英妖獸出現', spawns: [['impElite', -8, -58], ['impElite', 8, -58], ['wispElite', 0, -66], ['brute', -14, -44], ['brute', 14, -44]] },
       ] },
     { id: 'path', name: '後山道', objective: '突破山道伏兵', zone: [-117, -73], barrierZ: -117, respawn: [-19, -75],
       waves: [
         { at: 'enter', text: '山道兩側埋伏！', spawns: [['imp', -19, -84], ['imp', 19, -84], ['wisp', -24, -92], ['wisp', 24, -92], ['imp', -10, -100], ['imp', 10, -100]] },
+        { at: 'clear', text: '山上落石滾滾，伏兵再現！', spawns: [['brute', -19, -84], ['brute', 19, -84], ['imp', -24, -92], ['imp', 24, -92], ['wispElite', -10, -100], ['impElite', 10, -100]] },
+        { at: 'clear', text: '鬼火在山道上四處亂竄！', spawns: [['wisp', -19, -84], ['wisp', 19, -84], ['wisp', -10, -100], ['wisp', 10, -100], ['imp', -24, -92], ['imp', 24, -92]] },
         { at: 'clear', text: '鬼王擋住去路！', spawns: [['wispElite', -6, -110], ['wispElite', 6, -110], ['impElite', 0, -106]] },
       ] },
   ],
@@ -328,16 +334,21 @@ export const FS_STAGE2 = {
     { id: 'market', name: '陳塘關市集', objective: '擊退上岸的蝦兵', zone: [0, 45], barrierZ: 0, respawn: [0, 52],
       waves: [
         { at: 'enter', text: '蝦兵從巷子裡湧出來了！', spawns: [['shrimp', -9, 38], ['shrimp', 9, 33], ['shrimp', -9, 22], ['shrimp', 9, 18], ['jelly', 0, 26]] },
+        { at: 'clear', text: '更多蝦兵從碼頭爬上來！', spawns: [['shrimp', -9, 38], ['shrimp', 9, 33], ['crab', -9, 22], ['crab', 9, 18], ['jelly', 0, 26], ['jelly', 0, 12]] },
         { at: 'clear', text: '蝦兵統領現身！', spawns: [['shrimpElite', 0, 12], ['shrimp', -6, 6], ['shrimp', 6, 6]] },
       ] },
     { id: 'beach', name: '東海之濱', objective: '清除沙灘上的妖兵', zone: [-58, 0], barrierZ: -58, respawn: [0, -4],
       waves: [
         { at: 'enter', text: '浪頭裡衝出一群妖兵！', spawns: [['shrimp', -12, -24], ['shrimp', 12, -26], ['crab', 0, -34], ['jelly', -16, -40], ['jelly', 16, -40], ['shrimp', 0, -50]] },
+        { at: 'clear', text: '第二波浪潮湧上沙灘！', spawns: [['shrimp', -12, -24], ['shrimp', 12, -26], ['shrimp', 0, -34], ['crab', -16, -40], ['crab', 16, -40], ['jellyElite', 0, -50]] },
+        { at: 'clear', text: '海霧中又冒出水母群！', spawns: [['jelly', -12, -24], ['jelly', 12, -26], ['shrimpElite', -16, -40], ['shrimp', 16, -40], ['shrimp', 0, -50], ['crab', 0, -34]] },
         { at: 'clear', text: '蟹將率軍登陸！', spawns: [['crab', -10, -48], ['crab', 10, -48], ['jellyElite', 0, -54], ['shrimpElite', 0, -44]] },
       ] },
     { id: 'causeway', name: '海上棧道', objective: '突破棧道上的守軍', zone: [-124, -58], barrierZ: -124, respawn: [0, -56],
       waves: [
         { at: 'enter', text: '巡海夜叉擋住了棧道！', spawns: [['shrimp', -2, -72], ['shrimp', 2, -78], ['jelly', 0, -88], ['shrimp', -2, -100], ['shrimp', 2, -104]] },
+        { at: 'clear', text: '夜叉召來援軍！', spawns: [['crab', -2, -72], ['crab', 2, -78], ['shrimp', 0, -88], ['jelly', -2, -100], ['shrimpElite', 2, -104]] },
+        { at: 'clear', text: '海浪拍上棧道，蝦兵再度湧現！', spawns: [['shrimp', -2, -72], ['shrimp', 2, -78], ['shrimp', -2, -88], ['shrimp', 2, -100], ['jellyElite', 0, -104]] },
         { at: 'clear', text: '水母妖后浮出海面！', spawns: [['jellyElite', 0, -112], ['shrimpElite', 0, -118], ['jelly', -2, -106]] },
       ] },
   ],
@@ -350,16 +361,21 @@ export const FS_STAGE3 = {
     { id: 'ruins', name: '山腳荒村', objective: '擊退雷狼群', zone: [-10, 52], barrierZ: -10, respawn: [0, 52],
       waves: [
         { at: 'enter', text: '雷狼群從廢屋後包圍過來！', spawns: [['wolf', -14, 36], ['wolf', 14, 34], ['wolf', -14, 18], ['wolf', 14, 14], ['thunderSpirit', 0, 24]] },
+        { at: 'clear', text: '更多雷狼聞聲趕來！', spawns: [['wolf', -14, 36], ['wolf', 14, 34], ['wolf', -14, 18], ['wolf', 14, 14], ['thunderSpirit', -6, 24], ['thunderSpirit', 6, 24]] },
         { at: 'clear', text: '雷狼王長嚎！', spawns: [['wolfElite', 0, 6], ['wolf', -8, 2], ['wolf', 8, 2]] },
       ] },
     { id: 'forest', name: '松林古道', objective: '穿過雷擊松林', zone: [-56, -10], barrierZ: -56, respawn: [0, -12],
       waves: [
         { at: 'enter', text: '雷靈在松林間閃爍！', spawns: [['thunderSpirit', -10, -24], ['thunderSpirit', 10, -30], ['wolf', -6, -38], ['wolf', 6, -42], ['rockGolem', 0, -48]] },
+        { at: 'clear', text: '松林深處雷光再閃！', spawns: [['wolf', -10, -24], ['wolf', 10, -30], ['thunderSpirit', -6, -38], ['thunderSpirit', 6, -42], ['wolfElite', 0, -48]] },
+        { at: 'clear', text: '落雷劈開古松，雷靈四散！', spawns: [['thunderSpirit', -10, -24], ['thunderSpirit', 10, -30], ['thunderSpirit', 0, -48], ['wolf', -6, -38], ['wolf', 6, -42]] },
         { at: 'clear', text: '雷岩傀從山壁中甦醒！', spawns: [['rockGolem', -8, -50], ['rockGolem', 8, -50], ['thunderSpirit', 0, -54]] },
       ] },
     { id: 'gorge', name: '雷鳴峽谷', objective: '突破峽谷伏兵', zone: [-118, -56], barrierZ: -118, respawn: [0, -58],
       waves: [
         { at: 'enter', text: '峽谷兩側雷光大作！', spawns: [['wolf', -5, -70], ['wolf', 5, -74], ['thunderSpirit', -6, -86], ['thunderSpirit', 6, -90], ['wolf', 0, -100]] },
+        { at: 'clear', text: '峽谷上方滾下雷岩！', spawns: [['rockGolem', -5, -70], ['rockGolem', 5, -74], ['wolf', -6, -86], ['wolf', 6, -90], ['thunderSpirit', 0, -100], ['wolfElite', 0, -80]] },
+        { at: 'clear', text: '狼嚎在峽谷裡迴盪！', spawns: [['wolf', -5, -70], ['wolf', 5, -74], ['wolf', -6, -86], ['wolf', 6, -90], ['thunderSpirit', -6, -100], ['thunderSpirit', 6, -100]] },
         { at: 'clear', text: '雷狼王與雷岩傀擋在石階前！', spawns: [['wolfElite', -4, -110], ['rockGolem', 4, -112], ['thunderSpirit', 0, -114]] },
       ] },
   ],
@@ -400,23 +416,27 @@ export const FS_STAGE4 = {
     { id: 'graves', name: '荒墳林', objective: '擊退爬出墳墓的殭屍', zone: [-8, 52], barrierZ: -8, respawn: [0, 52],
       waves: [
         { at: 'enter', text: '墳土翻動……殭屍爬出來了！', spawns: [['jiangshi', -12, 40], ['jiangshi', 11, 36], ['jiangshi', -14, 26], ['skeleton', 13, 22], ['skeleton', -9, 14], ['ghost', 0, 30]] },
+        { at: 'clear', text: '更多殭屍從墳裡爬出！', spawns: [['jiangshi', -12, 40], ['jiangshi', 11, 36], ['skeleton', -14, 26], ['skeleton', 13, 22], ['ghost', -9, 14], ['ghost', 9, 30]] },
         { at: 'clear', text: '殭屍將軍破土而出！', spawns: [['jiangshiElite', 0, 4], ['jiangshi', -8, 0], ['jiangshi', 8, 0]] },
       ] },
     { id: 'steles', name: '封印碑林', type: 'destroy', objective: '摧毀鎮妖封印碑', zone: [-62, -8], barrierZ: -62, respawn: [0, -10],
-      steles: [[-12, -26], [13, -34], [0, -52]], rise: { every: 4.5, max: 7, pool: ['jiangshi', 'jiangshi', 'skeleton', 'ghost'] },
+      steles: [[-12, -26], [13, -34], [0, -52]], rise: { every: 4, max: 9, pool: ['jiangshi', 'jiangshi', 'skeleton', 'ghost'] },
       waves: [
         { at: 'enter', text: '封印碑在吸取陰氣——快打碎它們！', spawns: [['skeleton', -8, -20], ['skeleton', 8, -24], ['ghost', -16, -40], ['ghost', 16, -44]] },
+        { at: 'clear', text: '碑林陰氣反撲！', spawns: [['skeleton', -8, -20], ['skeleton', 8, -24], ['jiangshi', -16, -40], ['jiangshi', 16, -44], ['ghostElite', 0, -30]] },
         { at: 'clear', text: '碑碎了，怨氣化成厲鬼！', spawns: [['ghostElite', -6, -48], ['ghostElite', 6, -48], ['skeletonElite', 0, -40], ['jiangshiElite', 0, -56]] },
       ] },
     { id: 'tombway', name: '墓道', objective: '突破墓道的骷髏軍', zone: [-120, -62], barrierZ: -120, respawn: [0, -64],
       waves: [
         { at: 'enter', text: '石翁仲後方湧出骷髏兵！', spawns: [['skeleton', -6, -72], ['skeleton', 6, -74], ['skeleton', -6, -84], ['skeleton', 6, -88], ['ghost', 0, -96], ['jiangshi', 0, -80]] },
+        { at: 'clear', text: '墓道深處傳來鐵鍊聲……', spawns: [['skeleton', -6, -72], ['skeleton', 6, -74], ['jiangshi', -6, -84], ['jiangshi', 6, -88], ['skeletonElite', 0, -96], ['ghost', 0, -80]] },
+        { at: 'clear', text: '陰風四起，厲鬼穿牆而來！', spawns: [['ghost', -6, -72], ['ghost', 6, -74], ['ghostElite', 0, -84], ['skeleton', -6, -88], ['skeleton', 6, -96]] },
         { at: 'clear', text: '骷髏將與殭屍將軍守住墳門！', spawns: [['skeletonElite', -5, -110], ['jiangshiElite', 5, -110], ['ghostElite', 0, -114], ['skeleton', -3, -104], ['skeleton', 3, -104]] },
       ] },
   ],
   boss: { kind: 'pheasant', pos: [0, -150], trigger: -124, checkpoint: [0, -116] },
 };
-// 第五關「朝歌・摘星樓」（最終章，烽火夜）：朝歌大街 → 午門廣場（守門 60 秒）→ 九間殿前（中頭目 玉石琵琶精）→ 摘星樓高台 最終 Boss 九尾妖狐・妲己真身（三階段）
+// 第五關「朝歌・摘星樓」（最終章，烽火夜）：朝歌大街 → 午門廣場（守門 90 秒）→ 九間殿前（中頭目 玉石琵琶精）→ 摘星樓高台 最終 Boss 九尾妖狐・妲己真身（三階段）
 // 區域 type：'survive'＝撐過 duration 秒（每 every 秒從 gates 出兵，pool 隨機），之後清掉殘兵；'miniboss'＝清完伏兵後中頭目登場
 export const FS_STAGE5 = {
   roamers: [['soldier', -4, 42], ['soldier', 4, 38], ['archer', -6, 28], ['fox', 3, 20], ['soldier', -3, 12], ['archer', 6, 6], ['fox', 0, -80], ['soldier', -6, -90], ['soldier', 6, -104]],
@@ -424,10 +444,11 @@ export const FS_STAGE5 = {
     { id: 'street', name: '朝歌大街', objective: '擊退街上的商軍與妖狐', zone: [0, 52], barrierZ: 0, respawn: [0, 54],
       waves: [
         { at: 'enter', text: '紂王的禁軍封鎖了大街！', spawns: [['soldier', -6, 40], ['soldier', 6, 34], ['archer', -8, 24], ['archer', 8, 22], ['fox', -4, 16], ['fox', 4, 14]] },
+        { at: 'clear', text: '弓兵隊從城樓上放箭！', spawns: [['archer', -6, 40], ['archer', 6, 34], ['soldier', -8, 24], ['soldier', 8, 22], ['fox', -4, 16], ['fox', 4, 14], ['ironGuard', 0, 28]] },
         { at: 'clear', text: '百夫長率軍增援！', spawns: [['soldierElite', 0, 6], ['soldier', -6, 4], ['soldier', 6, 4], ['archer', 0, 2]] },
       ] },
-    { id: 'gate', name: '午門廣場', type: 'survive', objective: '守住午門', zone: [-56, 0], barrierZ: -56, respawn: [0, -6], duration: 60, every: 5,
-      gates: [[0, -52], [-28, -40], [28, -40], [-28, -14], [28, -14]], pool: ['soldier', 'soldier', 'archer', 'fox', 'fox', 'ironGuard'], perWave: 3, max: 14,
+    { id: 'gate', name: '午門廣場', type: 'survive', objective: '守住午門', zone: [-56, 0], barrierZ: -56, respawn: [0, -6], duration: 90, every: 5,
+      gates: [[0, -52], [-28, -40], [28, -40], [-28, -14], [28, -14]], pool: ['soldier', 'soldier', 'archer', 'fox', 'fox', 'ironGuard'], perWave: 3, max: 16,
       waves: [
         { at: 'enter', text: '宮門大開——妖軍蜂擁而出！撐住！', spawns: [['soldier', -6, -40], ['soldier', 6, -40], ['fox', 0, -46], ['archer', -14, -50], ['archer', 14, -50]] },
         { at: 'clear', text: '鐵甲衛壓陣！', spawns: [['ironGuard', -8, -46], ['ironGuard', 8, -46], ['foxElite', 0, -50]] },
@@ -436,6 +457,7 @@ export const FS_STAGE5 = {
       miniboss: { kind: 'pipa', name: '玉石琵琶精', pos: [0, -100] },
       waves: [
         { at: 'enter', text: '金水橋上埋伏著狐妖！', spawns: [['fox', -14, -78], ['fox', 14, -78], ['soldier', -6, -86], ['soldier', 6, -86], ['archer', -10, -104], ['archer', 10, -104]] },
+        { at: 'clear', text: '狐妖群從殿頂撲下！', spawns: [['fox', -14, -78], ['fox', 14, -78], ['foxElite', -6, -86], ['soldier', 6, -86], ['archer', -10, -104], ['archer', 10, -104]] },
         { at: 'clear', text: '殘兵退守殿前！', spawns: [['soldierElite', -6, -108], ['foxElite', 6, -108], ['archer', 0, -112]] },
       ] },
   ],

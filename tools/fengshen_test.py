@@ -204,7 +204,7 @@ with sync_playwright() as p:
     t.evaluate(f"{G}.hero.pos.set(0,0,-117)")
     check('天壇：妲己現身對話', waitfor(t, "document.getElementById('dlgText').textContent.includes('不知死活')", 15000))
     t.screenshot(path=str(out / 'fs_story_daji.png'))
-    check('妲己神化 → Boss 戰開始（體力 4200、Boss 血條）', waitfor(t, f"{G}.story.phase==='boss' && {G}.enemies.some(e=>e.isBoss && e.hpMax===4200) && document.getElementById('boss').style.display==='block'", 20000))
+    check('妲己神化 → Boss 戰開始（體力 5700、Boss 血條）', waitfor(t, f"{G}.story.phase==='boss' && {G}.enemies.some(e=>e.isBoss && e.hpMax===5700) && document.getElementById('boss').style.display==='block'", 20000))
     t.evaluate(f"(()=>{{const g={G}; g.hero.hp=g.hero.hpMax=9999; g.hero.hpBase=9999; }})()")
     check('Boss 會攻擊主角', waitfor(t, f"{G}.hero.hp < 9999", 15000))
     t.screenshot(path=str(out / 'fs_story_boss.png'))
@@ -221,7 +221,7 @@ with sync_playwright() as p:
     t.close()
     # ---- 第二～十關：同行夥伴、三區（含封印碑／守門／中頭目／區域危險）、Boss（多 Boss、三階段）、通關與下一關 ----
     CN = '一二三四五六七八九十'
-    STG = [(2, ['aobing'], 'nezha_h', 5200), (3, ['kui'], 'leizhenzi_h', 6400), (4, ['pheasant'], 'nezha_h', 7400), (5, ['jiuwei'], 'nezha_h', 9800),
+    STG = [(2, ['aobing'], 'nezha_h', 7000), (3, ['kui'], 'leizhenzi_h', 8600), (4, ['pheasant'], 'nezha_h', 10000), (5, ['jiuwei'], 'nezha_h', 13200),
            (6, ['kongxuan'], 'daji_h', 8600), (7, ['wenzhong'], 'daji_h', 9400), (8, ['yunxiao', 'qiongxiao', 'bixiao'], 'daji_h', 3900),
            (9, ['zhuxian', 'luxian', 'xianxian', 'juexian'], 'daji_h', 3200), (10, ['tongtian'], 'daji_h', 13000)]
     BL = f"({G}.story.bosses||[{G}.story.boss])"
