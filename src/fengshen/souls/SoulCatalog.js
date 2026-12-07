@@ -158,7 +158,9 @@ export const SOULS = {
     ],
   },
 };
-export const PLAYABLE = ['yangjian', 'daji', 'nezha', 'leizhenzi', 'aobing', 'huangtianhua'];
-// 角色解鎖：哪吒、雷震子之後依關卡取得（unlockStage＝通過第幾關後解鎖）。FS_TEST.unlockAll＝測試用全部顯示（GM 編輯器「測試開關」可關）
-SOULS.nezha.unlockStage = 2; SOULS.leizhenzi.unlockStage = 3; SOULS.aobing.unlockStage = 2; SOULS.huangtianhua.unlockStage = 6; // 黃天化：第二部（金雞嶺）起加入 // 敖丙：第二關打敗他之後加入
+export const PLAYABLE = ['yangjian', 'nezha', 'leizhenzi', 'aobing', 'huangtianhua', 'daji']; // 依劇情加入順序
+// 角色解鎖：開始只有楊戩，其他角色依劇情在通過某一關後加入（unlockStage＝通過第幾關）。FS_TEST.unlockAll＝測試用全部顯示（GM 編輯器「測試開關」可關）
+// 依劇情每關加入一名：一 哪吒（第二關陳塘關城牆躍下同行）→ 二 雷震子（第三關燕山同行）→ 三 敖丙（第四關起贖罪同行）→ 四 黃天化（青峰山下山，赴軒轅墳助陣）→ 五 妲己（朝歌九尾伏誅、本心歸來）
+SOULS.nezha.joinLine = '陳塘關的哪吒聽聞東海作亂，踏著風火輪前來同行。'; SOULS.aobing.joinLine = '敖丙看清了龍宮被妖氣蠱惑的真相，決定以龍族三太子之名贖罪。'; SOULS.leizhenzi.joinLine = '燕山雷聲大作，雷部天將雷震子展開雷翼飛來相助。'; SOULS.huangtianhua.joinLine = '青峰山的黃天化感應到軒轅墳妖氣散盡，攜八角玉銅錘下山助陣。'; SOULS.daji.joinLine = '九尾伏誅，被妖狐佔據的妲己本心歸來，願以狐火贖罪。';
+SOULS.nezha.unlockStage = 1; SOULS.leizhenzi.unlockStage = 2; SOULS.aobing.unlockStage = 3; SOULS.huangtianhua.unlockStage = 4; SOULS.daji.unlockStage = 5;
 export const DEFAULT_LOADOUT = ['yangjian', null, null]; // 3 個配置槽（P4 後續做配置介面）

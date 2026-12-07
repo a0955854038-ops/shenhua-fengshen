@@ -130,6 +130,13 @@ class BgmPlayer {
   refresh() { this.applyVolume(); if (this.scene) this.play(this.scene, true); }
   stop() { this.scene = null; this.fadeOut(); }
   fadeOut() { const c = this.cur; if (!c) return; this.cur = null; const t = this.ctx.currentTime, f = BGM_CONFIG.fade || 1; c.gain.gain.cancelScheduledValues(t); c.gain.gain.setValueAtTime(c.gain.gain.value, t); c.gain.gain.linearRampToValueAtTime(0.0001, t + f); setTimeout(() => { try { c.src && c.src.stop(); } catch (e) { /* */ } c.gain.disconnect(); }, f * 1000 + 300); c.synth = null; }
+  // 下載並解碼音檔（快取；開場讀取畫面會先呼叫，進關就不用再等）
+  fileBuf(url) {
+    const ctx = this.ensure(); if (!ctx) return Promise.reject(new Error('no audio')); this.files = this.files || {};
+    if (!this.files[url]) { this.files[url] = fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((ab) => ctx.decodeAudioData(ab)); this.files[url].catch(() => { delete this.files[url]; }); }
+    return this.files[url];
+  }
+  sceneFile(scene) { const S = BGM_CONFIG.scenes[scene]; return S && S.file || null; }
   async start(track, volume = 0.7, fallback = null) {
     const ctx = this.ensure(); if (!ctx) return; this.fadeOut();
     if (!track || track === 'none') return;
@@ -137,8 +144,7 @@ class BgmPlayer {
     const cur = { track, gain }; this.cur = cur;
     if (track.startsWith('file:')) { // 該關自己的音檔：第一次進這關才下載，之後用快取
       try {
-        const url = track.slice(5); this.files = this.files || {};
-        const buf = await (this.files[url] = this.files[url] || fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((ab) => ctx.decodeAudioData(ab)));
+        const buf = await this.fileBuf(track.slice(5));
         if (this.cur !== cur) return; const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(gain); src.start(); cur.src = src; return;
       } catch (e) { console.warn('關卡音樂下載失敗，改用合成曲', e && e.message); if (this.cur !== cur) return; track = fallback || 'none'; if (track === 'none') return; }
     }

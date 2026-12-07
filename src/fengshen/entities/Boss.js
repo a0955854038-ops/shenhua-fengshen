@@ -39,7 +39,7 @@ export class Boss {
   mainColor() { return this.kind === 'daji' ? hex(FS_FX.boss.main) : hex(this.T.color || '#ffffff'); }
   warnColor() { return this.kind === 'daji' ? hex(FS_FX.boss.warn) : hex(this.T.warn || '#ff3a3a'); }
   setState(s) { this.state = s; this.t = 0; }
-  play(act, o) { if (!this.view) return; if (this.roarT > 0 && this.view.asset && this.view.asset.clips.Roar && act !== 'death') { this.view.play('Roar', { loop: false, key: 'roar' + this.roarN }); return; } this.view.playAct(act, o); }
+  play(act, o) { if (!this.view) return; const rc = this.view.asset && (this.view.asset.clips.Roar ? 'Roar' : this.view.asset.clips.Screech ? 'Screech' : null); if (this.roarT > 0 && rc && act !== 'death') { this.view.play(rc, { loop: false, key: 'roar' + this.roarN }); return; } this.view.playAct(act, o); }
   // 模型有 Roar 動作時（夔）：登場與換階段時仰天咆哮
   roar(sec = 1.6) { this.roarT = sec; this.roarN = (this.roarN || 0) + 1; }
 

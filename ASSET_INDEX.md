@@ -39,3 +39,7 @@
 | music/stage2.mp3 | 東龍宮.mp3 | 第二關 |
 | music/stage3.mp3 | 灵洞寻踪.mp3 | 第三關 |
 | music/stage4.mp3 | 边关夜鼓.mp3 | 第四關 |
+
+## 2026-12-07 模型替換（使用者提供，tools/optimize-models.mjs 最佳化）
+| public/models/pheasant_boss.glb | 九頭雉雞精_anim.glb | 第四關 Boss（8 段動畫，含 Screech 登場嘶鳴） |
+| public/models/leizhenzi_d.glb | 神化雷震子_1_anim.glb | 神化雷震子新版（含 Fly；武器骨 Bone_017） |

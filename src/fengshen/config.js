@@ -135,7 +135,7 @@ export const FS_BOSS = {
   },
   // 第四關：九頭雉雞精（程序化，九首火鳥）
   pheasant: {
-    name: '九頭雉雞精', hp: 7400, atk: 31, def: 12, speed: 3.8, radius: 2.0, height: 4.6, aggro: 50, keep: 4.2, color: '#ff7a3a', warn: '#ff3a2a',
+    name: '九頭雉雞精', model: 'pheasant_boss', hp: 7400, atk: 31, def: 12, speed: 3.8, radius: 2.0, height: 4.6, aggro: 50, keep: 4.2, color: '#ff7a3a', warn: '#ff3a2a',
     poise: 0.06, stagger: 1.4,
     phase2: { name: '九首焚天', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['jiangshi', -10, -146], ['jiangshi', 10, -146], ['ghost', -6, -138], ['ghost', 6, -138]] },
     moves: {
@@ -543,7 +543,7 @@ export const FS_STAGE10 = {
   boss: { kind: 'tongtian', pos: [0, -150], trigger: -124, checkpoint: [0, -116] },
 };
 // ---- 測試開關（GM 編輯器可改）----
-export const FS_TEST = { unlockAll: true }; // true：角色選擇顯示全部角色（哪吒、雷震子測試用）；正式版改 false，依關卡解鎖
+export const FS_TEST = { unlockAll: false }; // true：角色選擇顯示全部角色（哪吒、雷震子測試用）；正式版改 false，依關卡解鎖
 export const hex = (c) => (typeof c === 'number' ? c : parseInt(String(c).replace('#', ''), 16) || 0xffffff);
 
 // ---- 角色動作對照（GM 編輯器可改）：遊戲動作 → GLB 動畫片段＋播放速度。default 套用到所有模型，個別模型可覆寫 ----
@@ -554,5 +554,5 @@ export const FS_ANIM = {
     attack: { clip: 'Attack', speed: 1 }, skill: { clip: 'Attack', speed: 1 }, spin: { clip: 'Attack', speed: 1.6 }, dash: { clip: 'Walk', speed: 2.6 },
     dodge: { clip: 'Walk', speed: 2.4 }, hurt: { clip: 'Hit', speed: 1.4 }, death: { clip: 'Death', speed: 1 }, transform: { clip: 'Attack', speed: 0.9 },
   },
-  yangjian_h: {}, yangjian_d: {}, daji_h: {}, daji_d: {}, nezha_h: {}, nezha_d: { ring: { clip: 'RingThrow', speed: 1.3 } }, xiaotian: {}, kui_boss: {}, huangtianhua_h: {}, huangtianhua_d: {}, leizhenzi_h: { jump: { clip: 'Fly', speed: 1.2 } }, leizhenzi_d: { jump: { clip: 'Fly', speed: 1.2 } }, aobing_h: {}, aobing_d: { jump: { clip: 'Fly', speed: 1.2 } }, // 雷震子跳躍用雷翼飛行
+  yangjian_h: {}, yangjian_d: {}, daji_h: {}, daji_d: {}, nezha_h: {}, nezha_d: { ring: { clip: 'RingThrow', speed: 1.3 } }, xiaotian: {}, kui_boss: {}, pheasant_boss: {}, huangtianhua_h: {}, huangtianhua_d: {}, leizhenzi_h: { jump: { clip: 'Fly', speed: 1.2 } }, leizhenzi_d: { jump: { clip: 'Fly', speed: 1.2 } }, aobing_h: {}, aobing_d: { jump: { clip: 'Fly', speed: 1.2 } }, // 雷震子跳躍用雷翼飛行
 };

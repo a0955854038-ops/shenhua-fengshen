@@ -6,6 +6,7 @@ import { Boss } from '../entities/Boss.js';
 import { save, load, KEYS } from '../storage.js';
 import { Demon } from '../entities/Demon.js';
 import { FS_COMBO } from '../config.js';
+import { SOULS, PLAYABLE } from '../souls/SoulCatalog.js';
 
 const $ = (id) => document.getElementById(id);
 const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -216,6 +217,7 @@ export class StoryBase {
     const sec = Math.round(this.time), prev = load(KEYS.progress, {}), K = this.key, old = prev[K];
     const best = old && old.bestTime ? Math.min(old.bestTime, sec) : sec;
     save(KEYS.progress, { ...prev, [K]: { cleared: true, bestTime: best, soul: this.g.soul.id } });
+    { const n = +String(K).replace('stage', ''), el = $('scUnlock'), joined = (old && old.cleared) ? [] : PLAYABLE.filter((id) => SOULS[id].unlockStage === n && SOULS[id].available); if (el) { el.style.display = joined.length ? '' : 'none'; el.textContent = joined.map((id) => `✦ ${SOULS[id].displayName} 加入！\n${SOULS[id].joinLine || ''}\n（回到選角畫面即可使用）`).join('\n'); } }
     this.g.onStageClear && this.g.onStageClear(K);
     $('scTime').textContent = `${Math.floor(sec / 60)} 分 ${sec % 60} 秒`; $('scKills').textContent = this.kills; $('scBest').textContent = `${Math.floor(best / 60)} 分 ${best % 60} 秒`;
     $('stageClear').style.display = 'flex';

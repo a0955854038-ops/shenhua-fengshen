@@ -65,7 +65,8 @@ export class Stage4 extends StoryBase {
     yield this.say('？？？', '嘻嘻嘻……嘻嘻嘻嘻……', 'r');
     for (let k = 0; k < 3; k++) { g.fx.pfx.play('flamePillar', { x: BP.x + (k - 1) * 5, y: 0, z: BP.z - 6 }, { size: 1 }); g.shake(0.25); yield sleep(0.3); }
     g.fx.pillar(BP, 0xff7a3a); g.fx.shock(BP, 9, 0xff7a3a); g.fx.sound('transform');
-    const boss = this.spawnBoss(C.kind, this.bossName, BP.x, BP.z);
+    const bossAsset = yield* this.asset('pheasant_boss', true); // 九頭雉雞精 GLB（載入失敗時退回程序化模型）
+    const boss = this.spawnBoss(C.kind, this.bossName, BP.x, BP.z, bossAsset); boss.roar(2.2);
     this.banner('BOSS　' + this.bossName, 2.4);
     this.cam = { focus: BP, yaw: 0.3, dist: 13, pitch: 0.12, look: 3.4 };
     yield sleep(1.0);

@@ -13,7 +13,7 @@ export const MODELS = {
   daji_h: { name: '凡身妲己', rig: { hips: 'Bone_000', spine: 'Bone_004', head: 'Bone_031', legL: 'Bone_024', legR: 'Bone_029', shinL: 'Bone_023', shinR: 'Bone_028', armL: 'Bone_043', armR: 'Bone_037', foreL: 'Bone_042', foreR: 'Bone_036' } },
   daji_d: { name: '神化妲己' },
   aobing_h: { name: '凡身敖丙' }, aobing_d: { name: '神化敖丙' },
-  nezha_h: { name: '凡身哪吒' }, nezha_d: { name: '神化哪吒' }, xiaotian: { name: '嘯天犬' }, huangtianhua_h: { name: '凡身黃天化', weapon: 'Bone_035' }, huangtianhua_d: { name: '神化黃天化', weapon: 'Bone_027' }, kui_boss: { name: '雷獸夔' }, leizhenzi_h: { name: '凡身雷震子', weapon: 'Bone_019' }, leizhenzi_d: { name: '神化雷震子', weapon: 'Bone_019' },
+  nezha_h: { name: '凡身哪吒' }, nezha_d: { name: '神化哪吒' }, xiaotian: { name: '嘯天犬' }, huangtianhua_h: { name: '凡身黃天化', weapon: 'Bone_035' }, huangtianhua_d: { name: '神化黃天化', weapon: 'Bone_027' }, kui_boss: { name: '雷獸夔' }, leizhenzi_h: { name: '凡身雷震子', weapon: 'Bone_019' }, leizhenzi_d: { name: '神化雷震子', weapon: 'Bone_017' }, pheasant_boss: { name: '九頭雉雞精' },
   villager_m: { name: '村男' },
   villager_f: { name: '村女' },
 };

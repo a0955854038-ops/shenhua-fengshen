@@ -38,6 +38,8 @@ import { BGM_CONFIG } from './audio/Bgm.js';
 
 // ---- 手機除錯面板：攔截錯誤訊息，畫面沒有東西時自動顯示（點右上 FPS 也可開關）----
 const DIAG = { errors: [] };
+const DEBUG_UI = /[?&]debug=1/.test(location.search); // 正式版：不顯示 FPS 與除錯面板（網址加 ?debug=1 才顯示）
+if (DEBUG_UI) document.documentElement.classList.add('debugui');
 const pushErr = (m) => { DIAG.errors.push(String(m).slice(0, 300)); if (DIAG.errors.length > 8) DIAG.errors.shift(); };
 addEventListener('error', (e) => pushErr('error: ' + (e.message || e)));
 addEventListener('unhandledrejection', (e) => pushErr('promise: ' + (e.reason && e.reason.message || e.reason)));
@@ -78,9 +80,7 @@ class FsGame {
     document.body.classList.toggle('menu', this.mode === 'select');
     // GLB 角色模型：全部預先載入（約 12MB），完成前先用自製程序化模型
     // 先載入劇情需要的（村民、妲己）＋目前角色；其他角色選到時才載入
-    const core = [...Object.values(this.soul.models || {}).filter((x) => typeof x === 'string' && MODELS[x])] // 只先載入目前角色（含嘯天犬）；村民、Boss 等各關模型進關時才下載.filter((x, i, a) => MODELS[x] && a.indexOf(x) === i);
-    this.modelOk = {}; this.modelsReady = preloadModels(core, (n, total) => { const el = $('selLoad'); if (el) el.textContent = n < total ? `模型載入中 ${n} / ${total}…` : ''; })
-      .then((ok) => { this.modelOk = ok; $('selStart').disabled = false; return this.applyHeroModels(); });
+    this.modelOk = {}; this.modelsReady = this.bootLoad().then((ok) => { this.modelOk = ok; $('selStart').disabled = false; return this.applyHeroModels(); });
     if (this.mode === 'select') this.buildSelect();
     if (this.stageId !== 'stage1' && this.mode === 'select') this.useWorld(this.stageId).then(() => { if (this.mode !== 'select') return; this.spawnEnemies(); this.hero.spawn.copy(this.world.spawn); this.hero.reset(); this.cam.target.copy(this.world.spawn); });
     if (Q.get('start') === '1') this.modelsReady.then(() => this.startStory());
@@ -88,6 +88,28 @@ class FsGame {
     this.lock = null; this.paused = false; this.hitstop = 0; this.time = 0; this.acc = 0; this.comboN = 0; this.comboT = 0; this.prevMouse = false; this.wasLocked = false;
     this.bindUi(); this.refreshSkillNames(); this.last = performance.now();
     if (/[?&]safe=1/.test(location.search) || (() => { try { return localStorage.getItem('fengshen.safe') === '1'; } catch (e) { return false; } })()) setTimeout(() => this.setSafeMode(true), 0); requestAnimationFrame((t) => this.loop(t));
+  }
+  // 開場讀取畫面：先把所有角色、片頭曲、各關資料、目前這一關的 Boss 與音樂讀好再進遊戲；其他關卡的 Boss、音樂之後在背景慢慢下載
+  async bootLoad() {
+    const uniq = (a) => a.filter((x, i) => x && a.indexOf(x) === i);
+    const charIds = uniq(PLAYABLE.flatMap((id) => Object.values(SOULS[id].models || {})).concat(['daji_h', 'daji_d', 'villager_m', 'villager_f']).filter((x) => typeof x === 'string' && MODELS[x]));
+    const bossOf = (S) => uniq([].concat(S.cfg && S.cfg.boss && S.cfg.boss.kind || []).map((k) => FS_BOSS[k] && FS_BOSS[k].model).filter((x) => MODELS[x]));
+    const cur = STAGES[this.stageId];
+    const jobs = [], ok = {}; let done = 0;
+    const bar = $('bootBar'), txt = $('bootTxt');
+    const add = (label, p) => jobs.push(p.then(() => true, (e) => { console.warn('預先載入失敗', label, e && e.message); return false; }).then((r) => { done++; if (bar) bar.style.width = (done / jobs.length * 100).toFixed(1) + '%'; if (txt) txt.textContent = `讀取中 ${done} / ${jobs.length}　${label}`; return r; }));
+    for (const id of uniq(charIds.concat(bossOf(cur)))) add(MODELS[id].name || id, loadModel(id).then(() => { ok[id] = true; }, (e) => { ok[id] = false; throw e; }));
+    const menuF = Bgm.sceneFile('menu'), stF = Bgm.sceneFile(this.stageId);
+    if (menuF) add('片頭曲', Bgm.fileBuf(menuF)); if (stF) add(cur.name.split('・')[0] + '音樂', Bgm.fileBuf(stF));
+    for (const [k, S] of Object.entries(STAGES)) if (!S.World || !S.Story) add(S.name.split('・')[0] + '資料', this.loadStage(k, true));
+    await Promise.all(jobs);
+    if (txt) txt.textContent = '讀取完成'; if (bar) bar.style.width = '100%'; { const el = $('selLoad'); if (el) el.textContent = ''; }
+    const go = $('bootGo'), boot = $('boot');
+    const enter = () => { if (boot) boot.style.display = 'none'; Bgm.unlock(); };
+    if (navigator.webdriver || !boot) enter(); else if (go) { go.style.display = ''; go.onclick = enter; }
+    // 背景：其他關卡的 Boss 模型與音樂（一個接一個，不搶頻寬）
+    (async () => { for (const [k, S] of Object.entries(STAGES)) { for (const id of bossOf(S)) await loadModel(id).catch(() => {}); const f = Bgm.sceneFile(k); if (f) await Bgm.fileBuf(f).catch(() => {}); } })();
+    return ok;
   }
   // 連線：所有玩家（房主端包含其他玩家的分身）、妖怪要攻擊的對象
   players() { return this.coop && this.coop.active ? this.coop.players() : [this.hero]; }
@@ -101,9 +123,9 @@ class FsGame {
     this.enemies = (this.mode === 'sandbox' ? FS_SPAWNS : STAGES[this.stageId].cfg.roamers).map(([t, x, z]) => new Demon(this.scene, t, x, z)); this.kills = 0; this.cleared = false; $('clear').style.display = 'none';
   }
   // 關卡資料按需下載：地圖、劇情程式在第一次進那一關時才下載（音樂為即時合成或該關自己的音檔）
-  async loadStage(id) {
+  async loadStage(id, quiet) {
     const S = STAGES[id]; if (!S || (S.World && S.Story)) return S;
-    if (!S._loading) { const el = $('selLoad'); if (el) el.textContent = `下載 ${S.name.split('・')[0]} 資料中…`; this.banner(`下載 ${S.name.split('・')[0]} 資料中…`, 1.2);
+    if (!S._loading) { if (!quiet) { const el = $('selLoad'); if (el) el.textContent = `下載 ${S.name.split('・')[0]} 資料中…`; this.banner(`下載 ${S.name.split('・')[0]} 資料中…`, 1.2); }
       S._loading = Promise.all([S.World || S.loadWorld(), S.Story || S.loadStory()]).then(([W, St]) => { S.World = W; S.Story = St; const el2 = $('selLoad'); if (el2 && el2.textContent.startsWith('下載')) el2.textContent = ''; return S; }, (e) => { S._loading = null; throw e; }); }
     return S._loading;
   }
@@ -144,7 +166,7 @@ class FsGame {
     } finally { if (h === this.hero) { h.hidden = false; h.obj.visible = true; } } // 模型好了（或載入失敗改用替代模型）才顯示
   }
   // 角色解鎖：測試開關全部顯示，或已通過 unlockStage 關
-  isUnlocked(id) { const S = SOULS[id]; if (!S || !S.available) return false; if (FS_TEST.unlockAll || !S.unlockStage) return true; const p = load(KEYS.progress, {}); const cleared = Object.keys(STAGES).filter((k) => p[k] && p[k].cleared).length; return cleared >= S.unlockStage; }
+  isUnlocked(id) { const S = SOULS[id]; if (!S || !S.available) return false; if (FS_TEST.unlockAll || !S.unlockStage) return true; const p = load(KEYS.progress, {}); return !!(p['stage' + S.unlockStage] && p['stage' + S.unlockStage].cleared); }
   stageUnlocked(id) { const S = STAGES[id]; if (!S) return false; if (FS_TEST.unlockAll || !S.req) return true; const p = load(KEYS.progress, {}); return !!(p[S.req] && p[S.req].cleared); }
   // 換地圖（不同關卡）
   async useWorld(id) {
@@ -178,7 +200,7 @@ class FsGame {
   buildSelect() {
     const box = $('selCards'); box.innerHTML = '';
     for (const id of PLAYABLE) {
-      const S = SOULS[id], c = document.createElement('button'), un = this.isUnlocked(id); c.className = 'card' + (un ? '' : ' locked'); c.dataset.soul = id; c.style.setProperty('--c', S.color || '#ffd9a0');
+      const S = SOULS[id], c = document.createElement('button'), un = this.isUnlocked(id); if (!un) continue; /* 還沒加入的角色不顯示（依劇情通關後才出現） */ c.className = 'card' + (un ? '' : ' locked'); c.dataset.soul = id; c.style.setProperty('--c', S.color || '#ffd9a0');
       c.innerHTML = un ? `<i>${S.uiIcon}</i><b>${S.displayName}</b><small>${S.title}・${S.rarity}${S.unlockStage && FS_TEST.unlockAll ? '・測試開放' : ''}</small><span>${S.lore}</span><em>神化 ${S.transform.duration} 秒：${S.formNames[1]}</em>`
         : `<i>🔒</i><b>${S.displayName}</b><small>${S.title}・${S.rarity}</small><em>通過第 ${S.unlockStage} 關後加入</em>`;
       if (un) c.onclick = () => this.selectSoul(id); else c.disabled = true; box.appendChild(c);
@@ -329,7 +351,7 @@ class FsGame {
   diag(dt) {
     const info = this.renderer.info.render;
     this._noDraw = info.calls < 5 ? (this._noDraw || 0) + dt : 0;
-    if ((this._noDraw > 2 || DIAG.errors.length) && !this._diagAuto) { this._diagAuto = true; this.diagOn = true; }
+    if (DEBUG_UI && (this._noDraw > 2 || DIAG.errors.length) && !this._diagAuto) { this._diagAuto = true; this.diagOn = true; }
     // 著色器編譯失敗（部分手機 GPU）→ 自動切換安全顯示模式
     if (!this.safeMode && DIAG.errors.some((e) => /Shader Error|VALIDATE_STATUS|shader/i.test(e))) this.setSafeMode(true);
     this._dT = (this._dT || 0) + dt; if (!this.diagOn || this._dT < 0.5) { if (!this.diagOn) $('diag').style.display = 'none'; return; } this._dT = 0;

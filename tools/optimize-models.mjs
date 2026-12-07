@@ -10,7 +10,7 @@ const MAP = {
   yangjian_h: '凡身楊戩_3_anim.glb', yangjian_d: '神化楊戩_武器已綁定.glb', // 2026-12-06 起：原本誤當神化哪吒的檔案其實是神化楊戩（武器已綁定）
   daji_h: '凡身妲己.glb', daji_d: '神化妲己_3_anim.glb',
   nezha_h: '凡身哪吒_anim.glb', nezha_d: '神化哪吒_1_anim.glb', xiaotian: '嘯天犬_anim.glb',
-  leizhenzi_h: '凡身雷震子_anim.glb', leizhenzi_d: '神化雷震子_anim.glb',
+  leizhenzi_h: '凡身雷震子_anim.glb', leizhenzi_d: '神化雷震子_1_anim.glb', pheasant_boss: '九頭雉雞精_anim.glb',
   aobing_h: '凡身敖炳_anim.glb', aobing_d: '神化敖炳_anim.glb', kui_boss: '夔_anim.glb',
   huangtianhua_h: '凡身黃天化_anim.glb', huangtianhua_d: '神化黃天化_anim.glb',
   villager_m: '村男1.glb', villager_f: '村女1.glb',

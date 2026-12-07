@@ -11,6 +11,11 @@ def waitfor(pg, e, t=8000):
 G = 'window.__fengshen.game'
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
+    # 正式版預設只有楊戩、關卡依序解鎖；測試時用 GM 測試開關全部開放
+    _nc = b.new_context
+    def _ctx(**kw):
+        c = _nc(**kw); c.add_init_script("try{const k='fengshen.admin.v1';const d=JSON.parse(localStorage.getItem(k)||'null')||{schemaVersion:1,sections:{}};d.sections=d.sections||{};if(!d.sections.test)d.sections.test={unlockAll:true};localStorage.setItem(k,JSON.stringify(d));}catch(e){}"); return c
+    b.new_context = _ctx
     pg = b.new_context(viewport={'width': 1100, 'height': 650}).new_page()
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errors.append(m.text))
     pg.goto(base + '/index.html?mode=sandbox'); pg.wait_for_function('window.__fengshen', timeout=30000); pg.wait_for_timeout(1500)
@@ -276,7 +281,10 @@ with sync_playwright() as p:
     u.goto(base + '/index.html'); u.wait_for_function('window.__fengshen', timeout=30000)
     check('選關：十個關卡按鈕（測試開放）', u.evaluate("document.querySelectorAll('#selStages .stg:not(.locked)').length===10"))
     u.evaluate("localStorage.setItem('fengshen.admin.v1', JSON.stringify({schemaVersion:1, sections:{test:{unlockAll:false}}}))"); u.reload(); u.wait_for_function('window.__fengshen', timeout=30000)
-    check('選關：關掉測試開關 → 第二～十關上鎖、哪吒雷震子敖丙黃天化上鎖', u.evaluate("document.querySelectorAll('#selStages .stg.locked').length===9 && document.querySelectorAll('#selCards .card.locked').length===4"))
+    check('選關：關掉測試開關 → 第二～十關上鎖、角色只剩楊戩', u.evaluate("document.querySelectorAll('#selStages .stg.locked').length===9 && [...document.querySelectorAll('#selCards .card')].map(c=>c.dataset.soul).join()==='yangjian'"))
+    u.evaluate("localStorage.setItem('fengshen.progress.v1', JSON.stringify({stage1:{cleared:true},stage2:{cleared:true}}))"); u.reload(); u.wait_for_function('window.__fengshen', timeout=30000)
+    check('依劇情加入：通過第一關哪吒、第二關雷震子', u.evaluate("[...document.querySelectorAll('#selCards .card')].map(c=>c.dataset.soul).join()==='yangjian,nezha,leizhenzi'"))
+    check('正式版不顯示 FPS／除錯面板', u.evaluate("getComputedStyle(document.getElementById('fps')).display==='none' && getComputedStyle(document.getElementById('diag')).display==='none'"))
     u.close()
     # ---- GM 編輯器：改數值／動作／音樂／特效，遊戲分頁即時套用 ----
     ctx = b.new_context(viewport={'width': 1300, 'height': 900})
