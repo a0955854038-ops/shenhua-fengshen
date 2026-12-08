@@ -63,6 +63,8 @@
   /* 神力條與神化 */
   .pw { margin-top: 3px; } .pw .bar { height: 7px; } .pw .bar i { background: linear-gradient(90deg, #b08a2a, #ffd36a); }
   .pw.transformed .bar i { background: linear-gradient(90deg, #4f8fff, #bfe6ff); } .pw.cooldown .bar i { background: #6a6a7a; }
+  .pw.super .bar i { background: linear-gradient(90deg, #ff5a3a, #ffd36a, #fff6d0); } .pw.super.ready .bar { box-shadow: 0 0 12px #ff9a3a; } .pw.super #pwText { color: #ffb070; }
+  #select em.sup { color: #ffc070; } #select em.sup.off { opacity: .55; }
   .pw.ready .bar { box-shadow: 0 0 8px #ffd36a; } #pwText { font-size: 10px; opacity: .85; } .pw.ready #pwText { color: #ffd36a; font-weight: 700; }
   .tf.ready { border-color: #ffd36a !important; box-shadow: 0 0 14px #ffd36a; animation: tfpulse 0.8s infinite alternate; } @keyframes tfpulse { to { box-shadow: 0 0 4px #ffd36a; } }
   #tTf { width: 64px; height: 64px; right: calc(env(safe-area-inset-right) + 196px); bottom: calc(env(safe-area-inset-bottom) + 92px); background: #3a2a10cc; color: #ffd36a; }
@@ -107,6 +109,10 @@
   .stg.on { border-color: #ffd9a0; color: #ffd9a0; box-shadow: 0 0 12px #ffd9a088; } .stg.locked { opacity: .45; cursor: not-allowed; } .stg small { display: block; font-size: 10.5px; opacity: .7; }
   @media (max-width: 600px) { .stg { font-size: 11px; padding: 5px 3px; } .stg small { font-size: 9.5px; } }
   #coopOpen { pointer-events: auto; margin-top: 8px; width: 100%; padding: 10px; border-radius: 11px; border: 1px solid #ffd9a088; background: rgba(40,28,36,.85); color: #ffd9a0; font: inherit; font-size: 15px; cursor: pointer; }
+  #sbOpen { pointer-events: auto; margin-top: 8px; width: 100%; padding: 9px; border-radius: 11px; border: 1px solid #ffd9a055; background: rgba(40,28,36,.85); color: #ffd9a0cc; font: inherit; font-size: 14px; cursor: pointer; }
+  #saveBackup { z-index: 45; } .sbP { max-width: 440px; } .sbRow { display: flex; gap: 8px; margin: 6px 0 10px; align-items: stretch; } .sbRow > * { flex: 1; }
+  #sbCode { width: 100%; box-sizing: border-box; padding: 8px; border-radius: 9px; border: 1px solid #ffd9a066; background: #1d141b; color: #fff; font: 12px monospace; resize: vertical; word-break: break-all; }
+  .sbFileL { display: flex; align-items: center; justify-content: center; box-sizing: border-box; margin: 8px 0 0; padding: 11px; border-radius: 10px; border: 1px solid #ffffff33; background: #2a1f28; color: #fff; font-size: 15px; cursor: pointer; text-align: center; } .sbFileL input { display: none; } #sbMsg { font-size: 13px; min-height: 1.2em; }
   #coop { z-index: 40; } .coopP { max-width: 420px; } .coopTip { font-size: 13px; opacity: .8; } .coopRow { display: flex; gap: 8px; margin-top: 10px; } .coopRow input { flex: 1; padding: 10px; border-radius: 9px; border: 1px solid #ffd9a066; background: #1d141b; color: #fff; font: inherit; font-size: 18px; letter-spacing: 3px; text-transform: uppercase; }
   #coopList { margin: 10px 0; padding-left: 22px; font-size: 15px; line-height: 1.8; } #coopWait { text-align: center; opacity: .8; margin: 8px 0; } #coopStatus { font-size: 12.5px; opacity: .85; min-height: 18px; } .coopRoom b { font-size: 20px; letter-spacing: 3px; color: #ffd34a; }
   #coopBadge { display: none; position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 30; background: rgba(20,40,60,.8); color: #9ae0ff; padding: 4px 12px; border-radius: 12px; font-size: 12px; pointer-events: none; }
@@ -189,13 +195,19 @@
 <div class="ui noev" id="boss"><span id="bossName"></span><div class="bar"><i id="bossFill"></i></div><span id="bossPhase"></span></div>
 <div class="ui" id="dlg"><div id="dlgName"></div><div id="dlgText"></div><small>點擊／Enter 繼續 ▶</small></div>
 <div id="boot"><div class="bootIn"><h1>神話封神</h1><div class="bootTrack"><div id="bootBar"></div></div><div id="bootTxt">準備中…</div><button id="bootGo" style="display:none">進入遊戲</button><div class="bootTip">首次開啟需下載角色、音樂等資料，之後會快很多</div></div></div>
-<div id="select"><div class="selp"><h1>神話封神</h1><h3 id="selSub">第一關・妖亂村口　—　選擇角色</h3><div id="selCards"></div><div id="selStages"></div><button id="selStart" disabled>開始第一關</button><button id="coopOpen">🌐 多人連線（最多 4 人）</button><div id="selLoad">模型載入中…</div></div></div>
+<div id="select"><div class="selp"><h1>神話封神</h1><h3 id="selSub">第一關・妖亂村口　—　選擇角色</h3><div id="selCards"></div><div id="selStages"></div><button id="selStart" disabled>開始第一關</button><button id="coopOpen">🌐 多人連線（最多 4 人）</button><button id="sbOpen">💾 存檔備份／還原</button><div id="selLoad">模型載入中…</div></div></div>
 <div class="ov" id="coop"><div class="panel coopP"><h2>多人連線</h2>
   <p class="coopTip">最多 4 人一起闖關。房主（最早進房的人）選關卡並開始，其他人選好自己的角色後等待。</p>
   <div id="coopOut"><button class="pri" id="coopCreate">建立房間</button><div class="coopRow"><input id="coopCode" maxlength="8" placeholder="輸入房號" autocomplete="off"><button id="coopJoin">加入</button></div></div>
   <div id="coopIn" style="display:none"><div class="coopRoom">房號：<b id="coopRoomCode"></b>（把房號告訴朋友）</div><ol id="coopList"></ol>
     <button class="pri" id="coopStart">開始連線</button><div id="coopWait">等待房主開始…（可以先換角色）</div><button id="coopLeave">離開房間</button></div>
   <p id="coopStatus"></p><button id="coopClose">關閉</button></div></div>
+<div class="ov" id="saveBackup"><div class="panel sbP"><h2>存檔備份</h2>
+  <p class="coopTip">存檔只存在這個瀏覽器裡。換電腦／手機、換瀏覽器或清除瀏覽資料前，先備份；之後在新的地方「還原」就能接著玩。</p>
+  <div class="sbRow"><button class="pri" id="sbDownload">下載備份檔</button><button id="sbCopy">複製備份碼</button></div>
+  <textarea id="sbCode" rows="3" placeholder="還原：把備份碼貼在這裡" spellcheck="false"></textarea>
+  <div class="sbRow"><button id="sbPaste">用備份碼還原</button><label class="sbFileL">用備份檔還原<input type="file" id="sbFile" accept=".json,application/json,text/plain"></label></div>
+  <p id="sbMsg"></p><button id="sbClose">關閉</button></div></div>
 <div id="coopBadge"></div>
 <div class="ov" id="stageClear"><div class="panel"><h2 id="scTitle">第一關 完成！</h2><p style="text-align:center;color:#ffd34a;font-weight:900;white-space:pre-line;display:none" id="scUnlock"></p><p style="text-align:center" id="scDesc">九尾天狐的妖氣散去，村子恢復了平靜。</p>
   <table><tr><td>通關時間</td><td id="scTime"></td></tr><tr><td>最佳紀錄</td><td id="scBest"></td></tr><tr><td>擊破妖獸</td><td id="scKills"></td></tr></table>
@@ -203,7 +215,7 @@
 <div class="ui" id="clear"><b>測試場景清空！</b><div style="font-size:12px;opacity:.8">妖獸全數擊破（神魂碎片、Boss 將於 P4／P5 加入）</div><button id="cReset">再來一次（R）</button></div>
 <div class="ov" id="pause"><div class="panel"><h2>暫停</h2>
   <p>《神話封神》開發中。第一關：救下被妖獸追殺的村民，前往後山天壇擊敗神化妲己。神力滿按 G 神化（60 秒）。</p>
-  <button class="pri" id="pResume">繼續</button><button id="pReset">重新開始（R）</button><button id="pSelect">更換角色</button><a href="./gm.html" target="_blank" rel="noopener">GM 編輯器（數值／動作／音樂／特效）</a><button id="pSafe">安全顯示模式（畫面異常時用）</button><button id="pDiag">顯示除錯資訊</button></div></div>
+  <button class="pri" id="pResume">繼續</button><button id="pReset">重新開始（R）</button><button id="pSelect">更換角色</button><a href="./gm.html" target="_blank" rel="noopener">GM 編輯器（數值／動作／音樂／特效）</a><button id="pQuality">畫質</button><button id="pHD">第一關畫面</button><button id="pSave">💾 存檔備份／還原</button><button id="pArt">美術調整／慢動作測試（F9）</button><button id="pSafe">安全顯示模式（畫面異常時用）</button><button id="pDiag">顯示除錯資訊</button></div></div>
 <div class="ov" id="dead"><div class="panel"><h2>力竭倒下</h2><p style="text-align:center">3 秒後於村口重生</p></div></div>
 <script type="module" src="/src/fengshen/main.js"></script>
 </body>

@@ -19,6 +19,7 @@ import { FS_PLAYER as P, FS_COMBO, FS_SKILLS, FS_FX, calcDamage, hex } from '../
 import { sweep } from '../combat/Combat.js';
 import { TransformationStateMachine } from '../transformation/TransformationStateMachine.js';
 import { buildDivineModel, animateDivineExtras } from './DivineModel.js';
+import { makeSuperView, superCombo, superSkills } from '../souls/SuperForms.js';
 
 const lam = (c, e) => new THREE.MeshLambertMaterial({ color: c, emissive: e || 0x000000 });
 const _v = new THREE.Vector3();
@@ -115,12 +116,13 @@ export class Hero {
     this.humanSkills = soul.humanSkillNames ? FS_SKILLS.map((S, i) => ({ ...S, ...((soul.humanSkillMods || [])[i] || {}), name: soul.humanSkillNames[i] || S.name })) : FS_SKILLS;
     if (soul.fireWheels) { this.wheels = buildFireWheels(); this.obj.add(this.wheels); } // 哪吒：風火輪
     this.skillCd = FS_SKILLS.map(() => 0); this.divineCd = soul.skillTree.map(() => 0); this.soulLevel = 3; this.actionId = 0;
+    if (soul.superDef) { this.superComboList = superCombo(soul); this.superSkillList = superSkills(soul); } // 超神化：全範圍普攻與技能
     this.tf = new TransformationStateMachine(soul, (s, prev) => this.onForm(s, prev));
     this.reset();
   }
   // 換成 GLB 模型外觀（載入完成後由主程式呼叫；失敗則維持程序化模型）
   useModels(human, divine) {
-    const cur = this.view === this.views.divine ? 'divine' : 'human';
+    const cur = this.view === this.views.super ? 'super' : this.view === this.views.divine ? 'divine' : 'human';
     if (human) this.views.human = human; if (divine) this.views.divine = divine;
     this.obj.remove(this.view.root); this.view = this.views[cur]; this.obj.add(this.view.root);
   }
@@ -134,17 +136,19 @@ export class Hero {
     this.obj.rotation.set(0, 0, 0); this.obj.visible = !this.hidden;
   }
   // ---- 形態 ----
-  get radius() { return this.divine ? this.soul.transformed.radius : P.radius; }
-  get atk() { return P.atk * (this.divine ? this.soul.transform.atkMul : 1); }
-  get def() { return P.def + (this.divine ? this.soul.transform.defAdd : 0); }
-  get combo() { return this.divine ? this.soul.combo : FS_COMBO; }
-  get skills() { return this.divine ? this.soul.skillTree : this.humanSkills; }
+  get super() { return this.divine && this.tf.super && !!this.superSkillList; } // 超神化（第三型態）
+  get radius() { return this.divine ? this.soul.transformed.radius * (this.super && this.views.super ? this.views.super.radiusMul : 1) : P.radius; }
+  get atk() { return P.atk * (this.divine ? this.tf.T.atkMul : 1); }
+  get def() { return P.def + (this.divine ? this.tf.T.defAdd : 0); }
+  get combo() { return this.super ? this.superComboList : this.divine ? this.soul.combo : FS_COMBO; }
+  get skills() { return this.super ? this.superSkillList : this.divine ? this.soul.skillTree : this.humanSkills; }
   get cds() { return this.divine ? this.divineCd : this.skillCd; }
-  skillLocked(i) { return this.divine && (this.soul.skillTree[i].unlockLevel || 1) > this.soulLevel; }
+  skillLocked(i) { return this.divine && !this.super && (this.soul.skillTree[i].unlockLevel || 1) > this.soulLevel; }
   applyForm() {
     const ratio = this.hpMax ? this.hp / this.hpMax : 1;   // 保留血量比例（規格書 4）
-    this.hpMax = this.hpBase * (this.divine ? this.soul.transform.hpMul : 1); this.hp = Math.max(1, ratio * this.hpMax);
-    this.setView(this.divine ? this.views.divine : this.views.human);
+    this.hpMax = this.hpBase * (this.divine ? this.tf.T.hpMul : 1); this.hp = Math.max(1, ratio * this.hpMax);
+    if (this.super && !this.views.super) this.views.super = makeSuperView(this, (FS_FX.souls[this.soul.id] || {}).elemColor || '#ffe6a0');
+    this.setView(this.super ? this.views.super : this.divine ? this.views.divine : this.views.human);
   }
   onForm(s, prev) {
     if (s === 'transformed' || (s === 'start')) { if (!this.divine) { this.divine = true; this.applyForm(); } }
@@ -164,12 +168,12 @@ export class Hero {
   startAttack(i, g) { this.state = 'attack'; this.comboIdx = i; this.t = 0; this.buffer = false; this.slashed = false; this.hitSet.clear(); this.actionId++; this.autoFace(g); g.fx.sound('swing'); }
   startSkill(i, g) {
     const S = this.skills[i]; if (!S || this.cds[i] > 0 || this.busy || !this.grounded || this.skillLocked(i)) return false;
-    this.cds[i] = S.cd; this.state = 'skill'; this.skill = S; this.t = 0; this.hitSet.clear(); this.hitCount = -1; this.cast = false; this.slashed = false; this.actionId++; this.autoFace(g); g.fx.sound('skill'); return true;
+    this.cds[i] = S.cd; this.state = 'skill'; this.skill = S; this.t = 0; this.hitSet.clear(); this.hitCount = -1; this.cast = false; this.slashed = false; this.blasted = false; this.actionId++; this.autoFace(g); g.fx.sound('skill'); return true;
   }
   startTransform(g) {
     if (['dodge', 'dead', 'transform', 'skill'].includes(this.state) || !this.alive || !this.tf.tryStart()) return false; // 普攻中、受擊硬直中也能神化（覺醒脫困／接招）
     this.comboIdx = -1; this.buffer = false;
-    this.state = 'transform'; this.t = 0; this.iframe = this.soul.transform.startDur + 0.2; g.onTransformStart(this); return true;
+    this.state = 'transform'; this.t = 0; this.iframe = this.tf.T.startDur + 0.2; g.onTransformStart(this); return true;
   }
 
   update(dt, cmd, g) {
@@ -192,7 +196,7 @@ export class Hero {
     this.blocking = !this.busy && this.grounded && cmd.block;
     const C = this.combo;
     if (this.state === 'transform') {
-      if (this.t >= this.soul.transform.startDur) { this.state = 'idle'; g.onTransformBurst(this); }
+      if (this.t >= this.tf.T.startDur) { this.state = 'idle'; g.onTransformBurst(this); }
     } else if (this.state === 'attack') {
       const A = C[this.comboIdx];
       if (this.t < A.hitEnd) { _v.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)).multiplyScalar(A.lunge / A.hitEnd * dt); this.pos.add(_v); }
@@ -211,7 +215,7 @@ export class Hero {
     } else {
       if (mvLen > 0.08) {
         this.moveT += dt; const run = cmd.runStick || this.moveT > P.runAfter;
-        const sp = (run ? P.run : P.walk) * (this.blocking ? P.block.moveMul : 1) * Math.min(1, mvLen) * (this.divine ? this.soul.transform.speedMul : 1);
+        const sp = (run ? P.run : P.walk) * (this.blocking ? P.block.moveMul : 1) * Math.min(1, mvLen) * (this.divine ? this.tf.T.speedMul : 1);
         this.speedNow = sp; this.running = !!run; this.pos.x += cmd.mx / Math.max(1, mvLen) * sp * dt; this.pos.z += cmd.mz / Math.max(1, mvLen) * sp * dt;
         if (!this.blocking || !g.lock) this.yaw += angDiff(Math.atan2(cmd.mx, cmd.mz), this.yaw) * Math.min(1, dt * P.turn);
         this.state = 'move';
@@ -235,6 +239,7 @@ export class Hero {
       else if (!this.slashed) { this.slashed = true; g.fx.slash(this.pos, this.yaw, S.range + 1, S.arcDeg, hex(this.divine ? this.fxSoul.slash : FS_FX.human.skill), this.divine ? 2 : 1); }
       this.hitWith(S, g);
     }
+    if (S.superBlast && !this.blasted && this.t >= S.hitEnd) { this.blasted = true; g.combat.superBlast(this, S); } // 超神化突進：終點環形爆發
     if (this.t >= S.dur) { this.state = 'idle'; this.skill = null; }
   }
   // 對敵人造成傷害（天眼標記中的敵人受傷 ×1.3）

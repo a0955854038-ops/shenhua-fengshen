@@ -79,7 +79,7 @@ export const SOULS = {
     skillTree: [
       { id: 'tianyan', key: 'Digit1', name: '乾坤圈鎖定', unlockLevel: 1, cd: 9, dur: 0.6, castAt: 0.25, mark: { range: 18, arcDeg: 80, time: 8, mul: 1.3 }, mul: 1.6, ring: { speed: 24, range: 18, radius: 1.1, home: 18, max: 3 } },
       { id: 'liekong', key: 'Digit2', name: '風火輪突進', unlockLevel: 1, cd: 6, dur: 0.55, hitStart: 0.08, hitEnd: 0.4, range: 3.2, arcDeg: 100, mul: 3.2, dash: 18, wheels: true, fireTrail: true, knock: 8, stun: 0.8, heavy: true },
-      { id: 'shenguang', key: 'Digit3', name: '三頭六臂・火尖槍', unlockLevel: 3, cd: 11, dur: 0.9, castAt: 0.4, mul: 4.5, knock: 10, stun: 1.0, heavy: true, nova: { range: 10, arcDeg: 240 } },
+      { id: 'shenguang', key: 'Digit3', name: '三昧真火', unlockLevel: 3, cd: 11, dur: 0.9, castAt: 0.4, mul: 4.5, knock: 10, stun: 1.0, heavy: true, nova: { range: 10, arcDeg: 240 } },
     ],
   },
   leizhenzi: {

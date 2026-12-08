@@ -7,8 +7,8 @@ export const BGM_CONFIG = {
   // 每一關只用一首曲子（探索、戰鬥、Boss、通關都同一首）；file：可放該關自己的音檔（例：music/stage3.mp3），進那一關才下載，失敗就改用 track 的合成曲
   scenes: {
     menu: { track: 'xuanjiang', volume: 0.7, file: 'music/menu.mp3' }, sandbox: { track: 'zhangu', volume: 0.7 },
-    stage1: { track: 'tianbing', volume: 0.75, file: 'music/stage1.mp3' }, stage2: { track: 'kx3', volume: 0.75, file: 'music/stage2.mp3' }, stage3: { track: 'leizhen', volume: 0.75, file: 'music/stage3.mp3' }, stage4: { track: 'shichao', volume: 0.75, file: 'music/stage4.mp3' }, stage5: { track: 'jiuwei', volume: 0.8, file: '' },
-    stage6: { track: 'yingzhai', volume: 0.75, file: '' }, stage7: { track: 'jueZhen', volume: 0.75, file: '' }, stage8: { track: 'shabao', volume: 0.75, file: '' }, stage9: { track: 'jianyu', volume: 0.75, file: '' }, stage10: { track: 'tongtian', volume: 0.85, file: '' },
+    stage1: { track: 'tianbing', volume: 0.75, file: 'music/stage1.mp3' }, stage2: { track: 'kx3', volume: 0.75, file: 'music/stage2.mp3' }, stage3: { track: 'leizhen', volume: 0.75, file: 'music/stage3.mp3' }, stage4: { track: 'shichao', volume: 0.75, file: 'music/stage4.mp3' }, stage5: { track: 'jiuwei', volume: 0.8, file: 'music/stage5.mp3' },
+    stage6: { track: 'yingzhai', volume: 0.75, file: 'music/stage6.mp3' }, stage7: { track: 'jueZhen', volume: 0.75, file: 'music/stage7.mp3' }, stage8: { track: 'shabao', volume: 0.75, file: '' }, stage9: { track: 'jianyu', volume: 0.75, file: '' }, stage10: { track: 'tongtian', volume: 0.85, file: '' },
   },
 
   // 內建曲目參數：bpm 速度、root 主音（MIDI）、minor 小調五聲、density 旋律密度 0～1、drums 鼓量 0～1、zheng／flute／pad／bass 各樂器音量

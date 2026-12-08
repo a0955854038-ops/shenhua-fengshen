@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { calcDamage, FS_PLAYER, FS_FX, hex } from '../config.js';
 import { Vfx } from './Vfx.js';
 import { PixelFx } from './PixelFx.js';
+import { VfxHD } from '../render/VfxHD.js';
 const soulFx = (hero) => FS_FX.souls[hero.soul.id] || FS_FX.souls.yangjian;
 
 const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -29,9 +30,17 @@ export class Combat {
   }
   heroWave(hero, S) {
     const P = S.projectile, mesh = new THREE.Mesh(this.waveGeo, this.waveMat); mesh.scale.setScalar(P.radius * FS_FX.human.waveScale); this.waveMat.color.setHex(hex(FS_FX.human.wave));
-    const dir = new THREE.Vector3(Math.sin(hero.yaw), 0, Math.cos(hero.yaw));
+    const dir = new THREE.Vector3(Math.sin(hero.yaw), 0, Math.cos(hero.yaw)), el = soulFx(hero).element, hd = this.fx.hd && this.fx.hd.enabled;
     const p = hero.pos.clone().addScaledVector(dir, 1.2); p.y = 1.1; mesh.position.copy(p); mesh.rotation.set(0, hero.yaw, Math.PI / 2); this.scene.add(mesh);
-    this.list.push({ team: 0, mesh, pos: p, vel: dir.multiplyScalar(P.speed), life: P.range / P.speed, radius: P.radius, pierce: P.pierce, hit: new Set(), S, src: hero });
+    const b = { team: 0, mesh, pos: p, vel: dir.clone().multiplyScalar(P.speed), life: P.range / P.speed, radius: P.radius, pierce: P.pierce, hit: new Set(), S, src: hero, yaw: hero.yaw };
+    if (hd && el === 'thunder') { // 雷震子：雷光波＝從手上射出一道閃電（打中的敵人再各劈一道）
+      mesh.visible = false; b.vel.multiplyScalar(4); b.life = P.range / (P.speed * 4); b.bolt = true;
+      const from = new THREE.Vector3(hero.pos.x + dir.x * 0.8, 1.5, hero.pos.z + dir.z * 0.8), to = new THREE.Vector3(hero.pos.x + dir.x * P.range, 1.0, hero.pos.z + dir.z * P.range);
+      this.fx.hd.lightning(from, to, hex(soulFx(hero).elemColor), { width: 0.22, branches: 4, life: 0.35 }); this.g.shake(0.15);
+    } else if (hd && hero.soul.id === 'yangjian') { // 楊戩：氣勁波＝打出一道掌氣，沿途揚起塵土
+      mesh.visible = false; b.qi = this.fx.hd.palmQi(0xe8f4ff); this.g.shake(0.12);
+    }
+    this.list.push(b);
   }
   // 乾坤圈：最近的目標（鎖定優先）
   ringTarget(hero, range = 14) {
@@ -71,7 +80,9 @@ export class Combat {
     for (const e of this.g.enemies) {
       if (!e.alive) continue; const dx = e.pos.x - hero.pos.x, dz = e.pos.z - hero.pos.z, d = Math.hypot(dx, dz);
       if (d > M.range || Math.abs(angDiff(Math.atan2(dx, dz), hero.yaw)) > half) continue;
-      e.markT = M.time; e.markMul = M.mul; n++; this.fx.beam(eye, new THREE.Vector3(e.pos.x, 1.2, e.pos.z), hex(soulFx(hero).mark));
+      e.markT = M.time; e.markMul = M.mul; n++;
+      if (this.fx.hd && this.fx.hd.enabled && soulFx(hero).element === 'thunder') this.fx.hd.lightning(eye, new THREE.Vector3(e.pos.x, 1.2, e.pos.z), hex(soulFx(hero).elemColor), { width: 0.18, branches: 3, life: 0.4 });
+      else this.fx.beam(eye, new THREE.Vector3(e.pos.x, 1.2, e.pos.z), hex(soulFx(hero).mark));
     }
     const nm = S.name.slice(0, 2); this.fx.number(hero.pos, n ? `${nm} ×${n}` : nm, 'skillname'); this.fx.cone(hero.pos, hero.yaw, M.range, M.arcDeg, hex(soulFx(hero).mark));
     if (S.ring) { // 哪吒：對被鎖定的敵人各射出一個乾坤圈（沒有目標就往前射一個）
@@ -89,12 +100,22 @@ export class Combat {
     const P = this.fx.pfx, f = (d, a = 0) => ({ x: hero.pos.x + Math.sin(hero.yaw + a) * d, y: 0, z: hero.pos.z + Math.cos(hero.yaw + a) * d });
     if (F.element === 'fox') [-0.6, -0.3, 0, 0.3, 0.6].forEach((a, i) => P.play('foxFlame', f(N.range * 0.55, a), { delay: i * 0.05 }));
     else if (F.element === 'fire') P.play('fireRing', f(N.range * 0.35), { size: 1.2 });
-    else if (F.element === 'thunder') { P.play('thunderclap', f(N.range * 0.4), { size: 1.2 }); P.play('thunderStrike', f(N.range * 0.6), { speed: 1.4 }); }
+    else if (F.element === 'thunder') {
+      P.play('thunderclap', f(N.range * 0.4), { size: 1.2 });
+      if (this.fx.hd && this.fx.hd.enabled) { const col = hex(F.elemColor); [...hit].slice(0, 8).forEach((e, i) => setTimeout(() => this.fx.hd.skyStrike(e.pos, col, this.fx), i * 60)); for (let k = 0; k < 6; k++) setTimeout(() => this.fx.hd.skyStrike(f(N.range * (0.3 + Math.random() * 0.6), (Math.random() - 0.5) * N.arcDeg * Math.PI / 360), col, this.fx), 40 + k * 70); this.g.shake(0.8); }
+      else P.play('thunderStrike', f(N.range * 0.6), { speed: 1.4 });
+    }
     else if (F.element === 'earth') { P.play('slam', hero.pos, { size: 1.6 }); [0, 1, 2, 3, 4, 5].forEach((k) => P.play('slam', { x: hero.pos.x + Math.cos(k) * N.range * 0.6, y: 0, z: hero.pos.z + Math.sin(k) * N.range * 0.6 }, { delay: 0.05 * k, size: 0.9 })); this.g.shake(0.6); }
     else if (F.element === 'water') { P.play('splash', f(N.range * 0.4), { size: 1.3 }); [-0.5, 0, 0.5].forEach((a, i) => P.play('geyser', f(N.range * 0.6, a), { delay: i * 0.06, speed: 1.4 })); }
     else P.play('smite', f(N.range * 0.45), { speed: 1.3 });
   }
   // 神化爆發：變身完成時震開周圍敵人
+  // 超神化：突進技終點的環形爆發
+  superBlast(hero, S) {
+    const hit = new Set(), r = S.superBlast;
+    sweep(hero.pos, hero.yaw, r, 360, this.g.enemies, hit, (e) => { const dir = new THREE.Vector3(e.pos.x - hero.pos.x, 0, e.pos.z - hero.pos.z).normalize(); hero.damageEnemy(e, S.mul * 0.7, S, dir, this.g); });
+    const F = soulFx(hero); this.fx.shock(hero.pos, r, hex(F.nova2)); this.fx.slash(hero.pos, hero.yaw, r, 360, hex(F.slash), 1.6, 0.3); this.g.shake(0.4);
+  }
   burst(hero) {
     const hit = new Set(); const A = { knock: 9, stun: 0.8, heavy: true };
     sweep(hero.pos, hero.yaw, 6, 360, this.g.enemies, hit, (e) => { const dir = new THREE.Vector3(e.pos.x - hero.pos.x, 0, e.pos.z - hero.pos.z).normalize(); hero.damageEnemy(e, 1.0, A, dir, this.g); });
@@ -120,7 +141,8 @@ export class Combat {
       const b = this.list[i];
       if (b.ring) { if (this.updateRing(b, dt, g)) { this.scene.remove(b.mesh); this.list.splice(i, 1); } continue; }
       b.life -= dt; b.pos.addScaledVector(b.vel, dt); b.mesh.position.copy(b.pos);
-      if ((b.tc = (b.tc || 0) + 1) % 2 === 0) this.fx.vfx.trail(b.pos, b.mesh.material.color.getHex(), b.radius * 1.8); // 投射物拖尾
+      if (b.qi) this.fx.hd.updateQi(b.qi, dt, b.pos, b.yaw, this.fx);
+      else if (!b.bolt && (b.tc = (b.tc || 0) + 1) % 2 === 0) this.fx.vfx.trail(b.pos, b.mesh.material.color.getHex(), b.radius * 1.8); // 投射物拖尾
       let dead = b.life <= 0;
       if (b.team === 0) {
         for (const e of g.enemies) {
@@ -128,6 +150,8 @@ export class Combat {
           if (Math.hypot(e.pos.x - b.pos.x, e.pos.z - b.pos.z) < b.radius + e.radius) {
             b.hit.add(e); const r = calcDamage(FS_PLAYER.atk, b.S.mul, e.T.def, { crit: FS_PLAYER.crit, critMul: FS_PLAYER.critMul });
             e.takeHit(r.dmg, r.crit, b.vel.clone().normalize(), b.S.knock, b.S.stun, true, g); g.onHeroHit(e, r);
+            if (b.bolt) this.fx.hd.lightning(new THREE.Vector3(b.src.pos.x, 1.5, b.src.pos.z), new THREE.Vector3(e.pos.x, 1.1, e.pos.z), hex(soulFx(b.src).elemColor), { width: 0.14, branches: 2, life: 0.28 });
+            if (b.qi) { this.fx.vfx.dust(e.pos); this.fx.spark(e.pos, 0xffffff, 6); }
             if (!b.pierce) { dead = true; break; }
           }
         }
@@ -138,10 +162,10 @@ export class Combat {
         }
         b.mesh.scale.setScalar(b.radius * (0.9 + Math.sin(b.life * 30) * 0.1));
       }
-      if (dead) { this.scene.remove(b.mesh); this.list.splice(i, 1); }
+      if (dead) { this.scene.remove(b.mesh); if (b.qi) this.fx.hd.removeQi(b.qi, this.fx); this.list.splice(i, 1); }
     }
   }
-  clear() { for (const b of this.list) this.scene.remove(b.mesh); this.list.length = 0; }
+  clear() { for (const b of this.list) { this.scene.remove(b.mesh); if (b.qi) this.fx.hd.removeQi(b.qi); } this.list.length = 0; }
 }
 
 // 特效：刀光扇形、火花、浮動傷害數字、合成音效
@@ -152,6 +176,7 @@ export class CombatFx {
     this.audio = null; this.volume = 0.7;
     this.vfx = new Vfx(scene); // 粒子技能特效（Kenney Particle Pack 貼圖）
     this.pfx = new PixelFx(scene); // 像素動畫特效（pixelfx）
+    this.hd = new VfxHD(scene, camera); // 正式特效：武器拖尾、火花光條、神化法陣、流動光柱
   }
   arcGeo(range, arcDeg) {
     const key = range.toFixed(1) + '|' + arcDeg; let g = this.arcCache.get(key);
@@ -180,11 +205,12 @@ export class CombatFx {
   // 神化光柱
   pillar(pos, color) {
     const m = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 40, 24, 1, true), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.6, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-    m.position.set(pos.x, 20, pos.z); this.scene.add(m); this.slashes.push({ m, t: 0, life: 0.9, noScale: true, geo: true, op: 0.4 });
-    this.vfx.pillar(pos, color);
+    m.position.set(pos.x, 20, pos.z); m.visible = !this.hd; this.scene.add(m); this.slashes.push({ m, t: 0, life: 0.9, noScale: true, geo: true, op: 0.4 });
+    this.vfx.pillar(pos, color); if (this.hd) this.hd.pillar(pos, color);
   }
   spark(pos, color = 0xffe0a0, n = 6) {
     if (!this.pfx.play(n > 8 ? 'crit' : 'hit', { x: pos.x, y: 0, z: pos.z }, { y: 0.1 })) this.vfx.hit(pos, color, n > 8); else this.vfx.hit(pos, color, false);
+    if (this.hd) { this.hd.sparks(pos, color, n); n = 0; }
     for (let i = 0; i < n; i++) {
       const m = new THREE.Mesh(this.sparkGeo, new THREE.MeshBasicMaterial({ color })); m.position.set(pos.x, (pos.y || 0) + 1.1, pos.z); this.scene.add(m);
       this.sparks.push({ m, v: new THREE.Vector3((Math.random() - 0.5) * 8, Math.random() * 6 + 1, (Math.random() - 0.5) * 8), t: 0 });

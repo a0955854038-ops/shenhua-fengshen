@@ -14,7 +14,7 @@ with sync_playwright() as p:
     # 正式版預設只有楊戩、關卡依序解鎖；測試時用 GM 測試開關全部開放
     _nc = b.new_context
     def _ctx(**kw):
-        c = _nc(**kw); c.add_init_script("try{const k='fengshen.admin.v1';const d=JSON.parse(localStorage.getItem(k)||'null')||{schemaVersion:1,sections:{}};d.sections=d.sections||{};if(!d.sections.test)d.sections.test={unlockAll:true};localStorage.setItem(k,JSON.stringify(d));if(localStorage.getItem('fengshen.terrain')==null)localStorage.setItem('fengshen.terrain','0');}catch(e){}"); return c
+        c = _nc(**kw); c.add_init_script("try{const k='fengshen.admin.v1';const d=JSON.parse(localStorage.getItem(k)||'null')||{schemaVersion:1,sections:{}};d.sections=d.sections||{};if(!d.sections.test)d.sections.test={unlockAll:true};localStorage.setItem(k,JSON.stringify(d));if(localStorage.getItem('fengshen.terrain')==null)localStorage.setItem('fengshen.terrain','0');if(localStorage.getItem('fengshen.hd')==null)localStorage.setItem('fengshen.hd','0');}catch(e){}"); return c
     b.new_context = _ctx
     pg = b.new_context(viewport={'width': 1100, 'height': 650}).new_page()
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errors.append(m.text))
@@ -286,9 +286,18 @@ with sync_playwright() as p:
     check('依劇情加入：通過第一關哪吒、第二關雷震子', u.evaluate("[...document.querySelectorAll('#selCards .card')].map(c=>c.dataset.soul).join()==='yangjian,nezha,leizhenzi'"))
     check('正式版不顯示 FPS／除錯面板', u.evaluate("getComputedStyle(document.getElementById('fps')).display==='none' && getComputedStyle(document.getElementById('diag')).display==='none'"))
     u.close()
+    # ---- 第一關正式美術版（HD）：渲染管線、地形、建築、植被、特效 ----
+    hp = b.new_context(viewport={'width': 960, 'height': 540}).new_page(); herrs = []; hp.on('pageerror', lambda e: herrs.append(str(e)))
+    hp.goto(base + '/index.html?mode=sandbox&hd=1', timeout=180000); hp.wait_for_function(f'window.__fengshen && {G}.hero && !{G}.hero.hidden', timeout=180000); hp.wait_for_timeout(3000)
+    hi = hp.evaluate(f"(()=>{{const g={G}, w=g.world; let pbr=0; w.root.traverse(o=>{{ if(o.isMesh && o.material && o.material.isMeshStandardMaterial) pbr++; }}); return {{prof:g.pipe.profile, hd:w.renderProfile, lods:w.lods.length, pbr, sky:!!g.pipe.sky, shadow:g.renderer.shadowMap.enabled, boxes:w.boxes.length, trail:!!g.fx.hd}}}})()")
+    check('第一關正式美術：HD 管線、PBR 材質、植被 LOD、天空、特效模組', hi['prof'] == 'hd' and hi['hd'] == 'hd' and hi['lods'] >= 10 and hi['pbr'] >= 15 and hi['sky'] and hi['trail'] and hi['boxes'] > 250 and not herrs)
+    hp.evaluate(f"(()=>{{const g={G}; g.hero.pos.set(0,0,30); g.timeScale=0.2;}})()"); hp.keyboard.press('KeyJ'); hp.wait_for_timeout(400)
+    check('慢速戰鬥測試（時間倍率 0.2）與武器拖尾', hp.evaluate(f"{G}.timeScale===0.2 && {G}.hero.state==='attack'") and not herrs)
+    hp.keyboard.press('F9'); hp.wait_for_timeout(500); check('美術調整面板（F9）', hp.evaluate("!!document.querySelector('.lil-gui')"))
+    hp.close()
     # ---- 地形貼圖與細節（第一～五關）----
     tp = b.new_context(viewport={'width': 960, 'height': 540}).new_page(); terrs = []; tp.on('pageerror', lambda e: terrs.append(str(e)))
-    tp.goto(base + '/index.html?start=1&stage=2&terrain=1'); tp.wait_for_function(f'window.__fengshen && {G}.world && {G}.world.id==="s2"', timeout=60000); tp.wait_for_timeout(2500)
+    tp.goto(base + '/index.html?start=1&stage=2&terrain=1', timeout=180000); tp.wait_for_function(f'window.__fengshen && {G}.world && {G}.world.id==="s2"', timeout=60000); tp.wait_for_timeout(2500)
     ti = tp.evaluate(f"(()=>{{const w={G}.world; let n=0; w.root.traverse(o=>{{ if(o.isInstancedMesh && o.count>50) n++; }}); return {{enh:!!w._enhanced, mt:!!w.mesh.geometry.attributes.mtype, n}}}})()")
     check('地形：第二關套用貼圖材質、散佈草叢與石頭', ti['enh'] and ti['mt'] and ti['n'] >= 3 and not terrs)
     tp.close()

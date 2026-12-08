@@ -3,6 +3,7 @@
 // 儲存格式：{ schemaVersion, sections: { 區塊名: 完整的區塊值 } }；只存有改過的區塊，「恢復預設」就是刪掉該區塊。
 import { FS_PLAYER, FS_COMBO, FS_SKILLS, FS_ENEMIES, FS_BOSS, FS_STAGE1, FS_STAGE2, FS_STAGE3, FS_STAGE4, FS_STAGE5, FS_STAGE6, FS_STAGE7, FS_STAGE8, FS_STAGE9, FS_STAGE10, FS_FX, FS_ANIM, FS_TEST } from './config.js';
 import { SOULS } from './souls/SoulCatalog.js';
+import './souls/SuperForms.js'; // 超神化資料（superTransform 等）
 import { BGM_CONFIG } from './audio/Bgm.js';
 import { KEYS, SCHEMA_VERSION } from './storage.js';
 
@@ -11,12 +12,12 @@ export const SECTIONS = {
   player: { label: '主角基礎數值', target: FS_PLAYER },
   combo: { label: '人形三段普攻', target: FS_COMBO },
   skills: { label: '人形技能', target: FS_SKILLS },
-  soul_yangjian: { label: '楊戩・神化與神化技能', target: SOULS.yangjian, keys: ['transform', 'combo', 'skillTree', 'transformed'] },
-  soul_daji: { label: '妲己・神化與神化技能', target: SOULS.daji, keys: ['transform', 'combo', 'skillTree', 'transformed', 'humanSkillNames'] },
-  soul_nezha: { label: '哪吒・神化與神化技能', target: SOULS.nezha, keys: ['transform', 'combo', 'skillTree', 'transformed', 'humanSkillNames', 'unlockStage'] },
-  soul_aobing: { label: '敖丙・神化與神化技能', target: SOULS.aobing, keys: ['transform', 'combo', 'skillTree', 'transformed', 'humanSkillNames', 'unlockStage'] },
-  soul_huangtianhua: { label: '黃天化・神化與神化技能', target: SOULS.huangtianhua, keys: ['transform', 'combo', 'skillTree', 'transformed', 'humanSkillNames', 'unlockStage'] },
-  soul_leizhenzi: { label: '雷震子・神化與神化技能', target: SOULS.leizhenzi, keys: ['transform', 'combo', 'skillTree', 'transformed', 'humanSkillNames', 'unlockStage'] },
+  soul_yangjian: { label: '楊戩・神化與神化技能', target: SOULS.yangjian, keys: ['transform', 'superTransform', 'combo', 'skillTree', 'transformed'] },
+  soul_daji: { label: '妲己・神化與神化技能', target: SOULS.daji, keys: ['transform', 'superTransform', 'combo', 'skillTree', 'transformed', 'humanSkillNames'] },
+  soul_nezha: { label: '哪吒・神化與神化技能', target: SOULS.nezha, keys: ['transform', 'superTransform', 'combo', 'skillTree', 'transformed', 'humanSkillNames', 'unlockStage'] },
+  soul_aobing: { label: '敖丙・神化與神化技能', target: SOULS.aobing, keys: ['transform', 'superTransform', 'combo', 'skillTree', 'transformed', 'humanSkillNames', 'unlockStage'] },
+  soul_huangtianhua: { label: '黃天化・神化與神化技能', target: SOULS.huangtianhua, keys: ['transform', 'superTransform', 'combo', 'skillTree', 'transformed', 'humanSkillNames', 'unlockStage'] },
+  soul_leizhenzi: { label: '雷震子・神化與神化技能', target: SOULS.leizhenzi, keys: ['transform', 'superTransform', 'combo', 'skillTree', 'transformed', 'humanSkillNames', 'unlockStage'] },
   enemies: { label: '妖獸', target: FS_ENEMIES },
   boss: { label: 'Boss（十關）', target: FS_BOSS },
   stage1: { label: '第一關關卡', target: FS_STAGE1 },

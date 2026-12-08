@@ -118,7 +118,7 @@ export class GlbView {
     this.mixer = new THREE.AnimationMixer(this.model); this.actions = {}; this.cur = null; this.curKey = null;
     for (const c of asset.attach || []) this.mixer.clipAction(c).play();
     this.bones = {}; this.model.traverse((o) => { if (o.isBone) this.bones[o.name] = o; });
-    const info = MODELS[id] || {};
+    const info = MODELS[id] || {}; this.weaponBoneName = info.weapon || null; // 武器拖尾用
     if (weapon && info.weapon && this.bones[info.weapon]) this.attachSpear(this.bones[info.weapon], glowSpear, weapon);
     if (info.rig && !Object.keys(asset.clips).length) this.initRig(info.rig);
     this.walkPhase = 0; this.lastAction = -1;

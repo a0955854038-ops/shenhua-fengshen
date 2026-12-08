@@ -11,12 +11,18 @@ import { addTrauma, applyShake } from '../shared/camera/shake.js';
 import { QualityGovernor } from '../shared/perf/QualityGovernor.js';
 import { FpsMeter } from '../shared/perf/FpsMeter.js';
 import { AncientVillage, SPAWN } from './world/AncientVillage.js';
+import { VillageHD } from './world/VillageHD.js';
+import { Pipeline } from './render/Pipeline.js';
+import { loadManifest } from './render/Materials.js';
+import { ArtPanel } from './render/ArtPanel.js';
+loadManifest(); // Poly Haven 素材清單（有放素材才會用到）
 import { Companion } from './entities/Companion.js';
 import { Coop } from './net/Coop.js';
 import { Hero, POWER_GAIN } from './entities/Hero.js';
 import { SOULS, PLAYABLE } from './souls/SoulCatalog.js';
 import { preloadModels, makeView, MODELS, loadModel } from './entities/CharacterModels.js';
 import { saveSettings, load, KEYS } from './storage.js';
+import { setupSaveBackup } from './ui/SaveBackup.js';
 import { applyAdmin, watchAdmin } from './admin.js';
 import { Bgm } from './audio/Bgm.js';
 import { Demon } from './entities/Demon.js';
@@ -60,17 +66,19 @@ class FsGame {
     this.qGov = new QualityGovernor({ target: this.isMobile ? 30 : 60, mobile: this.isMobile }); this.meter = new FpsMeter();
     this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 300);
     bindResize(this.renderer, this.camera);
+    this.pipe = new Pipeline(this.renderer, this.scene, this.camera, { quality: this.qName, mobile: this.isMobile }); // 正式渲染管線（HD 關卡使用）
     const Q0 = new URLSearchParams(location.search), qs = 'stage' + (Q0.get('stage') || '');
     this.stageId = Q0.get('mode') === 'sandbox' ? 'stage1' : STAGES[qs] && this.stageUnlocked(qs) ? qs : STAGES[this.settings.lastStage] && this.stageUnlocked(this.settings.lastStage) ? this.settings.lastStage : 'stage1';
-    this.world = new AncientVillage(this.scene); if (localStorage.getItem('fengshen.safe') !== '1') { try { enhanceWorld(this.world, this.terrainOpts()); } catch (e) { console.warn('地形強化失敗', e); } } // 選單背景（第一關村子）；其他關卡的地圖進關時才下載
+    this.world = this.makeWorld(STAGES.stage1); // 選單背景（第一關村子）；其他關卡的地圖進關時才下載
     this.fx = new CombatFx(this.scene, this.camera); this.fx.volume = this.settings.volume / 100;
     this.combat = new Combat(this.scene, this.fx, this);
+    this.artPanel = new ArtPanel(this); // F9：美術參數調整、慢速戰鬥測試
     this.coop = new Coop(this); // 四人連線
     const Q = new URLSearchParams(location.search);
     this.mode = Q.get('mode') === 'sandbox' ? 'sandbox' : 'select'; this.story = null;
     const ok = (id) => PLAYABLE.includes(id) && this.isUnlocked(id);
     const sid = ok(Q.get('soul')) ? Q.get('soul') : ok(this.settings.lastSoul) ? this.settings.lastSoul : 'yangjian';
-    this.soul = SOULS[sid]; this.hero = new Hero(this.scene, this.world.spawn, this.soul); this.hero.hidden = true; this.hero.obj.visible = false; // GLB 載入完成前不顯示舊的方塊替代人物
+    this.soul = SOULS[sid]; this.hero = new Hero(this.scene, this.world.spawn, this.soul); this.hero.tf.awakened = this.isAwakened(this.soul.id); this.hero.hidden = true; this.hero.obj.visible = false; // GLB 載入完成前不顯示舊的方塊替代人物
     // 鏡頭（同《機甲前線》）：可旋轉、縮放；神化時自動拉遠
     this.cam = new FollowCamera(this.camera, { dist: 9.5, pitch: 0.42, yaw: 0, lookHeight: 1.4, minDist: 5, maxDist: 24 });
     this.cam.target.copy(this.world.spawn); this._camBig = false;
@@ -146,7 +154,7 @@ class FsGame {
     if (tok !== this._resetTok || mode !== this.mode) return;
     if (this.mode === 'story') await this.loadStage(this.stageId);
     if (tok !== this._resetTok) return;
-    this.spawnEnemies(); this.combat.clear(); this.hero.spawn.copy(this.world.spawn); this.hero.reset(); this.refreshSkillNames(); this.lock = null; this.cam.target.copy(this.world.spawn); this.cam.yaw = 0; this.setPaused(false);
+    this.spawnEnemies(); this.combat.clear(); this.hero.spawn.copy(this.world.spawn); this.hero.reset(); this.hero.tf.count = 0; this.hero.tf.awakened = this.isAwakened(this.soul.id); this.refreshSkillNames(); this.lock = null; this.cam.target.copy(this.world.spawn); this.cam.yaw = 0; this.setPaused(false);
     this.restoreCam();
     $('scRetry').style.display = '';
     if (this.mode === 'story') { const S = STAGES[this.stageId]; this.prefetchStage(S); this.story = this.coop.active ? this.coop.makeStory(this.stageId, S.Story, S.cfg) : new S.Story(this); this.story.start(); }
@@ -170,14 +178,60 @@ class FsGame {
   }
   // 角色解鎖：測試開關全部顯示，或已通過 unlockStage 關
   isUnlocked(id) { const S = SOULS[id]; if (!S || !S.available) return false; if (FS_TEST.unlockAll || !S.unlockStage) return true; const p = load(KEYS.progress, {}); return !!(p['stage' + S.unlockStage] && p['stage' + S.unlockStage].cleared); }
+  // 超神化覺醒：通過 awakenStage 關（妲己第五關；哪吒六、雷震子七、敖丙八、黃天化九、楊戩十）
+  isAwakened(id) { const S = SOULS[id]; if (!S || !S.awakenStage || !this.isUnlocked(id)) return false; if (FS_TEST.unlockAll) return true; return this.stageClearedRaw('stage' + S.awakenStage); }
   stageUnlocked(id) { const S = STAGES[id]; if (!S) return false; if (FS_TEST.unlockAll || !S.req) return true; const p = load(KEYS.progress, {}); return !!(p[S.req] && p[S.req].cleared); }
+  // 建立地圖：第一關有正式美術版（VillageHD），其他關卡暫用原本版本＋地形貼圖強化；網址 ?hd=0 可看舊版
+  hdEnabled() {
+    if (/[?&]hd=1/.test(location.search)) return true; if (this.safeMode || /[?&]hd=0/.test(location.search)) return false;
+    let pref = null; try { if (localStorage.getItem('fengshen.safe') === '1') return false; pref = localStorage.getItem('fengshen.hd'); } catch (e) { /* 無痕 */ }
+    if (pref === '0') return false; if (pref === '1') return true;
+    return !this.weakDevice(); // 沒設定過：弱裝置自動用流暢版
+  }
+  // 弱裝置判斷：舊手機 GPU、記憶體 ≤3GB、核心數 ≤4 的手機
+  weakDevice() {
+    if (this._weak != null) return this._weak; let gpu = '';
+    try { const gl = this.renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info'); gpu = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); } catch (e) { /* */ }
+    const oldGpu = /Adreno \(TM\) (2|3|4|50|51|52|53)\d|Mali-(4|T[67])|PowerVR SGX|PowerVR Rogue G6|Apple A(7|8|9|10)\b|SwiftShader-mobile/i.test(gpu);
+    const mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8;
+    this.gpuName = gpu; return (this._weak = !!(this.isMobile && (oldGpu || mem <= 3 || cores <= 4)));
+  }
+  // 正式美術畫面 開／關（暫停選單）；auto＝依裝置自動
+  setHD(on) {
+    try { localStorage.setItem('fengshen.hd', on ? '1' : '0'); } catch (e) { /* */ }
+    if (this.world && this.world.id === 's1' && ((this.world.renderProfile === 'hd') !== on)) { this.rebuildStage1(); this.banner(on ? '已開啟正式美術畫面' : '已切換為流暢畫面', 1.6); }
+  }
+  // 重建第一關地圖（切換正式／流暢畫面或畫質）：劇情放的柵欄碰撞要搬到新地圖
+  rebuildStage1() { const keep = this.world.boxes.filter((b) => b.barrier); this.world.dispose(); this.world = this.makeWorld(STAGES.stage1); this.world.boxes.push(...keep); }
+  // 執行中太卡：先降畫質，降到最低還是卡就改用流暢畫面（只影響這台裝置）
+  autoDowngrade(fps) {
+    const order = ['high', 'medium', 'low'], i = order.indexOf(this.qName);
+    if (i >= 0 && i < 2) { this.setQuality(order[i + 1]); this.banner(`畫面較卡（${fps.toFixed(0)} FPS），已自動降低畫質`, 1.6); return; }
+    if (this.world && this.world.renderProfile === 'hd') { try { localStorage.setItem('fengshen.hd', '0'); } catch (e) { /* */ } this.rebuildStage1(); this.banner('已自動切換為流暢畫面（暫停選單可再開啟正式美術）', 2.2); }
+  }
+  makeWorld(S) {
+    let w;
+    if (S === STAGES.stage1 && this.hdEnabled()) { try { w = new VillageHD(this.scene, { quality: this.qName }); } catch (e) { console.warn('正式版地圖建立失敗，改用舊版', e); w = null; } }
+    if (!w) { w = new S.World(this.scene); if (this.safeMode) { this.toBasic(w.root); this.scene.fog = null; } else { try { enhanceWorld(w, this.terrainOpts()); } catch (e) { console.warn('地形強化失敗', e); } } }
+    this.pipe.use(w.renderProfile || 'legacy'); this.camera.far = w.cameraFar || 300; this.camera.updateProjectionMatrix();
+    this.pipe.onTooSlow = (fps) => this.autoDowngrade(fps);
+    // 預先編譯著色器：避免第一次看到某個物件時卡一下
+    if (this.renderer.compileAsync && this.renderer.extensions.has('KHR_parallel_shader_compile')) { try { this.renderer.compileAsync(this.scene, this.camera).catch(() => {}); } catch (e) { /* */ } }
+    return w;
+  }
+  // 畫質模式（美術面板、設定選單）：電腦高畫質／手機中畫質／低階手機效能
+  setQuality(q) {
+    this.qName = q; this.settings.quality = q; try { saveSettings(this.settings); } catch (e) { /* */ }
+    this.pipe.setQuality(q); applyPixelRatio(this.renderer, QUALITY[q].pixelRatio, this.isMobile);
+    if (this.world && this.world.renderProfile === 'hd') this.rebuildStage1();
+  }
   // 換地圖（不同關卡）
   async useWorld(id) {
     let S = STAGES[id] || STAGES.stage1; const wid = S.wid || (id === 'stage1' ? 's1' : 's' + id.replace('stage', ''));
     if (this.world && this.world.id === wid) return;
     if (!S.World) { await this.loadStage(id); if (this.world && this.world.id === wid) return; }
     if (this.world) this.world.dispose();
-    this.world = new S.World(this.scene); if (this.safeMode) { this.toBasic(this.world.root); this.scene.fog = null; } else { try { enhanceWorld(this.world, this.terrainOpts()); } catch (e) { console.warn('地形強化失敗', e); } } // 第一～五關：貼圖＋草叢石頭
+    this.world = this.makeWorld(S);
   }
   buildStages() {
     const box = $('selStages'); box.innerHTML = '';
@@ -204,7 +258,7 @@ class FsGame {
     const box = $('selCards'); box.innerHTML = '';
     for (const id of PLAYABLE) {
       const S = SOULS[id], c = document.createElement('button'), un = this.isUnlocked(id); if (!un) continue; /* 還沒加入的角色不顯示（依劇情通關後才出現） */ c.className = 'card' + (un ? '' : ' locked'); c.dataset.soul = id; c.style.setProperty('--c', S.color || '#ffd9a0');
-      c.innerHTML = un ? `<i>${S.uiIcon}</i><b>${S.displayName}</b><small>${S.title}・${S.rarity}${S.unlockStage && FS_TEST.unlockAll ? '・測試開放' : ''}</small><span>${S.lore}</span><em>神化 ${S.transform.duration} 秒：${S.formNames[1]}</em>`
+      c.innerHTML = un ? `<i>${S.uiIcon}</i><b>${S.displayName}</b><small>${S.title}・${S.rarity}${S.unlockStage && FS_TEST.unlockAll ? '・測試開放' : ''}</small><span>${S.lore}</span><em>神化 ${S.transform.duration} 秒：${S.formNames[1]}</em>${S.awakenStage ? (this.isAwakened(id) ? `<em class="sup">✦ 超神化：${S.formNames[2]}</em>` : `<em class="sup off">超神化：通過第 ${S.awakenStage} 關覺醒</em>`) : ''}`
         : `<i>🔒</i><b>${S.displayName}</b><small>${S.title}・${S.rarity}</small><em>通過第 ${S.unlockStage} 關後加入</em>`;
       if (un) c.onclick = () => this.selectSoul(id); else c.disabled = true; box.appendChild(c);
     }
@@ -213,7 +267,7 @@ class FsGame {
   markSelected() { for (const c of document.querySelectorAll('#selCards .card')) c.classList.toggle('on', c.dataset.soul === this.soul.id); }
   selectSoul(id) {
     if (!SOULS[id] || id === this.soul.id || !this.isUnlocked(id)) return;
-    this.hero.dispose(); this.soul = SOULS[id]; this.hero = new Hero(this.scene, this.world.spawn, this.soul); this.hero.yaw = 0; this.hero.hidden = true; this.hero.obj.visible = false;
+    this.hero.dispose(); this.soul = SOULS[id]; this.hero = new Hero(this.scene, this.world.spawn, this.soul); this.hero.tf.awakened = this.isAwakened(this.soul.id); this.hero.yaw = 0; this.hero.hidden = true; this.hero.obj.visible = false;
     this.applyHeroModels(); this.refreshSkillNames(); this.markSelected();
     this.settings.lastSoul = id; saveSettings(this.settings);
   }
@@ -227,7 +281,7 @@ class FsGame {
     if (this.coop.active) { if (this.coop.isHost) this.coop.hostStart(this.stageId); return; } // 連線：房主開始，大家一起進關
     $('select').style.display = 'none'; document.body.classList.remove('menu'); this.mode = 'story'; this.resetScene();
   }
-  camBig() { return this.hero.divine && this.soul.transformed.height > 2.5; } // 神化體型變大時鏡頭才拉遠
+  camBig() { return this.hero.super || (this.hero.divine && this.soul.transformed.height > 2.5); } // 神化體型變大時鏡頭才拉遠
   // 大型 Boss 戰鏡頭拉遠
   restoreCam() { const B = this.story && this.story.boss, big = B && B.alive && B.T.height > 3.5, k = this.camBig() ? 1.8 : big ? 1.4 : 1; this.cam.dist = 9.5 * k; this.cam.pitch = big ? 0.5 : 0.42; this.cam.lookHeight = this.camBig() ? 2.6 : 1.4; this._camBig = this.camBig(); this.cam.minDist = 5 * k; this.cam.maxDist = 24 * k; }
   onBossPhase(b) {
@@ -240,10 +294,11 @@ class FsGame {
   // ---- 遊戲事件（Hero／Demon／Combat 回呼）----
   onHeroHit(e, r) { const CF = FS_FX.camera; this.hitstop = r.crit ? CF.hitstopCrit : CF.hitstop; this.comboN++; this.comboT = 1.6; addTrauma(this.cam, (r.crit ? 0.18 : 0.08) * CF.shake); this.hero.gainPower(POWER_GAIN.hit + (r.crit ? POWER_GAIN.crit : 0));
     const F = FS_FX.souls[this.soul.id]; if (F && F.element) this.fx.vfx.element(F.element, e.pos, hex(F.elemColor), (this.hero.divine ? 1.3 : 0.7) * (r.crit ? 1.4 : 1)); }
-  onTransformStart(h) { this.fx.sound('transform'); this.fx.pillar(h.pos, hex(FS_FX.human.transformPillar)); { const F = FS_FX.souls[this.soul.id]; if (F) { this.fx.vfx.transform(h.pos, hex(F.elemColor || F.slash), F.element); this.fx.pfx.play({ light: 'holyPillar', fox: 'foxCircle', fire: 'flamePillar', thunder: 'thunderStrike', water: 'geyser', earth: 'slam' }[F.element] || 'holyPillar', h.pos, { speed: 1.2 }); } } addTrauma(this.cam, 0.4); this.banner('神化覺醒・' + this.soul.displayName, 1.6); }
+  onTransformStart(h) { this.fx.sound('transform'); this.fx.pillar(h.pos, hex(FS_FX.human.transformPillar)); { const F = FS_FX.souls[this.soul.id]; if (F) { this.fx.vfx.transform(h.pos, hex(F.elemColor || F.slash), F.element); this.fx.pfx.play({ light: 'holyPillar', fox: 'foxCircle', fire: 'flamePillar', thunder: 'thunderStrike', water: 'geyser', earth: 'slam' }[F.element] || 'holyPillar', h.pos, { speed: 1.2 }); } } addTrauma(this.cam, 0.4); if (h.tf.super) this.onSuperStart(h); else this.banner('神化覺醒・' + this.soul.displayName + (h.tf.awakened && this.soul.superTransform ? `（${Math.min(h.tf.count, 3)}/3）` : ''), 1.6); }
+  onSuperStart(h) { const F = FS_FX.souls[this.soul.id] || {}, c = hex(F.elemColor || '#ffe6a0'); this.fx.shock(h.pos, 12, c); this.fx.pillar(h.pos, 0xfff0c0); this.fx.pfx.play('sunburst', h.pos, { size: 2.2 }); this.fx.pfx.play('bigBoom', h.pos, { size: 1.4 }); this.shake(0.8); addTrauma(this.cam, 0.7); this.banner('超神化・' + this.soul.formNames[2], 2.4); }
   onTransformBurst(h) { this.combat.burst(h); }
   onFormChange(s, prev) {
-    if (s === 'cooldown') this.banner('神化解除', 1);
+    if (s === 'cooldown') this.banner(this.hero.tf.super ? '超神化解除' : this.hero.tf.superNext ? '神化解除・下次集滿神力即可超神化！' : '神化解除', this.hero.tf.superNext && !this.hero.tf.super ? 2.2 : 1);
     // 神化時鏡頭拉遠（機械楊戩約 5 公尺高），解除後還原
     const big = this.camBig(); if (big !== this._camBig) { this._camBig = big; const k = big ? 1.8 : 1 / 1.8; this.cam.minDist *= k; this.cam.maxDist *= k; this.cam.dist *= k; this.cam.lookHeight = big ? 2.6 : 1.4; }
     this.refreshSkillNames();
@@ -309,7 +364,7 @@ class FsGame {
     const raw = (now - this.last) / 1000, dt = Math.min(0.1, Math.max(0, raw)); this.last = now;
     // 視窗尺寸輪詢：App 內嵌頁面一開始可能是 0 尺寸、之後才撐開（不一定觸發 resize 事件）→ 每幀比對，避免鏡頭比例錯誤導致整個畫面只剩天空
     const W = innerWidth || document.documentElement.clientWidth, H = innerHeight || document.documentElement.clientHeight;
-    if (W > 0 && H > 0 && (W !== this._w || H !== this._h)) { this._w = W; this._h = H; this.renderer.setSize(W, H); this.camera.aspect = W / H; this.camera.updateProjectionMatrix(); }
+    if (W > 0 && H > 0 && (W !== this._w || H !== this._h)) { this._w = W; this._h = H; this.renderer.setSize(W, H); this.camera.aspect = W / H; this.camera.updateProjectionMatrix(); this.pipe.resize(W, H); }
     { const gl = this.renderer.getContext(), cv = this.renderer.domElement; if (gl.drawingBufferWidth && gl.drawingBufferWidth < cv.width * 0.9 && this.renderer.getPixelRatio() > 0.6) { this.renderer.setPixelRatio(this.renderer.getPixelRatio() * gl.drawingBufferWidth / cv.width); pushErr('drawingBuffer 被裁切，降低像素比'); } }
     const I = this.input;
     // 鏡頭：滑鼠鎖定移動／右鍵拖曳／觸控右半邊
@@ -327,7 +382,7 @@ class FsGame {
     if (cmd.reset && ((this.cleared && this.mode === 'sandbox') || this.paused)) this.resetScene();
     if (!this.paused) {
       if (cmd.lock) this.toggleLock();
-      this.acc += dt; let n = 0; let first = true;
+      this.acc += dt * (this.timeScale || 1); let n = 0; let first = true;
       while (this.acc >= STEP && n < 6) { this.step(STEP, first ? cmd : { ...cmd, attack: false, dodge: false, jump: false, skill: -1 }); first = false; this.acc -= STEP; n++; }
       if (n >= 6) this.acc = 0;
     }
@@ -342,13 +397,14 @@ class FsGame {
     this.cam.update(dt, focus); applyShake(this.camera, this.cam, dt, { maxOffset: 0.45 });
     this.scene.userData.camQuat = this.camera.quaternion; this.scene.userData.camPos = this.camera.position;
     this.coop.update(dt);
-    this.world.update(dt, this.time); this.fx.update(dt);
-    this.renderer.render(this.scene, this.camera);
+    this.world.update(dt, this.time, this.camera); this.fx.update(dt * (this.timeScale || 1));
+    if (this.fx.hd) this.fx.hd.update(dt * (this.timeScale || 1), this.hero, this.fx, (h) => { const f = FS_FX.souls[h.soul.id] || FS_FX.souls.yangjian; return f && (f.trail || f.color || f.slash) || 0xffd28a; });
+    this.pipe.update(dt, this.hero.pos); this.pipe.render();
     this.hud(dt);
     Bgm.play(this.mode === 'select' ? 'menu' : this.mode === 'sandbox' ? 'sandbox' : this.story ? this.story.bgmScene() : this.stageId);
     this.diag(dt);
     const s = this.meter.tick(dt, performance.now() - now);
-    if (s) { $('fps').textContent = `FPS ${s.fps.toFixed(0)}・${this.qName}`; if (this.settings.quality === 'auto' && !this.paused) { const nq = this.qGov.sample(s.fps, this.qName); if (nq) { this.qName = nq; applyPixelRatio(this.renderer, QUALITY[nq].pixelRatio, this.isMobile); } } }
+    if (s) { $('fps').textContent = `FPS ${s.fps.toFixed(0)}・${this.qName}`; if (this.settings.quality === 'auto' && !this.paused && this.pipe.profile !== 'hd') { const nq = this.qGov.sample(s.fps, this.qName); if (nq) { this.qName = nq; applyPixelRatio(this.renderer, QUALITY[nq].pixelRatio, this.isMobile); } } }
     requestAnimationFrame((t) => this.loop(t));
   }
   diag(dt) {
@@ -356,7 +412,7 @@ class FsGame {
     this._noDraw = info.calls < 5 ? (this._noDraw || 0) + dt : 0;
     if (DEBUG_UI && (this._noDraw > 2 || DIAG.errors.length) && !this._diagAuto) { this._diagAuto = true; this.diagOn = true; }
     // 著色器編譯失敗（部分手機 GPU）→ 自動切換安全顯示模式
-    if (!this.safeMode && DIAG.errors.some((e) => /Shader Error|VALIDATE_STATUS|shader/i.test(e))) this.setSafeMode(true);
+    if (!this.safeMode && DIAG.errors.some((e) => /Shader Error|VALIDATE_STATUS|shader/i.test(e) && !/parallel_shader_compile/i.test(e))) this.setSafeMode(true);
     this._dT = (this._dT || 0) + dt; if (!this.diagOn || this._dT < 0.5) { if (!this.diagOn) $('diag').style.display = 'none'; return; } this._dT = 0;
     const gl = this.renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
     const gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
@@ -368,13 +424,14 @@ class FsGame {
   setSafeMode(on) {
     this.safeMode = on; try { localStorage.setItem('fengshen.safe', on ? '1' : '0'); } catch (e) { /* 無痕 */ }
     if (!on) { location.reload(); return; }
+    if (this.world && this.world.renderProfile === 'hd') this.rebuildStage1(); // 正式版地圖換回一般版
     this.renderer.setPixelRatio(1);
     this.toBasic(this.scene); for (const v of Object.values(this.hero.views)) this.toBasic(v.root);
     this.scene.fog = null; this.banner('已切換安全顯示模式', 1.5); $('pSafe').textContent = '關閉安全顯示模式（重新載入）';
   }
   toBasic(root) {
     root.traverse((o) => {
-      if (!o.material || o.material.isMeshBasicMaterial) return;
+      if (!o.material || o.material.isMeshBasicMaterial || o.material.isShaderMaterial) return; // 特效用的著色器材質保留
       const m = o.material, b = new THREE.MeshBasicMaterial({ color: m.color ? m.color.clone() : 0xffffff, vertexColors: m.vertexColors, transparent: m.transparent, opacity: m.opacity, side: m.side, map: m.map || null, fog: true });
       o.material = b;
     });
@@ -388,13 +445,14 @@ class FsGame {
     $('move').textContent = h.state === 'attack' ? h.combo[h.comboIdx].name : h.state === 'skill' ? h.skill.name : h.state === 'transform' ? '神化中…' : h.blocking ? '格擋中' : '';
     h.skills.forEach((S, i) => { const cd = h.cds[i]; for (const el of document.querySelectorAll(`[data-skill="${i}"]`)) { el.style.setProperty('--cd', String(cd / S.cd)); el.querySelector('i').textContent = cd > 0 ? Math.ceil(cd) : ''; } });
     // 神力／神化
-    const tf = h.tf, T = this.soul.transform;
+    const tf = h.tf, T = tf.T, sup = tf.super, nx = tf.superNext; // 超神化：本關神化 3 次後，第 4 次即為最終型態
+    const cnt = tf.awakened && this.soul.superTransform && !sup ? `（神化 ${Math.min(tf.count, 3)}/3）` : '';
     $('pwFill').style.width = (tf.state === 'transformed' ? tf.remaining / T.duration * 100 : tf.state === 'cooldown' ? (1 - tf.cooldown / T.cooldown) * 100 : tf.power / T.power * 100) + '%';
-    $('pwText').textContent = tf.state === 'transformed' ? `神化 ${tf.remaining.toFixed(1)} 秒` : tf.state === 'cooldown' ? `冷卻 ${Math.ceil(tf.cooldown)} 秒` : tf.state === 'start' || tf.state === 'end' ? '…' : tf.ready ? '神力已滿！按 G 神化' : `神力 ${Math.floor(tf.power)} / ${T.power}`;
-    $('pw').className = 'pw ' + tf.state + (tf.ready ? ' ready' : '');
+    $('pwText').textContent = tf.state === 'transformed' ? `${sup ? '超神化' : '神化'} ${tf.remaining.toFixed(1)} 秒` : tf.state === 'cooldown' ? `冷卻 ${Math.ceil(tf.cooldown)} 秒` : tf.state === 'start' || tf.state === 'end' ? '…' : tf.ready ? (nx ? '神力已滿！按 G 超神化' : '神力已滿！按 G 神化' + cnt) : `神力 ${Math.floor(tf.power)} / ${T.power}${nx ? '・下次超神化' : cnt}`;
+    $('pw').className = 'pw ' + tf.state + (tf.ready ? ' ready' : '') + (sup || nx ? ' super' : '');
     for (const el of document.querySelectorAll('[data-btn="transform"]')) { el.classList.toggle('ready', tf.ready); el.classList.toggle('show', tf.ready); } // 神力滿才浮出
-    $('formName').textContent = (this.soul.formNames || ['楊戩・人形', '機械楊戩・神化'])[h.divine ? 1 : 0];
-    if (tf.ready && !this._readySaid) { this._readySaid = true; this.fx.sound('ready'); this.banner('神力已滿！可以神化', 1.2); } else if (!tf.ready) this._readySaid = false;
+    $('formName').textContent = (this.soul.formNames || ['楊戩・人形', '機械楊戩・神化'])[h.super ? 2 : h.divine ? 1 : 0];
+    if (tf.ready && !this._readySaid) { this._readySaid = true; this.fx.sound('ready'); this.banner(nx ? '神力已滿！可以超神化' : '神力已滿！可以神化', 1.2); } else if (!tf.ready) this._readySaid = false;
     for (const el of document.querySelectorAll('[data-dodge]')) el.style.setProperty('--cd', String(h.dodgeCd > 0 ? h.dodgeCd / 0.89 : 0));
     const L = this.lock; $('target').style.display = L ? 'block' : 'none';
     if (L) { $('tName').textContent = L.name; $('tFill').style.width = (L.hp / L.hpMax * 100) + '%'; }
@@ -421,6 +479,10 @@ class FsGame {
     $('pResume').onclick = () => this.setPaused(false);
     $('pReset').onclick = () => this.resetScene();
     $('pSafe').onclick = () => this.setSafeMode(!this.safeMode);
+    { const QN = { high: '電腦高畫質', medium: '手機中畫質', low: '低階手機效能模式' }, order = ['high', 'medium', 'low'], lab = () => { $('pQuality').textContent = '畫質：' + QN[this.qName] + '（點擊切換）'; }; lab();
+      $('pQuality').onclick = () => { this.setQuality(order[(order.indexOf(this.qName) + 1) % 3]); lab(); }; $('pArt').onclick = () => this.artPanel.toggle();
+      const hdLab = () => { const on = this.world && this.world.renderProfile === 'hd'; $('pHD').textContent = '第一關畫面：' + (on ? '正式美術' : '流暢') + '（點擊切換）'; }; hdLab();
+      $('pHD').onclick = () => { this.setHD(!(this.world && this.world.renderProfile === 'hd')); hdLab(); }; }
     $('pDiag').onclick = () => { this.diagOn = true; this.setPaused(false); };
     $('cReset').onclick = () => this.resetScene();
     $('pSelect').onclick = () => this.openSelect();
@@ -429,6 +491,7 @@ class FsGame {
     $('scSelect').onclick = () => this.openSelect();
     $('scNext').onclick = () => this.nextStage();
     // 多人連線大廳
+    setupSaveBackup(); $('sbCode').onkeydown = (e) => e.stopPropagation(); // 存檔備份／還原（選角畫面＋暫停選單）
     $('coopOpen').onclick = () => { $('coop').style.display = 'flex'; this.coop.lobbyRefresh(); };
     $('coopClose').onclick = () => { $('coop').style.display = 'none'; };
     $('coopCreate').onclick = async () => { await this.coop.create(); $('coopRoomCode').textContent = (this.coop.code || '').toUpperCase(); };

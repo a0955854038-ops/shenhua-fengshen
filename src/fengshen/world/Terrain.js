@@ -38,7 +38,7 @@ function voronoi(u, v, pts, cells) {
 }
 
 // 每張貼圖輸出亮度（0.5 為中性，會乘上原本顏色）與輕微色偏
-function painters() {
+export function painters() {
   const N = makeNoise(7), N2 = makeNoise(19), N3 = makeNoise(53);
   const flagPts = []; { const r = lattice(99, 40); for (let i = 0; i < 26; i++) flagPts.push([r[i], r[i + 13 > 39 ? i - 13 : i + 13], i]); }
   const pebPts = []; { const r = lattice(333, 200); for (let i = 0; i < 90; i++) pebPts.push([r[i], r[i + 100], i]); }
@@ -158,7 +158,7 @@ export function terrainMaterial(params = {}) {
 
 // ---------- 散佈細節 ----------
 let _grassTex = null;
-function grassTexture() {
+export function grassTexture() {
   if (_grassTex) return _grassTex;
   const c = document.createElement('canvas'); c.width = 128; c.height = 128; const x = c.getContext('2d'); const r = lattice(4242, 400);
   for (let i = 0; i < 70; i++) {
@@ -167,7 +167,7 @@ function grassTexture() {
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (_grassTex = t);
 }
-function tuftGeometry() {
+export function tuftGeometry() {
   const parts = []; for (let k = 0; k < 3; k++) { const g = new THREE.PlaneGeometry(1, 1, 1, 2); g.translate(0, 0.5, 0); g.rotateY((k / 3) * Math.PI); parts.push(g); }
   const pos = [], uv = [], idx = []; let o = 0;
   for (const g of parts) { const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); uv.push(u.getX(i), u.getY(i)); } const ia = g.index.array; for (let j = 0; j < ia.length; j += 3) idx.push(ia[j] + o, ia[j + 1] + o, ia[j + 2] + o, ia[j] + o, ia[j + 2] + o, ia[j + 1] + o); o += p.count; }
