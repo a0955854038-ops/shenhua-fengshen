@@ -2,6 +2,7 @@
 // ?mode=sandbox：舊版自由測試場景（33 隻妖獸，自動測試用）；?soul=daji 指定角色；?start=1 跳過選角直接開始
 // 不 import《機甲前線》的 Game／World／config／存檔模組；底層（渲染、輸入、鏡頭、畫質）用 src/shared。
 import * as THREE from 'three';
+import { enhanceWorld } from './world/Terrain.js';
 import { loadSettings } from './storage.js';
 import { createRenderer, applyPixelRatio, isTouchDevice, bindResize } from '../shared/render/renderer.js';
 import { InputCore } from '../shared/input/InputCore.js';
@@ -61,7 +62,7 @@ class FsGame {
     bindResize(this.renderer, this.camera);
     const Q0 = new URLSearchParams(location.search), qs = 'stage' + (Q0.get('stage') || '');
     this.stageId = Q0.get('mode') === 'sandbox' ? 'stage1' : STAGES[qs] && this.stageUnlocked(qs) ? qs : STAGES[this.settings.lastStage] && this.stageUnlocked(this.settings.lastStage) ? this.settings.lastStage : 'stage1';
-    this.world = new AncientVillage(this.scene); // 選單背景（第一關村子）；其他關卡的地圖進關時才下載
+    this.world = new AncientVillage(this.scene); if (localStorage.getItem('fengshen.safe') !== '1') { try { enhanceWorld(this.world, this.terrainOpts()); } catch (e) { console.warn('地形強化失敗', e); } } // 選單背景（第一關村子）；其他關卡的地圖進關時才下載
     this.fx = new CombatFx(this.scene, this.camera); this.fx.volume = this.settings.volume / 100;
     this.combat = new Combat(this.scene, this.fx, this);
     this.coop = new Coop(this); // 四人連線
@@ -89,6 +90,8 @@ class FsGame {
     this.bindUi(); this.refreshSkillNames(); this.last = performance.now();
     if (/[?&]safe=1/.test(location.search) || (() => { try { return localStorage.getItem('fengshen.safe') === '1'; } catch (e) { return false; } })()) setTimeout(() => this.setSafeMode(true), 0); requestAnimationFrame((t) => this.loop(t));
   }
+  // 地形細節密度：低畫質（手機）較少草叢；網址 ?terrain=0 關閉（比較效能用）
+  terrainOpts() { let v = (location.search.match(/[?&]terrain=([\d.]+)/) || [])[1]; if (v == null) { try { v = localStorage.getItem('fengshen.terrain'); } catch (e) { /* 無痕 */ } } return { density: v != null ? +v : this.qName === 'low' ? 0.35 : this.qName === 'medium' ? 0.7 : 1 }; }
   // 開場讀取畫面：先把所有角色、片頭曲、各關資料、目前這一關的 Boss 與音樂讀好再進遊戲；其他關卡的 Boss、音樂之後在背景慢慢下載
   async bootLoad() {
     const uniq = (a) => a.filter((x, i) => x && a.indexOf(x) === i);
@@ -174,7 +177,7 @@ class FsGame {
     if (this.world && this.world.id === wid) return;
     if (!S.World) { await this.loadStage(id); if (this.world && this.world.id === wid) return; }
     if (this.world) this.world.dispose();
-    this.world = new S.World(this.scene); if (this.safeMode) { this.toBasic(this.world.root); this.scene.fog = null; }
+    this.world = new S.World(this.scene); if (this.safeMode) { this.toBasic(this.world.root); this.scene.fog = null; } else { try { enhanceWorld(this.world, this.terrainOpts()); } catch (e) { console.warn('地形強化失敗', e); } } // 第一～五關：貼圖＋草叢石頭
   }
   buildStages() {
     const box = $('selStages'); box.innerHTML = '';

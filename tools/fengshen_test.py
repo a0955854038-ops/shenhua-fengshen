@@ -14,7 +14,7 @@ with sync_playwright() as p:
     # 正式版預設只有楊戩、關卡依序解鎖；測試時用 GM 測試開關全部開放
     _nc = b.new_context
     def _ctx(**kw):
-        c = _nc(**kw); c.add_init_script("try{const k='fengshen.admin.v1';const d=JSON.parse(localStorage.getItem(k)||'null')||{schemaVersion:1,sections:{}};d.sections=d.sections||{};if(!d.sections.test)d.sections.test={unlockAll:true};localStorage.setItem(k,JSON.stringify(d));}catch(e){}"); return c
+        c = _nc(**kw); c.add_init_script("try{const k='fengshen.admin.v1';const d=JSON.parse(localStorage.getItem(k)||'null')||{schemaVersion:1,sections:{}};d.sections=d.sections||{};if(!d.sections.test)d.sections.test={unlockAll:true};localStorage.setItem(k,JSON.stringify(d));if(localStorage.getItem('fengshen.terrain')==null)localStorage.setItem('fengshen.terrain','0');}catch(e){}"); return c
     b.new_context = _ctx
     pg = b.new_context(viewport={'width': 1100, 'height': 650}).new_page()
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errors.append(m.text))
@@ -286,6 +286,12 @@ with sync_playwright() as p:
     check('依劇情加入：通過第一關哪吒、第二關雷震子', u.evaluate("[...document.querySelectorAll('#selCards .card')].map(c=>c.dataset.soul).join()==='yangjian,nezha,leizhenzi'"))
     check('正式版不顯示 FPS／除錯面板', u.evaluate("getComputedStyle(document.getElementById('fps')).display==='none' && getComputedStyle(document.getElementById('diag')).display==='none'"))
     u.close()
+    # ---- 地形貼圖與細節（第一～五關）----
+    tp = b.new_context(viewport={'width': 960, 'height': 540}).new_page(); terrs = []; tp.on('pageerror', lambda e: terrs.append(str(e)))
+    tp.goto(base + '/index.html?start=1&stage=2&terrain=1'); tp.wait_for_function(f'window.__fengshen && {G}.world && {G}.world.id==="s2"', timeout=60000); tp.wait_for_timeout(2500)
+    ti = tp.evaluate(f"(()=>{{const w={G}.world; let n=0; w.root.traverse(o=>{{ if(o.isInstancedMesh && o.count>50) n++; }}); return {{enh:!!w._enhanced, mt:!!w.mesh.geometry.attributes.mtype, n}}}})()")
+    check('地形：第二關套用貼圖材質、散佈草叢與石頭', ti['enh'] and ti['mt'] and ti['n'] >= 3 and not terrs)
+    tp.close()
     # ---- GM 編輯器：改數值／動作／音樂／特效，遊戲分頁即時套用 ----
     ctx = b.new_context(viewport={'width': 1300, 'height': 900})
     game = ctx.new_page(); gm = ctx.new_page()
