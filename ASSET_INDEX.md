@@ -47,7 +47,7 @@
 ## 2026-12-08 第一關正式美術
 - 建築、橋、牌樓、燈籠、香爐、亭子、祭壇、松樹、竹子、岩石、草叢：程式產生（src/fengshen/world/hd/），無外部素材。
 - 程序化替代 PBR 貼圖：瀏覽器內生成（src/fengshen/render/Materials.js、world/Terrain.js）。
-- 待匯入：Poly Haven（polyhaven.com，CC0 1.0）貼圖 22 組、模型 27 個、HDRI 1 張 → public/assets/ph/（tools/import-polyhaven.mjs 產生 manifest.json 與 LICENSE.txt）。
+- 已匯入：Poly Haven（polyhaven.com，CC0 1.0）貼圖 18 組（WebP）、模型 27 個（減面＋WebP 貼圖），共約 27 MB → public/assets/ph/（tools/import-polyhaven.mjs 產生 manifest.json 與 LICENSE.txt；HDRI 未打包，天空用程序化 Sky）。
 - UI 套件：lil-gui（MIT，npm）。開發工具：meshoptimizer（MIT，npm，只在匯入時使用）。
 | music/stage5.mp3 | 月落在遠方.mp3 | 第五關（使用者提供） |
 | music/stage6.mp3 | 霜庭序曲.mp3 | 第六關（使用者提供） |

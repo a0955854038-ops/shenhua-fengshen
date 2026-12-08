@@ -15,17 +15,18 @@ if (src.endsWith('.zip')) { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ph-'));
 const OUT = path.resolve('public/assets/ph'); fs.mkdirSync(path.join(OUT, 'textures'), { recursive: true }); fs.mkdirSync(path.join(OUT, 'models'), { recursive: true });
 // 模型三角形上限（遊戲內實例化大量使用，必須輕量）
 const TRI = { pine_sapling_small: 9000, fir_sapling: 9000, dead_tree_trunk: 6000, boulder_01: 4000, rock_moss_set_01: 6000, rock_moss_set_02: 6000, stone_01: 3000, rock_07: 3000, rock_09: 3000, tree_stump_01: 3000, shrub_02: 5000, shrub_03: 4000, shrub_04: 5000, weed_plant_02: 2500, dandelion_01: 2500, nettle_plant: 3000, fern_02: 3000, dry_branches_medium_01: 3000, wooden_barrels_01: 6000 };
-const manifest = { source: 'Poly Haven (polyhaven.com), CC0 1.0', textures: [], models: [] };
+const manifest = { source: 'Poly Haven (polyhaven.com), CC0 1.0', texExt: 'webp', textures: [], models: [] };
 
 // 貼圖
 const tdir = path.join(dir, 'textures');
 if (fs.existsSync(tdir)) for (const id of fs.readdirSync(tdir)) {
   const o = path.join(OUT, 'textures', id); fs.mkdirSync(o, { recursive: true }); let n = 0;
-  for (const map of ['Diffuse', 'nor_gl', 'Rough']) { const f = path.join(tdir, id, `${id}_${map}_1k.jpg`); if (fs.existsSync(f)) { fs.copyFileSync(f, path.join(o, `${id}_${map}_1k.jpg`)); n++; } }
+  for (const map of ['Diffuse', 'nor_gl', 'Rough']) { const f = path.join(tdir, id, `${id}_${map}_1k.jpg`); if (fs.existsSync(f)) { await sharp(f).webp({ quality: map === 'nor_gl' ? 90 : 80 }).toFile(path.join(o, `${id}_${map}_1k.webp`)); n++; } } // 轉 WebP：體積約剩 1/3
   if (n === 3) manifest.textures.push(id); console.log('貼圖', id, n === 3 ? 'OK' : `缺 ${3 - n} 張`);
 }
 // HDRI
-const hdir = path.join(dir, 'hdri'); if (fs.existsSync(hdir)) { fs.mkdirSync(path.join(OUT, 'hdri'), { recursive: true }); for (const f of fs.readdirSync(hdir)) { fs.copyFileSync(path.join(hdir, f), path.join(OUT, 'hdri', f)); manifest.hdri = 'hdri/' + f; } }
+const hdir = path.join(dir, 'hdri'); if (process.env.PH_HDRI && fs.existsSync(hdir)) // 目前天空用程序化 Sky，HDRI 不打包（PH_HDRI=1 才複製）
+  { fs.mkdirSync(path.join(OUT, 'hdri'), { recursive: true }); for (const f of fs.readdirSync(hdir)) { fs.copyFileSync(path.join(hdir, f), path.join(OUT, 'hdri', f)); manifest.hdri = 'hdri/' + f; } }
 // 模型
 await MeshoptSimplifier.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);

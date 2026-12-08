@@ -188,7 +188,7 @@ export class VillageHD {
       if (!has(id) || !items.length) return; const M = await loadPH(id); if (!M || this.disposed) return;
       const k = targetH ? targetH / Math.max(0.01, M.height) : targetR ? targetR / Math.max(0.01, M.radius) : 1;
       const list = items.map((it) => { const s = k * (it.s || 1); q.setFromAxisAngle(up, it.ry ?? Math.random() * 6.28); return { matrix: new THREE.Matrix4().compose(new THREE.Vector3(it.x, (it.y || 0) - M.minY * s, it.z), q.clone(), new THREE.Vector3(s, s, s)), x: it.x, z: it.z, r: Math.max(1, M.radius * s * 2), h: M.height * s }; });
-      this.lods.push(new InstancedLOD(this.root, [{ dist, parts: M.parts }], list)); this.lods[this.lods.length - 1].update(0, this.camRef || { position: new THREE.Vector3(), projectionMatrix: new THREE.Matrix4(), matrixWorldInverse: new THREE.Matrix4() }, true);
+      this.lods.push(new InstancedLOD(this.root, [{ dist, parts: M.parts }], list)); this.lods[this.lods.length - 1].update(0, this.camRef || { position: new THREE.Vector3(), rotation: new THREE.Euler(), projectionMatrix: new THREE.Matrix4(), matrixWorldInverse: new THREE.Matrix4() } /* 尚未有相機時的替身（需含 rotation） */, true);
     };
     const r = rngOf(404), free = (x, z, pad = 0.6) => !this.boxes.some((b) => x > b.minX - pad && x < b.maxX + pad && z > b.minZ - pad && z < b.maxZ + pad && b.maxX - b.minX < 400);
     // 岩石：取代程序化岩石（同位置）

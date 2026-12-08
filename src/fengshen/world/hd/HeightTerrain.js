@@ -1,7 +1,7 @@
 // 自然高度地形：可走區域保持平坦（角色、碰撞邏輯不變），區域外逐漸隆起成丘陵與遠山；溪流處下切成河床。
 // 地表材質：五層 PBR（草地、泥土路、林地落葉、岩壁、河岸泥）由「混合圖」決定比例，岩壁另依坡度與高度自動出現。
 import * as THREE from 'three';
-import { PBR_SETS, hasPH, loadManifest } from '../../render/Materials.js';
+import { PBR_SETS, hasPH, loadManifest, phExt } from '../../render/Materials.js';
 import { painters } from '../Terrain.js';
 
 const LAYERS = ['grass', 'dirt', 'forestFloor', 'rockyTerrain', 'mud'];
@@ -34,7 +34,7 @@ function arraysFor(names, onUpdate) {
     for (let L = 0; L < n; L++) {
       const S = PBR_SETS[names[L]]; if (!S.ph || !hasPH(S.ph)) continue;
       for (const [map, arr] of [['Diffuse', alb], ['nor_gl', nor], ['Rough', rou]]) {
-        const im = await loadImg(`assets/ph/textures/${S.ph}/${S.ph}_${map}_1k.jpg`); if (!im) continue;
+        const im = await loadImg(`assets/ph/textures/${S.ph}/${S.ph}_${map}_1k.${phExt()}`); if (!im) continue;
         cx.drawImage(im, 0, 0, SIZE, SIZE); arr.set(cx.getImageData(0, 0, SIZE, SIZE).data, L * SIZE * SIZE * 4); changed = true;
       }
     }

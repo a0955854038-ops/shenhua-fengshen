@@ -47,12 +47,13 @@ function upgradeMaterials() {
     if (!m.userData.customColor) m.color.set(S.phTint || '#ffffff'); m.userData.ph = true; m.needsUpdate = true;
   }
 }
+export const phExt = () => (manifest && manifest.texExt) || 'jpg'; // Poly Haven 貼圖副檔名（匯入工具轉成 webp）
 export const hasPH = (id) => !!(manifest && manifest.textures && manifest.textures.includes(id));
 
 const loader = new THREE.TextureLoader(), cache = {};
 function phTex(id, map, srgb) {
   const k = id + map; if (cache[k]) return cache[k];
-  const t = loader.load(`${BASE}textures/${id}/${id}_${map}_1k.jpg`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  const t = loader.load(`${BASE}textures/${id}/${id}_${map}_1k.${phExt()}`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace; return (cache[k] = t);
 }
 // 替代貼圖：用程序化圖案產生 albedo（灰階細節）、法線（由亮度推算高度）、粗糙度
