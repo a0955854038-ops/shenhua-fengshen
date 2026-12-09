@@ -126,11 +126,15 @@ class FsGame {
     const charIds = uniq(PLAYABLE.filter((id) => this.isUnlocked(id) || id === this.soul.id).flatMap((id) => this.heroModels(id)).concat(this.stageModels(key)));
     const jobs = [], ok = {}; let done = 0;
     const bar = $('bootBar'), txt = $('bootTxt');
+    // 主題曲《封神一念》最先開始：串流播放（邊下載邊播），等它開始緩衝（最多 3 秒）再讀其他資料
+    if (txt) txt.textContent = '讀取主題曲…';
+    const played = Bgm.playStream('menu'); played.then((ok) => { if (!ok) this.showTapForTheme(); });
+    if (Bgm.stream) await Promise.race([new Promise((r) => { Bgm.stream.el.addEventListener('canplay', r, { once: true }); Bgm.stream.el.addEventListener('error', r, { once: true }); }), new Promise((r) => setTimeout(r, 3000))]);
     const add = (label, p) => jobs.push(p.then(() => true, (e) => { console.warn('預先載入失敗', label, e && e.message); return false; }).then((r) => { done++; const pc = Math.round(done / jobs.length * 100); if (bar) bar.style.width = pc + '%'; if (txt) txt.textContent = `讀取中 ${pc}%`; return r; })); // 只顯示百分比，不顯示讀的是什麼
     const stopLore = startLore($('bootLore'));
     for (const id of charIds) add(MODELS[id].name || id, loadModel(id).then(() => { ok[id] = true; }, (e) => { ok[id] = false; throw e; }));
-    const menuF = Bgm.sceneFile('menu'), stF = Bgm.sceneFile(key);
-    if (menuF) add('片頭曲', Bgm.fileBuf(menuF)); if (stF) add(cur.name.split('・')[0] + '音樂', Bgm.fileBuf(stF));
+    const stF = Bgm.sceneFile(key);
+    if (stF) add(cur.name.split('・')[0] + '音樂', Bgm.fileBuf(stF));
     if (!cur.World || !cur.Story) add(cur.name.split('・')[0] + '資料', this.loadStage(key, true));
     await Promise.all(jobs);
     if (txt) txt.textContent = '讀取完成'; if (bar) bar.style.width = '100%'; { const el = $('selLoad'); if (el) el.textContent = ''; }
@@ -138,6 +142,12 @@ class FsGame {
     const enter = () => { stopLore(); if (boot) boot.style.display = 'none'; Bgm.unlock(); };
     if (navigator.webdriver || !boot) enter(); else if (go) { go.style.display = ''; go.onclick = enter; }
     return ok;
+  }
+  // 瀏覽器擋自動播放時：顯示「點一下畫面」提示，點一下就開始播主題曲
+  showTapForTheme() {
+    const tap = $('bootTap'), boot = $('boot'); if (!tap || !boot || boot.style.display === 'none') return; tap.style.display = '';
+    const f = () => Bgm.resumeStream().then((ok) => { if (ok) { tap.style.display = 'none'; removeEventListener('pointerdown', f); removeEventListener('keydown', f); } });
+    addEventListener('pointerdown', f); addEventListener('keydown', f);
   }
   // 背景預先下載某一關（地圖／劇情程式、Boss 與 NPC 模型、音樂）；一個接一個，不搶目前這關的頻寬
   prefetchStageBg(key) {
@@ -562,6 +572,14 @@ class FsGame {
 
 applyAdmin(); // GM 編輯器的修改（fengshen.admin.v1）先套用到數值表
 Bgm.bindUnlock();
-const game = new FsGame();
-watchAdmin(() => { Bgm.refresh(); game.refreshSkillNames(); if (game.mode === 'select') game.buildSelect(); game.banner('GM 設定已套用', 1.2); });
-window.__fengshen = { game, scene: game.scene, settings: game.settings, get hero() { return game.hero; }, cam: game.cam, input: game.input, cfg: { FS_PLAYER, FS_FX, FS_ANIM, FS_STAGE1, BGM_CONFIG }, Bgm }; // 自動測試用
+// 先讓主題曲真的開始播放（最多等 1.5 秒），再建立遊戲：建立場景時畫面會忙一下，先開播才不會卡住音樂
+function themeStarted() {
+  const a = window.__themeAudio; if (!a || !a.paused && a.currentTime > 0) return Promise.resolve();
+  return new Promise((r) => { const done = () => r(); a.addEventListener('playing', done, { once: true }); a.addEventListener('error', done, { once: true }); setTimeout(done, a.paused ? 300 : 1500); }); // 被瀏覽器擋住時不等（之後點一下才播）
+}
+let game;
+themeStarted().then(() => {
+  game = new FsGame();
+  watchAdmin(() => { Bgm.refresh(); game.refreshSkillNames(); if (game.mode === 'select') game.buildSelect(); game.banner('GM 設定已套用', 1.2); });
+  window.__fengshen = { game, scene: game.scene, settings: game.settings, get hero() { return game.hero; }, cam: game.cam, input: game.input, cfg: { FS_PLAYER, FS_FX, FS_ANIM, FS_STAGE1, BGM_CONFIG }, Bgm }; // 自動測試用
+});

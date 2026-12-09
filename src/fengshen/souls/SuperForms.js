@@ -64,14 +64,19 @@ export class SuperView {
     for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.28), add(c, 0.7)); const a = i / 8 * Math.PI * 2; m.position.set(Math.cos(a) * 1.95, 0, Math.sin(a) * 1.95); m.rotation.set(-Math.PI / 2, 0, a + Math.PI / 4); this.ground.add(m); }
     this.motes = []; const mg = new THREE.SphereGeometry(0.05, 5, 4), mm = add(c, 0.9);
     for (let i = 0; i < 18; i++) { const m = new THREE.Mesh(mg, mm); m.userData = { a: Math.random() * 6.28, r: 0.6 + Math.random() * 1.2, y: Math.random() * H, s: 0.8 + Math.random() * 1.4 }; this.root.add(m); this.motes.push(m); }
-    this.H = H; this.fly = !!(BEAST[hero.soul.id] && BEAST[hero.soul.id].fly); this.haloY = this.halo.position.y;
+    this.H = H; this.flyCfg = BEAST[hero.soul.id] && BEAST[hero.soul.id].fly; if (this.flyCfg === true) this.flyCfg = { h: 1.0 }; this.fly = !!this.flyCfg; this.haloY = this.halo.position.y;
   }
   get radiusMul() { return this.hero.views.beast ? 1.7 : 1.3; }
   animate(h, dt) {
     const bv = this.hero.views.beast, dv = this.hero.views.divine, v = bv || dv; // 有獸形模型就用獸形，否則神化模型放大 1.3 倍
     if (bv && dv.root.parent === this.inner) this.inner.remove(dv.root);
     if (v.root.parent !== this.inner) { this.inner.add(v.root); this.inner.scale.setScalar(bv ? 1 : 1.3); if (bv) { this.H = this.hero.soul.beastH; this.haloY = this.H * 0.9; this.halo.position.set(0, this.haloY, -0.9); this.halo.scale.setScalar(1.3); } }
-    if (this.fly) { const y = 1.0 + Math.sin(performance.now() / 420) * 0.15; this.inner.position.y = y; this.halo.position.y = this.haloY + y; } // 雷震子：飛行
+    if (this.fly) { // 飛行：雷震子（離地 1m）、敖丙飛龍（離地 1.8m，龍身擺動、前傾、轉彎側傾）
+      const F = this.flyCfg, now = performance.now() / 1000, y = F.h + Math.sin(now * (F.serpent ? 1.6 : 2.4)) * (F.serpent ? 0.3 : 0.15); this.inner.position.y = y; this.halo.position.y = this.haloY + y;
+      if (F.serpent) { const sp = Math.min(1, (h.speedNow || 0) / 8), dy = ((h.yaw - (this._ly ?? h.yaw) + Math.PI * 3) % (Math.PI * 2)) - Math.PI; this._ly = h.yaw;
+        this._roll = (this._roll || 0) + (Math.max(-0.5, Math.min(0.5, -dy / Math.max(dt, 1e-3) * 0.08)) - (this._roll || 0)) * Math.min(1, dt * 4);
+        this.inner.rotation.set(-0.22 * sp + Math.sin(now * 1.6 + 1) * 0.04, Math.sin(now * 2.2) * (0.1 + 0.08 * sp), this._roll); }
+    }
     if (bv) this.halo.scale.setScalar(1.3 + Math.sin(performance.now() / 333) * 0.05);
     v.animate(h, dt);
     const t = performance.now() / 1000; this.halo.rotation.z = t * 0.6; this.ground.rotation.y = -t * 0.8; if (!bv) this.halo.scale.setScalar(1 + Math.sin(t * 3) * 0.04);

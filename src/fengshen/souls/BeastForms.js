@@ -20,11 +20,11 @@ export const BEAST = {
   },
   aobing: {
     passive: { name: '水流護體', desc: '受到傷害減少 15%，身旁 3 公尺內的敵人移動變慢', kind: 'slowAura', radius: 3, every: 0.6, mul: 0.1, slow: 0.6, dr: 0.15 },
-    trail: 'water',
+    trail: 'water', fly: { h: 1.8, serpent: true }, // 飛龍：不走路
     skills: [
-      { name: '寒冰吐息', cd: 8, dur: 1.2, castAt: 0.15, beast: { type: 'breath', range: 7.5, arcDeg: 70, every: 0.15, mul: 0.34, slow: 0.45, el: 'water' } },
-      { name: '蒼龍破浪', cd: 9, dur: 0.6, castAt: 0.25, mul: 2.6, knock: 9, stun: 0.6, heavy: true, projectile: { speed: 20, range: 18, radius: 2.2, pierce: true } },
-      { name: '萬丈冰淵', cd: 13, dur: 0.9, castAt: 0.4, mul: 3.6, knock: 6, stun: 1.4, heavy: true, nova: { range: 11, arcDeg: 360 }, beast: { type: 'slowAll', slow: 0.4, time: 4 } },
+      { name: '寒冰吐息', cd: 8, dur: 1.3, castAt: 0.15, beast: { type: 'breath', range: 8, arcDeg: 70, every: 0.15, mul: 0.34, slow: 0.4, freeze: { stacks: 4, time: 1.8 }, el: 'water' } }, // 吐冰：敵人變慢，連續吹到 4 下就結凍 1.8 秒
+      { name: '龍尾・橫掃千軍', cd: 7, dur: 1.0, castAt: 0.2, hitStart: 0.25, hitEnd: 0.8, range: 6.5, arcDeg: 360, mul: 1.15, multiHit: 3, knock: 8, stun: 0.6, heavy: true, noSpin: true, beast: { type: 'tailWhip', el: 'water', slow: 0.5 } }, // 甩尾（取代原本的氣功水波）
+      { name: '鎖龍・四方龍捲', cd: 14, dur: 1.3, castAt: 0.45, act: 'transform', mul: 1.3, knock: 4, stun: 0.9, heavy: true, beast: { type: 'tornadoes', chains: 8, chainRange: 10, n: 6, speed: 7, life: 2.6, radius: 2.3, every: 0.2, tick: 0.42 } }, // 大招：冰鎖鏈四散纏住敵人，再放出 6 道龍捲風往四方狂掃（取代原本的瀑布）
     ],
   },
   leizhenzi: {
@@ -76,7 +76,7 @@ const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2;
 
 // 每幀更新：走路特效、被動、持續型技能（吐息）、灼燒
 export class BeastRuntime {
-  constructor(g) { this.g = g; this.stepT = 0; this.fxT = 0; this.passT = 0; this.breaths = []; this.timers = []; this.burnT = 0; }
+  constructor(g) { this.g = g; this.stepT = 0; this.fxT = 0; this.passT = 0; this.breaths = []; this.timers = []; this.burnT = 0; this.torn = []; this.iceT = 0; }
   get fx() { return this.g.fx; }
   col(h) { return hex((FS_FX.souls[h.soul.id] || {}).elemColor || '#ffe6a0'); }
   hit(h, e, mul, A) { _v.set(e.pos.x - h.pos.x, 0, e.pos.z - h.pos.z).normalize(); h.damageEnemy(e, mul, A || { knock: 1, stun: 0 }, _v.clone(), this.g); }
@@ -85,11 +85,14 @@ export class BeastRuntime {
   later(t, f) { this.timers.push({ t, f }); }
   burn(e, sec, h) { e.burnT = Math.max(e.burnT || 0, sec); e.burnBy = h; }
   slow(e, mul, sec) { e.slowMul = mul; e.slowT = Math.max(e.slowT || 0, sec); }
-  reset() { this.breaths.length = 0; this.timers.length = 0; }
+  reset() { this.breaths.length = 0; this.timers.length = 0; this.torn.length = 0; }
   update(dt, h) {
     for (let i = this.timers.length - 1; i >= 0; i--) { const T = this.timers[i]; T.t -= dt; if (T.t <= 0) { this.timers.splice(i, 1); T.f(); } }
     // 灼燒：每 0.5 秒一跳（0.12 倍）
     if ((this.burnT += dt) >= 0.5) { this.burnT = 0; for (const e of this.g.enemies) if (e.alive && e.burnT > 0) { e.burnT -= 0.5; if (e.burnBy && e.burnBy.alive) this.hit(e.burnBy, e, 0.12); this.fx.vfx.element('fire', { x: e.pos.x, y: 0, z: e.pos.z }, 0xff7a2a, 0.45); } }
+    this.updateTornadoes(dt);
+    // 結凍：冰晶閃光（便宜），結凍期間維持緩速
+    if ((this.iceT += dt) >= 0.25) { this.iceT = 0; for (const e of this.g.enemies) if (e.alive && e.frozenT > 0) { e.frozenT -= 0.25; this.slow(e, 0.2, 0.4); this.fx.vfx.emit({ fr: FR.star, p: { x: e.pos.x + this.fx.vfx.rnd(0.5), y: 0.4 + Math.random() * 1.4, z: e.pos.z + this.fx.vfx.rnd(0.5) }, life: 0.45, s0: 0.35, s1: 0.1, col: 0xcff4ff }); } }
     for (let i = this.breaths.length - 1; i >= 0; i--) { const B = this.breaths[i]; B.t += dt; B.tick += dt; if (B.t > B.dur || !h.alive) { this.breaths.splice(i, 1); continue; } this.breathTick(h, B, dt); }
     if (h.divine && !h.super && h.alive && BEAST[h.soul.id]) this.divineFx(h, BEAST[h.soul.id].trail, dt); // 一般神化：身上屬性特效（比獸神化少）
     if (!h.super || !h.alive) return;
@@ -155,15 +158,39 @@ export class BeastRuntime {
     else if (B.type === 'orbs') { const T = this.near(h, B.range).sort((a, b) => dist(a.pos, h.pos) - dist(b.pos, h.pos)).slice(0, B.n);
       T.forEach((e, i) => { const t0 = 0.08 * i, steps = 5; for (let s = 1; s <= steps; s++) this.later(t0 + s * 0.05, () => { const k = s / steps; V.element('fox', { x: h.pos.x + (e.pos.x - h.pos.x) * k, y: 0.6 + Math.sin(k * 3.1) * 1.2, z: h.pos.z + (e.pos.z - h.pos.z) * k }, c, 0.45); }); this.later(t0 + 0.3, () => { if (e.alive) { this.hit(h, e, S.mul, S); this.burn(e, B.burn, h); this.fx.pfx.play('foxFlame', e.pos, { size: 0.8 }); } }); }); }
     else if (B.type === 'aftershock') for (let k = 1; k <= B.n; k++) this.later(k * B.every, () => { for (const e of this.near(h, B.radius)) this.hit(h, e, B.mul, { knock: 3, stun: 0.4 }); this.fx.shock(h.pos, B.radius * (0.6 + k * 0.15), c); g.shake(0.3); });
-    else if (B.type === 'tailWhip') { for (let k = 0; k < 3; k++) this.later(0.1 + k * 0.18, () => { const a0 = h.yaw + k * 2.1; for (let j = 0; j < 9; j++) { const a = a0 + j * 0.7, r = 2 + (j % 3) * 1.4; V.element('fox', { x: h.pos.x + Math.sin(a) * r, y: 0.4 + (j % 3) * 0.3, z: h.pos.z + Math.cos(a) * r }, c, 0.4); } this.fx.shock(h.pos, S.range * (0.7 + k * 0.15), c); }); this.later(0.6, () => { for (const e of this.near(h, S.range)) this.burn(e, B.burn, h); }); g.shake(0.3); }
+    else if (B.type === 'tailWhip') { const water = B.el === 'water'; for (let k = 0; k < 3; k++) this.later(0.1 + k * 0.18, () => { const a0 = h.yaw + k * 2.1; for (let j = 0; j < 9; j++) { const a = a0 + j * 0.7, r = 2 + (j % 3) * 1.4, q = { x: h.pos.x + Math.sin(a) * r, y: 0.4 + (j % 3) * 0.3, z: h.pos.z + Math.cos(a) * r }; if (water) V.emit({ fr: FR.glow, p: q, v: { x: Math.sin(a) * 3, y: 2.5, z: Math.cos(a) * 3 }, life: 0.5, s0: 0.5, s1: 0.15, col: 0xbfefff, g: 8 }); else V.element('fox', q, c, 0.4); } this.fx.shock(h.pos, S.range * (0.7 + k * 0.15), c); }); this.later(0.6, () => { for (const e of this.near(h, S.range)) { if (B.burn) this.burn(e, B.burn, h); if (B.slow) this.slow(e, B.slow, 2.5); } }); g.shake(0.3); }
+    else if (B.type === 'tornadoes') this.castTornadoes(h, S, B, c);
     else if (B.type === 'burnAll') this.later(0.05, () => { for (const e of this.near(h, S.nova.range)) this.burn(e, B.burn, h); });
     else if (B.type === 'slowAll') this.later(0.05, () => { for (const e of this.near(h, S.nova.range)) this.slow(e, B.slow, B.time); });
     else if (B.type === 'charmAll') this.later(0.05, () => { for (const e of this.near(h, S.nova.range)) { this.hit(h, e, 0.2, { knock: 0, stun: B.stun, heavy: true }); this.fx.vfx.element('fox', { x: e.pos.x, y: 0.5, z: e.pos.z }, c, 0.5); } });
+  }
+  // ---- 大招：冰鎖鏈四散＋龍捲風狂掃四方 ----
+  castTornadoes(h, S, B, c) {
+    const V = this.fx.vfx, g = this.g;
+    const T = this.near(h, B.chainRange).sort((a, b) => dist(a.pos, h.pos) - dist(b.pos, h.pos)).slice(0, B.chains);
+    T.forEach((e, i) => this.later(i * 0.05, () => { if (!e.alive) return; const n = 9; for (let k = 1; k <= n; k++) { const t = k / n; V.emit({ fr: k % 2 ? FR.glow : FR.ring, p: { x: h.pos.x + (e.pos.x - h.pos.x) * t, y: 2.2 - t * 1.2, z: h.pos.z + (e.pos.z - h.pos.z) * t }, life: 0.7, s0: 0.45, s1: 0.3, col: 0xbfe8ff }); } // 鎖鏈：一節一節的冰環
+      this.hit(h, e, S.mul, S); this.slow(e, 0.4, 3); }));
+    for (let i = 0; i < B.n; i++) { const a = h.yaw + i / B.n * Math.PI * 2; this.later(0.25, () => this.torn.push({ x: h.pos.x + Math.sin(a) * 1.5, z: h.pos.z + Math.cos(a) * 1.5, vx: Math.sin(a) * B.speed, vz: Math.cos(a) * B.speed, t: 0, tick: 0, emit: 0, B, S, h, curve: (i % 2 ? 1 : -1) * 0.9 })); }
+    this.fx.shock(h.pos, B.chainRange, c); g.shake(0.6);
+  }
+  updateTornadoes(dt) {
+    const V = this.fx.vfx;
+    for (let i = this.torn.length - 1; i >= 0; i--) {
+      const o = this.torn[i], B = o.B; o.t += dt; if (o.t > B.life || !o.h.alive) { this.torn.splice(i, 1); continue; }
+      const ca = Math.cos(o.curve * dt), sa = Math.sin(o.curve * dt), vx = o.vx * ca - o.vz * sa; o.vz = o.vx * sa + o.vz * ca; o.vx = vx; // 彎彎曲曲往外掃
+      o.x += o.vx * dt; o.z += o.vz * dt;
+      if ((o.emit += dt) > 0.06) { o.emit = 0; for (let k = 0; k < 2; k++) { const y = Math.random() * 4.5, r = 0.4 + y * 0.35, a = o.t * 9 + k * Math.PI + y; V.emit({ fr: FR.smoke, p: { x: o.x + Math.cos(a) * r, y, z: o.z + Math.sin(a) * r }, v: { x: -Math.sin(a) * 4, y: 2.5, z: Math.cos(a) * 4 }, life: 0.45, s0: 0.7, s1: 1.3, col: 0xd8f2ff, alpha: true, a: 0.55 }); } V.emit({ fr: FR.ring, p: { x: o.x, y: 0.08, z: o.z }, life: 0.35, s0: 1.2, s1: 2.6, col: 0x9fdcff, flat: true, a: 0.5 }); }
+      if ((o.tick += dt) >= B.every) { o.tick = 0;
+        for (const e of this.g.enemies) { if (!e.alive || Math.hypot(e.pos.x - o.x, e.pos.z - o.z) > B.radius + (e.radius || 0.5)) continue;
+          this.hit(o.h, e, B.tick, { knock: 0.6, stun: 0.25 }); this.slow(e, 0.45, 1.5);
+          if (!e.isBoss && !e.T.static) { e.pos.x += (o.x - e.pos.x) * 0.25; e.pos.z += (o.z - e.pos.z) * 0.25; } } } // 小怪被捲進龍捲風
+    }
   }
   breathTick(h, B, dt) {
     const R = B.B, V = this.fx.vfx, half = R.arcDeg * Math.PI / 360, col = R.el === 'water' ? 0xbfefff : 0xff7a2a;
     for (let i = 0; i < 2; i++) { const a = h.yaw + V.rnd(half), sp = 9 + Math.random() * 4; V.emit({ fr: R.el === 'water' ? FR.glow : FR.fire, p: { x: h.pos.x + Math.sin(h.yaw) * 1.2, y: h.pos.y + 1.6, z: h.pos.z + Math.cos(h.yaw) * 1.2 }, v: { x: Math.sin(a) * sp, y: -0.6, z: Math.cos(a) * sp }, life: R.range / sp, s0: 0.5, s1: 2.0, col, a: 0.85, flicker: R.el === 'water' ? 0 : 0.3 }); }
     if (B.tick < R.every) return; B.tick = 0;
-    for (const e of this.g.enemies) { if (!e.alive) continue; const dx = e.pos.x - h.pos.x, dz = e.pos.z - h.pos.z, d = Math.hypot(dx, dz); if (d > R.range + (e.radius || 0.5) || Math.abs(angDiff(Math.atan2(dx, dz), h.yaw)) > half) continue; this.hit(h, e, R.mul, { knock: 0.5, stun: 0.1 }); if (R.burn) this.burn(e, R.burn, h); if (R.slow) this.slow(e, R.slow, 1.5); }
+    for (const e of this.g.enemies) { if (!e.alive) continue; const dx = e.pos.x - h.pos.x, dz = e.pos.z - h.pos.z, d = Math.hypot(dx, dz); if (d > R.range + (e.radius || 0.5) || Math.abs(angDiff(Math.atan2(dx, dz), h.yaw)) > half) continue; this.hit(h, e, R.mul, { knock: 0.5, stun: 0.1 }); if (R.burn) this.burn(e, R.burn, h); if (R.slow) this.slow(e, R.slow, 2.5);
+      if (R.freeze && !(e.frozenT > 0)) { e.chill = (e.chill || 0) + 1; if (e.chill >= R.freeze.stacks) { e.chill = 0; e.frozenT = R.freeze.time; this.hit(h, e, 0.2, { knock: 0, stun: R.freeze.time, heavy: true }); this.fx.vfx.emit({ fr: FR.burst, p: { x: e.pos.x, y: 1, z: e.pos.z }, life: 0.5, s0: 1.2, s1: 2.4, col: 0xcff4ff }); this.fx.number(e.pos, '結凍', 'skillname'); } } } // 吐冰：連續吹到就結凍
   }
 }

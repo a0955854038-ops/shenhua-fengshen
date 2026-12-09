@@ -120,11 +120,22 @@ class BgmPlayer {
     return this.ctx;
   }
   // 瀏覽器規定要使用者互動後才能出聲
-  unlock() { const c = this.ensure(); if (c && c.state === 'suspended') c.resume(); if (!this.ready) { this.ready = true; if (this.wantScene) { const s = this.wantScene; this.scene = null; this.play(s); } } }
+  // 串流播放（開場主題曲）：用 <audio> 邊下載邊播，不必等整首下載完；換到別的場景時淡出
+  playStream(scene) {
+    const f = this.sceneFile(scene); if (!f) return Promise.resolve(false);
+    const pre = window.__themeAudio; window.__themeAudio = null; // index.html 最前面已經開始串流的主題曲就直接接手
+    const el = pre && scene === 'menu' ? pre : new Audio(f); el.loop = true; el.preload = 'auto'; this.stream = { el, scene, vol: (BGM_CONFIG.scenes[scene] || {}).volume || 0.7 }; this.scene = scene; this.wantScene = scene; this.applyVolume();
+    if (!BGM_CONFIG.enabled) { el.pause(); return Promise.resolve(true); }
+    const p = el.paused ? el.play() : null; return p ? p.then(() => true, () => false) : Promise.resolve(true);
+  }
+  resumeStream() { const S = this.stream; return S && S.el.paused ? S.el.play().then(() => true, () => false) : Promise.resolve(!!S); }
+  stopStream() { const S = this.stream; if (!S) return; this.stream = null; const el = S.el, v0 = el.volume, t0 = performance.now(), f = (BGM_CONFIG.fade || 1) * 1000; const id = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / f); el.volume = v0 * (1 - k); if (k >= 1) { clearInterval(id); el.pause(); el.src = ''; } }, 50); }
+  unlock() { const c = this.ensure(); if (c && c.state === 'suspended') c.resume(); this.resumeStream(); if (!this.ready) { this.ready = true; if (this.wantScene) { const s = this.wantScene; this.scene = null; this.play(s); } } }
   bindUnlock() { const f = () => this.unlock(); addEventListener('pointerdown', f); addEventListener('keydown', f); }
-  applyVolume() { if (this.master) this.master.gain.value = BGM_CONFIG.enabled ? BGM_CONFIG.master : 0; }
+  applyVolume() { if (this.master) this.master.gain.value = BGM_CONFIG.enabled ? BGM_CONFIG.master : 0; if (this.stream) this.stream.el.volume = Math.max(0, Math.min(1, BGM_CONFIG.enabled ? BGM_CONFIG.master * this.stream.vol : 0)); }
   play(scene, force) {
-    this.wantScene = scene; if (!this.ready) return; if (!force && this.scene === scene) return; this.scene = scene;
+    this.wantScene = scene; if (this.stream) { if (this.stream.scene === scene && !force) { this.scene = scene; return; } this.stopStream(); } // 串流中的主題曲：同場景就繼續播
+    if (!this.ready) return; if (!force && this.scene === scene) return; this.scene = scene;
     const S = BGM_CONFIG.scenes[scene] || { track: 'none', volume: 0 }; this.start(S.file ? 'file:' + S.file : S.track, S.volume, S.track);
   }
   refresh() { this.applyVolume(); if (this.scene) this.play(this.scene, true); }

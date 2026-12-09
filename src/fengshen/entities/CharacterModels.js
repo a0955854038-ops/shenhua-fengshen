@@ -215,7 +215,8 @@ export class GlbView {
     else if (s === 'attack') { const A = h.combo[h.comboIdx]; this.playAct('attack', { loop: false, ts: Math.max(1, 0.95 / A.dur), key: 'atk' + h.actionId, fade: 0.08 }); }
     else if (s === 'skill') {
       const S = h.skill;
-      if (S.dash && h.gliding) { this.playAct('idle', { key: 'glide' }); lean = 0.3; } // 風火輪衝刺：站在輪上不跑
+      if (S.act) this.playAct(S.act, { loop: false, key: 'sk' + h.actionId }); // 技能指定動作（例：獸神化大招用 Howl）
+      else if (S.dash && h.gliding) { this.playAct('idle', { key: 'glide' }); lean = 0.3; } // 風火輪衝刺：站在輪上不跑
       else if (S.dash) { this.playAct('dash', { key: 'dash' + h.actionId }); lean = 0.35; }
       else if (S.ring && FS_ANIM[this.id] && FS_ANIM[this.id].ring && this.asset.clips[FS_ANIM[this.id].ring.clip]) this.playAct('ring', { loop: false, key: 'ring' + h.actionId }); // 神化哪吒：擲乾坤圈動作
       else if (S.multiHit) { this.playAct('spin', { loop: false, key: 'sk' + h.actionId }); spin = S.noSpin ? 0 : Math.min(1, Math.max(0, (h.t - S.hitStart) / (S.hitEnd - S.hitStart))) * Math.PI * 4; } // noSpin：甩尾等自帶動作的技能不整隻轉圈
