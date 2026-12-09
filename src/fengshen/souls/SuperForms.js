@@ -25,6 +25,7 @@ const SUPER_TF = { power: 100, startDur: 1.6, duration: 40, endDur: 0.8, cooldow
 for (const [id, D] of Object.entries(SUPER)) {
   const S = SOULS[id]; if (!S) continue;
   S.awakenStage = D.stage; S.awakenLine = D.line; S.superDef = D;
+  if (!D.fox) S.beastModel = id + '_s'; S.beastH = D.beastH || 3.2; // 獸形模型（public/models/<id>_s.glb），身高約 3.2 公尺
   S.superTransform = { ...SUPER_TF, hpMul: +((S.transform.hpMul || 1.1) * 2).toFixed(2), ...(D.tf || {}) }; S.beast = BEAST[id];
   S.formNames = [S.formNames[0], S.formNames[1], D.name];
 }
@@ -65,12 +66,15 @@ export class SuperView {
     for (let i = 0; i < 18; i++) { const m = new THREE.Mesh(mg, mm); m.userData = { a: Math.random() * 6.28, r: 0.6 + Math.random() * 1.2, y: Math.random() * H, s: 0.8 + Math.random() * 1.4 }; this.root.add(m); this.motes.push(m); }
     this.H = H; this.fly = !!(BEAST[hero.soul.id] && BEAST[hero.soul.id].fly); this.haloY = this.halo.position.y;
   }
-  get radiusMul() { return 1.3; }
+  get radiusMul() { return this.hero.views.beast ? 1.7 : 1.3; }
   animate(h, dt) {
-    const v = this.hero.views.divine; if (v.root.parent !== this.inner) this.inner.add(v.root);
+    const bv = this.hero.views.beast, dv = this.hero.views.divine, v = bv || dv; // 有獸形模型就用獸形，否則神化模型放大 1.3 倍
+    if (bv && dv.root.parent === this.inner) this.inner.remove(dv.root);
+    if (v.root.parent !== this.inner) { this.inner.add(v.root); this.inner.scale.setScalar(bv ? 1 : 1.3); if (bv) { this.H = this.hero.soul.beastH; this.haloY = this.H * 0.9; this.halo.position.set(0, this.haloY, -0.9); this.halo.scale.setScalar(1.3); } }
     if (this.fly) { const y = 1.0 + Math.sin(performance.now() / 420) * 0.15; this.inner.position.y = y; this.halo.position.y = this.haloY + y; } // 雷震子：飛行
+    if (bv) this.halo.scale.setScalar(1.3 + Math.sin(performance.now() / 333) * 0.05);
     v.animate(h, dt);
-    const t = performance.now() / 1000; this.halo.rotation.z = t * 0.6; this.ground.rotation.y = -t * 0.8; this.halo.scale.setScalar(1 + Math.sin(t * 3) * 0.04);
+    const t = performance.now() / 1000; this.halo.rotation.z = t * 0.6; this.ground.rotation.y = -t * 0.8; if (!bv) this.halo.scale.setScalar(1 + Math.sin(t * 3) * 0.04);
     for (const m of this.motes) { const u = m.userData; u.y += dt * u.s; if (u.y > this.H * 1.1) u.y = 0; u.a += dt * 0.9; m.position.set(Math.cos(u.a) * u.r, u.y, Math.sin(u.a) * u.r); m.scale.setScalar(1 - u.y / (this.H * 1.2)); }
   }
 }

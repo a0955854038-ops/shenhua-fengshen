@@ -50,5 +50,9 @@
 - 已匯入：Poly Haven（polyhaven.com，CC0 1.0）貼圖 18 組（WebP）、模型 27 個（減面＋WebP 貼圖），共約 27 MB → public/assets/ph/（tools/import-polyhaven.mjs 產生 manifest.json 與 LICENSE.txt；HDRI 未打包，天空用程序化 Sky）。
 - UI 套件：lil-gui（MIT，npm）。開發工具：meshoptimizer（MIT，npm，只在匯入時使用）。
 | music/stage5.mp3 | 月落在遠方.mp3 | 第五關（使用者提供） |
-| music/stage6.mp3 | 霜庭序曲.mp3 | 第六關（使用者提供） |
+| music/stage6.mp3 | 战鼓催征.mp3 | 第六關（使用者提供，G:\配樂） |
 | music/stage7.mp3 | 暗影祭壇.mp3 | 第七關（使用者提供） |
+| music/stage8.mp3 | 霜庭序曲.mp3 | 第八關（使用者提供） |
+| music/stage9.mp3 | 剑起前夕.mp3 | 第九關（使用者提供，G:\配樂） |
+| music/stage10.mp3 | 破晓征途.mp3 | 第十關（使用者提供，G:\配樂） |
+| models/yangjian_s、nezha_s、aobing_s、leizhenzi_s、huangtianhua_s.glb | 獸神化*_anim.glb | 獸神化獸形（使用者提供，G:\獸神化；tools/optimize-models.mjs 由約 65MB 壓到約 3MB） |

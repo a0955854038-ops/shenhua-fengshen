@@ -115,7 +115,9 @@ class FsGame {
     if (n > 1) for (const id of PLAYABLE) if (id !== this.soul.id && (SOULS[id].unlockStage || 0) < n) ids.add(id + '_h');
     return [...ids].filter((id) => MODELS[id]);
   }
-  heroModels(id) { const M = SOULS[id] && SOULS[id].models; return M ? [M.human, M.divine].filter((x) => typeof x === 'string' && MODELS[x]) : []; }
+  heroModels(id) { const S = SOULS[id], M = S && S.models; return M ? [M.human, M.divine, this.isAwakened(id) && S.beastModel].filter((x) => typeof x === 'string' && MODELS[x]) : []; } // 已覺醒才下載獸形模型
+  // 獸神化獸形模型：已覺醒才在背景載入，不擋住進遊戲
+  loadBeastView(h) { const S = this.soul, B = S.beastModel; if (!B || !MODELS[B] || h.views.beast || !this.isAwakened(S.id)) return; makeView(B, { height: S.beastH }).then((v) => { if (!v || h !== this.hero) return; h.views.beast = v; if (this.safeMode) this.toBasic(v.root); }); }
   // 開場讀取：只讀「已解鎖的角色＋片頭曲＋第 N+1 關（目前選的關卡）的地圖、Boss、音樂」；其他關卡等要玩時才下載，玩的時候先在背景下載下一關
   async bootLoad() {
     const uniq = (a) => a.filter((x, i) => x && a.indexOf(x) === i);
@@ -173,6 +175,7 @@ class FsGame {
     setTimeout(async () => {
       if (S.next) await this.prefetchStageBg(S.next);
       for (const id of PLAYABLE) if (SOULS[id].unlockStage === n) for (const m of this.heroModels(id)) await loadModel(m).catch(() => {});
+      for (const id of PLAYABLE) { const B = SOULS[id].beastModel; if (SOULS[id].awakenStage === n && B && MODELS[B] && this.isUnlocked(id)) await loadModel(B).catch(() => {}); } // 這關會覺醒的角色：先下載獸形
     }, 4000);
   }
 
@@ -183,7 +186,7 @@ class FsGame {
     if (tok !== this._resetTok || mode !== this.mode) return;
     if (this.mode === 'story') await this.loadStage(this.stageId);
     if (tok !== this._resetTok) return;
-    this.spawnEnemies(); this.combat.clear(); this.hero.spawn.copy(this.world.spawn); this.hero.reset(); this.hero.tf.count = 0; this.hero.tf.soulPts = 0; if (this.beast) this.beast.reset(); this.hero.tf.awakened = this.isAwakened(this.soul.id); this.refreshSkillNames(); this.lock = null; this.cam.target.copy(this.world.spawn); this.cam.yaw = 0; this.setPaused(false);
+    this.spawnEnemies(); this.combat.clear(); this.hero.spawn.copy(this.world.spawn); this.hero.reset(); this.hero.tf.count = 0; this.hero.tf.soulPts = 0; if (this.beast) this.beast.reset(); this.loadBeastView(this.hero); this.hero.tf.awakened = this.isAwakened(this.soul.id); this.refreshSkillNames(); this.lock = null; this.cam.target.copy(this.world.spawn); this.cam.yaw = 0; this.setPaused(false);
     this.restoreCam();
     $('scRetry').style.display = '';
     if (this.mode === 'story') { const S = STAGES[this.stageId]; this.prefetchStage(S); this.story = this.coop.active ? this.coop.makeStory(this.stageId, S.Story, S.cfg) : new S.Story(this); this.story.start(); }
@@ -202,6 +205,7 @@ class FsGame {
       const [hv, dv] = await Promise.all([makeView(M.human, { height: 1.8, weapon: M.weapon || false }), makeView(M.divine, { height: this.soul.transformed.height, weapon: (M.weaponDivine ?? M.weapon) || false })]);
       if (h !== this.hero) return; // 讀取期間換了角色
       h.useModels(hv, dv); if (this.safeMode) this.toBasic(h.obj);
+      this.loadBeastView(h);
       await this.setupPet();
     } finally { if (h === this.hero) { h.hidden = false; h.obj.visible = true; } } // 模型好了（或載入失敗改用替代模型）才顯示
   }

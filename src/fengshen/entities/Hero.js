@@ -269,10 +269,10 @@ export class Hero {
   }
   animate(dt) {
     this.obj.position.copy(this.pos); this.obj.rotation.y = this.yaw;
-    this.gliding = !!this.wheels && ((this.divine && this.state === 'move' && this.running) || (this.state === 'skill' && this.skill && this.skill.wheels)); // 踩風火輪滑行：腳不動
+    this.gliding = !!this.wheels && !this.super && ((this.divine && this.state === 'move' && this.running) || (this.state === 'skill' && this.skill && this.skill.wheels)); // 踩風火輪滑行：腳不動
     this.view.animate(this, dt);
     if (this.wheels) { // 風火輪：衝刺技、閃避、神化奔跑時出現，主角踩在輪上
-      const on = (this.state === 'skill' && this.skill && this.skill.wheels) || this.state === 'dodge' || (this.divine && this.state === 'move' && this.running);
+      const on = !this.super && ((this.state === 'skill' && this.skill && this.skill.wheels) || this.state === 'dodge' || (this.divine && this.state === 'move' && this.running)); // 獸神化不踩風火輪
       const W = this.wheels, k = W.userData.k = (W.userData.k || 0) + ((on ? 1 : 0) - (W.userData.k || 0)) * Math.min(1, dt * 12);
       W.visible = k > 0.02; W.scale.setScalar(k * (this.divine ? 1.6 : 1.35)); this.view.root.position.y = k * 0.28;
       for (const w of W.userData.rings) { w.rotation.y += dt * 22; } for (const f of W.userData.flames) f.scale.y = 0.7 + Math.random() * 0.6;
