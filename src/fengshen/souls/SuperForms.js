@@ -19,13 +19,13 @@ const SUPER = {
   daji: { stage: 5, name: '九尾天狐・真身', fox: true, skills: ['狐火燎原', '九尾魅影殺', '天狐滅世'], combo: ['天狐・爪裂', '天狐・九尾掃', '天狐・魅焰'], line: '九尾伏誅之後，妲己掌握了屬於自己的九尾之力——狐狸真身實體化。' },
 };
 // 最終型態數值（GM 編輯器可調：各角色 superTransform）
-// 血量＝神化的 2 倍；攻擊 1.55（原 1.9）、防禦 +15、速度 1.25（巨大、較沉重）、40 秒、冷卻 30 秒
-const SUPER_TF = { power: 100, startDur: 1.6, duration: 40, endDur: 0.8, cooldown: 30, atkMul: 1.55, defAdd: 15, speedMul: 1.25, hpMul: 2.2 };
+// 血量＝神化的 2 倍；攻擊 1.55（原 1.9）、防禦 +15、速度 1.25（巨大、較沉重）、75 秒、冷卻 30 秒
+const SUPER_TF = { power: 100, startDur: 1.6, duration: 75, endDur: 0.8, cooldown: 30, atkMul: 1.55, defAdd: 15, speedMul: 1.25, hpMul: 2.2 };
 
 for (const [id, D] of Object.entries(SUPER)) {
   const S = SOULS[id]; if (!S) continue;
   S.awakenStage = D.stage; S.awakenLine = D.line; S.superDef = D;
-  if (!D.fox) S.beastModel = id + '_s'; S.beastH = D.beastH || 3.2; // 獸形模型（public/models/<id>_s.glb），身高約 3.2 公尺
+  S.beastModel = id + '_s'; S.beastH = D.beastH || 3.2; // 獸形模型（public/models/<id>_s.glb），身高約 3.2 公尺
   S.superTransform = { ...SUPER_TF, hpMul: +((S.transform.hpMul || 1.1) * 2).toFixed(2), ...(D.tf || {}) }; S.beast = BEAST[id];
   S.formNames = [S.formNames[0], S.formNames[1], D.name];
 }
@@ -94,4 +94,5 @@ export class FoxHeroView {
   }
 }
 
-export function makeSuperView(hero, colorOf) { return hero.soul.superDef && hero.soul.superDef.fox ? new FoxHeroView() : new SuperView(hero, colorOf); }
+// 有獸形模型（public/models/<id>_s.glb）就用獸形；沒有模型檔時，妲己用程序化九尾狐、其他用神化模型放大
+export function makeSuperView(hero, colorOf) { return hero.soul.superDef && hero.soul.superDef.fox && !hero.soul.beastModel ? new FoxHeroView() : new SuperView(hero, colorOf); }

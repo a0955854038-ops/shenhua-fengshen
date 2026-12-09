@@ -17,25 +17,24 @@ with sync_playwright() as p:
         pg.wait_for_timeout(2500)
         check(f'{soul}: 已覺醒', pg.evaluate(f"{G}.hero.tf.awakened && {G}.soul.id==='{soul}'"))
         # 普通神化不消耗神魂值；神魂值未滿三條時按 G 只是一般神化
-        pg.evaluate(f"(()=>{{const h={G}.hero; h.tf.soulPts=150; h.tf.power=100;}})()")
+        pg.evaluate(f"(()=>{{const h={G}.hero; h.tf.power=150;}})()")
         for _ in range(6):
             pg.keyboard.press('KeyG'); pg.wait_for_timeout(400)
             if pg.evaluate(f"{G}.hero.tf.state!=='human'"): break
-            pg.evaluate(f"(()=>{{const h={G}.hero; h.state='idle'; h.tf.power=100;}})()")
+            pg.evaluate(f"(()=>{{const h={G}.hero; h.state='idle'; h.tf.power=150;}})()")
         pg.wait_for_function(f"{G}.hero.tf.state==='transformed'", timeout=15000)
-        check(f'{soul}: 神魂未滿 → 一般神化', pg.evaluate(f"{G}.hero.divine && !{G}.hero.super"))
-        pg.evaluate(f"{G}.hero.gainPower(50)"); check(f'{soul}: 神化中神魂值仍累積', pg.evaluate(f"{G}.hero.tf.soulPts>150"))
+        check(f'{soul}: 神力 1.5 條 → 一般神化，只用掉 1 條', pg.evaluate(f"{G}.hero.divine && !{G}.hero.super && Math.round({G}.hero.tf.power)===50"))
         pg.evaluate(f"(()=>{{const h={G}.hero; h.tf.t=999;}})()"); pg.wait_for_function(f"{G}.hero.tf.state==='cooldown'", timeout=15000)
-        pg.evaluate(f"(()=>{{const h={G}.hero; h.tf.cooldown=0; h.tf.set('human'); h.tf.power=0; h.tf.soulPts=300;}})()"); pg.wait_for_timeout(400)
-        check(f'{soul}: 神魂三條滿 → superNext（不需神力）', pg.evaluate(f"{G}.hero.tf.superNext && {G}.hero.tf.ready"))
-        check(f'{soul}: HUD 神魂條顯示', pg.evaluate("document.getElementById('soulG').style.display!=='none' && document.getElementById('soulG').classList.contains('full')"))
+        pg.evaluate(f"(()=>{{const h={G}.hero; h.tf.cooldown=0; h.tf.set('human'); h.tf.power=200;}})()"); pg.wait_for_timeout(400)
+        check(f'{soul}: 獸神化條 2 格滿 → 可獸神化', pg.evaluate(f"{G}.hero.tf.superNext && {G}.hero.tf.ready"))
+        check(f'{soul}: HUD 獸神化條 2 格全滿、神化條歸零', pg.evaluate("document.getElementById('beastG').style.display!=='none' && document.getElementById('beastG').classList.contains('full') && document.getElementById('pwFill').style.width==='0%'"))
         txt = pg.evaluate("document.getElementById('pwText').textContent"); check(f'{soul}: HUD 顯示獸神化提示（{txt}）', '獸神化' in txt)
         for _ in range(6):
             pg.keyboard.press('KeyG'); pg.wait_for_timeout(400)
             if pg.evaluate(f"{G}.hero.tf.state!=='human'"): break
             pg.evaluate(f"(()=>{{const h={G}.hero; h.state='idle'; h.tf.power=100;}})()")
         pg.wait_for_function(f"{G}.hero.tf.state==='transformed'", timeout=15000); pg.wait_for_timeout(600)
-        check(f'{soul}: 按 G → 獸神化，神魂歸零', pg.evaluate(f"{G}.hero.super && {G}.hero.view==={G}.hero.views.super && {G}.hero.tf.soulPts===0"))
+        check(f'{soul}: 按 G → 獸神化，用掉 2 格', pg.evaluate(f"{G}.hero.super && {G}.hero.view==={G}.hero.views.super && {G}.hero.tf.power===0"))
         check(f'{soul}: 獸神化專屬技能＋普攻 360 度', pg.evaluate(f"{G}.hero.skills.every(s=>s.aoe) && {G}.hero.combo.every(a=>a.arcDeg===360)"))
         check(f'{soul}: 血量＝神化 2 倍', pg.evaluate(f"Math.abs({G}.hero.hpMax - {G}.hero.hpBase*{G}.soul.transform.hpMul*2) < 1"))
         # 第一個專屬技能打得到前方敵人

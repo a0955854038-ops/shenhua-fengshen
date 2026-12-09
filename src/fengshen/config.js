@@ -578,6 +578,6 @@ export const FS_ANIM = {
     dodge: { clip: 'Walk', speed: 2.4 }, hurt: { clip: 'Hit', speed: 1.4 }, death: { clip: 'Death', speed: 1 }, transform: { clip: 'Attack', speed: 0.9 },
   },
   // 獸神化獸形：施法 Cast、甩尾 TailWhip、變身吼叫 Howl
-  yangjian_s: BEAST_ANIM, nezha_s: BEAST_ANIM, aobing_s: BEAST_ANIM, huangtianhua_s: BEAST_ANIM, leizhenzi_s: { idle: { clip: 'Fly', speed: 0.8 }, walk: { clip: 'Fly', speed: 1 }, run: { clip: 'Fly', speed: 1.4 }, dash: { clip: 'Fly', speed: 2 }, dodge: { clip: 'Fly', speed: 2 }, jump: { clip: 'Fly', speed: 1.2 }, skill: { clip: 'Thunder', speed: 1.4 }, spin: { clip: 'Attack', speed: 1.3 }, transform: { clip: 'Thunder', speed: 1 } }, // 獸神化雷震子：一直飛
+  yangjian_s: BEAST_ANIM, nezha_s: BEAST_ANIM, aobing_s: BEAST_ANIM, huangtianhua_s: BEAST_ANIM, daji_s: BEAST_ANIM, leizhenzi_s: { idle: { clip: 'Fly', speed: 0.8 }, walk: { clip: 'Fly', speed: 1 }, run: { clip: 'Fly', speed: 1.4 }, dash: { clip: 'Fly', speed: 2 }, dodge: { clip: 'Fly', speed: 2 }, jump: { clip: 'Fly', speed: 1.2 }, skill: { clip: 'Thunder', speed: 1.4 }, spin: { clip: 'Attack', speed: 1.3 }, transform: { clip: 'Thunder', speed: 1 } }, // 獸神化雷震子：一直飛
   yangjian_h: {}, yangjian_d: {}, daji_h: {}, daji_d: {}, nezha_h: {}, nezha_d: { ring: { clip: 'RingThrow', speed: 1.3 } }, xiaotian: {}, kui_boss: {}, pheasant_boss: {}, huangtianhua_h: {}, huangtianhua_d: {}, leizhenzi_h: { jump: { clip: 'Fly', speed: 1.2 } }, leizhenzi_d: { jump: { clip: 'Fly', speed: 1.2 } }, aobing_h: {}, aobing_d: { jump: { clip: 'Fly', speed: 1.2 } }, // 雷震子跳躍用雷翼飛行
 };

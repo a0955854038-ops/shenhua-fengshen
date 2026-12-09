@@ -9,6 +9,7 @@ export const T = { GRASS: 0, DIRT: 1, PAVING: 2, ROCK: 3, PLANK: 4, PLASTER: 5, 
 const LAYERS = 11, SIZE = 512;
 // 每種材質一張貼圖覆蓋幾公尺
 const SCALE = [2.6, 3.2, 3.4, 6.5, 2.2, 4.0, 2.0, 3.0, 3.6, 2.2, 1.6];
+export const TERRAIN_SCALE = SCALE;
 
 // ---------- 可無縫拼接的雜訊 ----------
 function lattice(seed, n) { const a = new Float32Array(n * n); let s = seed >>> 0 || 1; for (let i = 0; i < a.length; i++) { s = (s * 1664525 + 1013904223) >>> 0; a[i] = s / 4294967296; } return a; }
@@ -126,7 +127,8 @@ export function tagGeometry(geo, instanced = false) {
 }
 
 // ---------- 三向投影貼圖材質 ----------
-export function terrainMaterial(params = {}) {
+export function terrainMaterial(params = {}) { return terrainMaterialBase(params); }
+function terrainMaterialBase(params = {}) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, ...params });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTex = { value: terrainTexture() }; sh.uniforms.uScale = { value: SCALE };
@@ -195,6 +197,12 @@ const THEMES = {
   s2: { grass: 2600, flowers: 120, pebbles: 900, rocks: 90, tuft: [0.35, 0.75], tint: [1.05, 1.02, 0.85], on: [T.GRASS], pebOn: [T.SAND, T.DIRT], flowerCols: [0xffffff, 0xfff2a0] },
   s3: { grass: 5200, flowers: 0, pebbles: 700, rocks: 220, tuft: [0.35, 0.8], tint: [0.9, 1, 0.95], on: [T.GRASS], pebOn: [T.DIRT, T.GRASS, T.ROCK, T.PAVING] },
   s4: { grass: 3600, flowers: 0, pebbles: 700, rocks: 130, tuft: [0.3, 0.6], tint: [1.15, 1.0, 0.75], on: [T.GRASS, T.DIRT], pebOn: [T.DIRT, T.PAVING, T.GRASS] },
+  // 第二部（第六～十關）
+  s6: { grass: 3200, flowers: 0, pebbles: 900, rocks: 120, tuft: [0.3, 0.7], tint: [1.3, 1.0, 0.55], on: [T.DIRT, T.GRASS], pebOn: [T.DIRT, T.PAVING], rockOn: [T.DIRT], rockMax: 0.9 }, // 金雞嶺：秋草
+  s7: { grass: 900, flowers: 0, pebbles: 900, rocks: 90, tuft: [0.2, 0.45], tint: [0.85, 0.8, 1.1], on: [T.DIRT, T.PAVING], pebOn: [T.DIRT, T.PAVING], rockOn: [T.DIRT, T.PAVING], rockMax: 0.8 }, // 十絕陣：枯草
+  s8: { grass: 300, flowers: 0, pebbles: 1500, rocks: 80, tuft: [0.25, 0.5], tint: [1.2, 1.05, 0.6], on: [T.DIRT], pebOn: [T.SAND, T.DIRT, T.PAVING], rockOn: [T.SAND, T.DIRT], rockMax: 0.8 }, // 九曲黃河陣：黃沙
+  s9: { grass: 600, flowers: 0, pebbles: 1100, rocks: 130, tuft: [0.2, 0.45], tint: [1.1, 0.7, 0.65], on: [T.DIRT, T.PAVING], pebOn: [T.DIRT, T.PAVING, T.ROCK], rockOn: [T.DIRT, T.PAVING], rockMax: 0.9 }, // 誅仙陣：血色荒地
+  s10: { grass: 0, flowers: 0, pebbles: 0, rocks: 0, tuft: [0.3, 0.5], tint: [1, 1, 1], on: [], pebOn: [] }, // 封神台：雲海白玉（只上材質）
   s5: { grass: 1400, flowers: 0, pebbles: 1700, rocks: 90, tuft: [0.25, 0.5], tint: [1, 1, 0.9], on: [T.GRASS, T.DIRT], pebOn: [T.PAVING, T.DIRT], rockOn: [T.DIRT, T.PAVING], rockMax: 0.55 },
 };
 
@@ -248,7 +256,8 @@ function waterBoxes(world) {
   return out;
 }
 
-export function enhanceWorld(world, { density = 1 } = {}) {
+export function enhanceWorld(world, { density = 1, material = null } = {}) {
+  const terrainMaterial = material || terrainMaterialBase; // 高畫質傳入 PBR 材質（TerrainPBR.js）
   const theme = THEMES[world.id]; if (!theme || !world.mesh || world._enhanced || density <= 0) return; world._enhanced = true;
   world.root.updateMatrixWorld(true);
   // 1) 主地圖網格

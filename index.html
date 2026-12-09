@@ -62,7 +62,8 @@
   #dead { background: #300808aa; } #dead .panel { border-color: #ff6a5a; }
   /* 神力條與神化 */
   #soulG { display: flex; align-items: center; gap: 3px; margin-top: 3px; } #soulG i { flex: 1; height: 5px; background: #ffffff1f; border-radius: 3px; overflow: hidden; } #soulG i b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #8a3aff, #ff6ad8); } #soulG span { font-size: 11px; margin-left: 4px; color: #e6b8ff; white-space: nowrap; } #soulG.full i b { background: linear-gradient(90deg, #ff5a3a, #ffd36a); box-shadow: 0 0 6px #ffb04a; } #soulG.full span { color: #ffd36a; }
-  .pw { margin-top: 3px; } .pw .bar { height: 7px; } .pw .bar i { background: linear-gradient(90deg, #b08a2a, #ffd36a); }
+  #beastG { display: flex; align-items: center; gap: 3px; margin-top: 3px; } #beastG i { flex: 1; height: 6px; background: #ffffff1f; border-radius: 3px; overflow: hidden; } #beastG i b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff5a3a, #ffd36a); transition: width .25s; } #beastG span { font-size: 11px; margin-left: 4px; color: #ffcf8a; white-space: nowrap; } #beastG.full i b { box-shadow: 0 0 6px #ffb04a; background: linear-gradient(90deg, #ff8a3a, #fff0a0); } #beastG.full span { color: #fff0a0; } /* 獸神化條：神化條每集滿一次進一格 */
+  .pw { margin-top: 3px; }
   .pw.transformed .bar i { background: linear-gradient(90deg, #4f8fff, #bfe6ff); } .pw.cooldown .bar i { background: #6a6a7a; }
   .pw.super .bar i { background: linear-gradient(90deg, #ff5a3a, #ffd36a, #fff6d0); } .pw.super.ready .bar { box-shadow: 0 0 12px #ff9a3a; } .pw.super #pwText { color: #ffb070; }
   #select em.sup { color: #ffc070; } #select em.sup.off { opacity: .55; }
@@ -164,7 +165,7 @@
 <div class="ui" id="topL">
   <button class="ib" id="btnPause" title="暫停（Esc）">☰</button>
   <div id="stat" class="noev"><b id="formName">楊戩・人形</b><span id="foes"></span><div class="bar"><i id="hpFill"></i></div><span id="hpText"></span>
-    <div class="pw" id="pw"><div class="bar"><i id="pwFill"></i></div><span id="pwText"></span></div><div id="soulG" style="display:none"><i><b></b></i><i><b></b></i><i><b></b></i><span></span></div></div>
+    <div class="pw" id="pw"><div class="bar"><i id="pwFill"></i></div><span id="pwText"></span></div><div id="beastG" style="display:none"><i><b></b></i><i><b></b></i><span>獸神化</span></div></div>
 </div>
 <div class="ui" id="fps"></div>
 <div class="ui noev" id="diag"></div>

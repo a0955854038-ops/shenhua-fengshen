@@ -13,7 +13,7 @@ const MAP = {
   leizhenzi_h: '凡身雷震子_anim.glb', leizhenzi_d: '神化雷震子_1_anim.glb', pheasant_boss: '九頭雉雞精_anim.glb',
   aobing_h: '凡身敖炳_anim.glb', aobing_d: '神化敖炳_anim.glb', kui_boss: '夔_anim.glb',
   huangtianhua_h: '凡身黃天化_anim.glb', huangtianhua_d: '神化黃天化_anim.glb',
-  yangjian_s: '獸神化楊戩_anim.glb', nezha_s: '獸神化哪吒_anim.glb', aobing_s: '獸神化敖炳_anim.glb', huangtianhua_s: '獸神化黃天化_anim.glb', leizhenzi_s: '獸神化雷震子_anim.glb', // 獸神化（G:\獸神化）
+  yangjian_s: '獸神化楊戩_anim.glb', nezha_s: '獸神化哪吒_anim.glb', aobing_s: '獸神化敖炳_anim.glb', huangtianhua_s: '獸神化黃天化_anim.glb', leizhenzi_s: '獸神化雷震子_anim.glb', daji_s: '獸神化妲己_anim.glb', // 獸神化（G:\獸神化）
   villager_m: '村男1.glb', villager_f: '村女1.glb',
 };
 const src = process.argv[2] || '.'; const out = path.resolve('public/models'); fs.mkdirSync(out, { recursive: true });

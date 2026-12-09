@@ -13,7 +13,7 @@ export const BEAST = {
     passive: { name: '全身起火', desc: '身旁 2.6 公尺內的敵人持續受到灼燒', kind: 'burnAura', radius: 2.6, every: 0.5, mul: 0.18, burn: 2 },
     trail: 'fire',
     skills: [
-      { name: '噴火・三昧火龍', cd: 8, dur: 1.3, castAt: 0.15, beast: { type: 'breath', range: 7.5, arcDeg: 70, every: 0.15, mul: 0.42, burn: 3, el: 'fire' } },
+      { name: '噴火・三昧火龍', cd: 8, dur: 1.3, castAt: 0.15, beast: { type: 'breath', range: 8, arcDeg: 70, every: 0.15, mul: 0.62, burn: 4, el: 'fire' } }, // 使用者要求調高：每跳 0.62（原 0.42），射程 8
       { name: '火焰乾坤圈', cd: 9, dur: 0.6, castAt: 0.2, mul: 1.6, knock: 3, stun: 0.3, ring: { speed: 22, range: 14, radius: 0.9, home: 14 }, beast: { type: 'rings', max: 5, range: 14, burn: 3 } },
       { name: '三昧真火・焚天', cd: 13, dur: 0.9, castAt: 0.4, mul: 3.8, knock: 10, stun: 1.0, heavy: true, nova: { range: 11, arcDeg: 360 }, beast: { type: 'burnAll', burn: 4 } },
     ],
@@ -59,7 +59,7 @@ export const BEAST = {
     trail: 'fox',
     skills: [
       { name: '狐火燎原', cd: 8, dur: 0.7, castAt: 0.25, mul: 1.3, knock: 2, stun: 0.3, beast: { type: 'orbs', n: 6, range: 13, burn: 2 } },
-      { name: '九尾魅影殺', cd: 7, dur: 0.55, hitStart: 0.08, hitEnd: 0.4, range: 5, arcDeg: 360, mul: 3.0, dash: 16, knock: 8, stun: 0.8, heavy: true, superBlast: 5 },
+      { name: '九尾・甩尾橫掃', cd: 7, dur: 1.0, castAt: 0.2, hitStart: 0.25, hitEnd: 0.8, range: 6.5, arcDeg: 360, mul: 1.15, multiHit: 3, knock: 7, stun: 0.6, heavy: true, noSpin: true, beast: { type: 'tailWhip', burn: 2 } }, // 九條尾巴甩一圈（獸形 TailWhip 動作），連打 3 下＋狐火灼燒
       { name: '天狐滅世', cd: 13, dur: 0.9, castAt: 0.4, mul: 3.8, knock: 10, stun: 1.2, heavy: true, nova: { range: 12, arcDeg: 360 }, beast: { type: 'charmAll', stun: 1.2 } },
     ],
   },
@@ -91,6 +91,7 @@ export class BeastRuntime {
     // 灼燒：每 0.5 秒一跳（0.12 倍）
     if ((this.burnT += dt) >= 0.5) { this.burnT = 0; for (const e of this.g.enemies) if (e.alive && e.burnT > 0) { e.burnT -= 0.5; if (e.burnBy && e.burnBy.alive) this.hit(e.burnBy, e, 0.12); this.fx.vfx.element('fire', { x: e.pos.x, y: 0, z: e.pos.z }, 0xff7a2a, 0.45); } }
     for (let i = this.breaths.length - 1; i >= 0; i--) { const B = this.breaths[i]; B.t += dt; B.tick += dt; if (B.t > B.dur || !h.alive) { this.breaths.splice(i, 1); continue; } this.breathTick(h, B, dt); }
+    if (h.divine && !h.super && h.alive && BEAST[h.soul.id]) this.divineFx(h, BEAST[h.soul.id].trail, dt); // 一般神化：身上屬性特效（比獸神化少）
     if (!h.super || !h.alive) return;
     const D = BEAST[h.soul.id]; if (!D) return;
     this.walkFx(h, D, dt); this.passive(h, D.passive, dt);
@@ -112,6 +113,17 @@ export class BeastRuntime {
     else if (D.trail === 'fox') { if (Math.random() < 0.5) V.element('fox', { x: p.x + V.rnd(1.2), y: p.y + Math.random() * 1.5, z: p.z + V.rnd(1.2) }, c, 0.35); }
     else if (D.trail === 'light') { if (Math.random() < 0.4) V.emit({ fr: FR.star, p: { x: p.x + V.rnd(0.8), y: p.y + Math.random() * H, z: p.z + V.rnd(0.8) }, v: { x: 0, y: 0.8, z: 0 }, life: 0.6, s0: 0.35, s1: 0.05, col: 0xfff0b0 }); }
     else if (D.trail === 'earth') { if (moving && Math.random() < 0.3) V.emit({ fr: FR.smoke, p: { x: p.x + V.rnd(0.6), y: p.y + 0.2, z: p.z + V.rnd(0.6) }, v: { x: V.rnd(1.5), y: 2.5, z: V.rnd(1.5) }, life: 0.6, s0: 0.3, s1: 0.2, col: 0x8a7a5a, g: 12, alpha: true }); }
+  }
+  // ---- 一般神化的屬性特效：哪吒火焰、敖丙水流、雷震子電光、楊戩金光、黃天化塵石、妲己狐火 ----
+  divineFx(h, el, dt) {
+    if ((this.dT = (this.dT || 0) + dt) < 0.16) return; this.dT = 0;
+    const V = this.fx.vfx, p = h.pos, c = this.col(h), H = h.soul.transformed.height || 1.8, rx = () => p.x + V.rnd(0.45), rz = () => p.z + V.rnd(0.45), ry = () => p.y + 0.3 + Math.random() * H * 0.85;
+    if (el === 'fire') { V.emit({ fr: FR.flame, p: { x: rx(), y: ry(), z: rz() }, v: { x: 0, y: 1.8, z: 0 }, life: 0.45, s0: 0.45, s1: 0.1, sx: 0.6, col: 0xff7a22, flicker: 0.3 }); if (Math.random() < 0.5) V.emit({ fr: FR.glow, p: { x: rx(), y: ry(), z: rz() }, v: { x: V.rnd(0.4), y: 1.2, z: V.rnd(0.4) }, life: 0.6, s0: 0.12, s1: 0.04, col: 0xffc060 }); }
+    else if (el === 'water') { const a = performance.now() / 300; V.emit({ fr: FR.glow, p: { x: p.x + Math.cos(a) * 0.7, y: p.y + 0.4 + (a % 1) * H * 0.7, z: p.z + Math.sin(a) * 0.7 }, v: { x: 0, y: 0.6, z: 0 }, life: 0.6, s0: 0.22, s1: 0.06, col: 0x9fe4ff }); if (Math.random() < 0.3) V.emit({ fr: FR.ring, p: { x: p.x, y: p.y + 0.06, z: p.z }, life: 0.7, s0: 0.5, s1: 1.6, col: 0x7fd8ff, flat: true, a: 0.45 }); }
+    else if (el === 'thunder') { if (Math.random() < 0.55) V.emit({ fr: FR.bolt, p: { x: p.x + V.rnd(0.6), y: ry(), z: p.z + V.rnd(0.6) }, life: 0.14, s0: 0.8, s1: 0.6, col: c, flicker: 0.7 }); }
+    else if (el === 'light') { V.emit({ fr: FR.star, p: { x: rx(), y: ry(), z: rz() }, v: { x: 0, y: 0.7, z: 0 }, life: 0.6, s0: 0.25, s1: 0.04, col: 0xfff0b0 }); }
+    else if (el === 'earth') { if (h.speedNow > 1.2 && Math.random() < 0.6) V.emit({ fr: FR.smoke, p: { x: rx(), y: p.y + 0.15, z: rz() }, v: { x: V.rnd(1), y: 1.2, z: V.rnd(1) }, life: 0.6, s0: 0.35, s1: 0.8, col: 0x9a8a6a, alpha: true, a: 0.5 }); else V.emit({ fr: FR.glow, p: { x: rx(), y: ry(), z: rz() }, v: { x: 0, y: 0.6, z: 0 }, life: 0.6, s0: 0.15, s1: 0.04, col: 0xffd890 }); }
+    else if (el === 'fox') { if (Math.random() < 0.6) V.element('fox', { x: p.x + V.rnd(0.8), y: ry(), z: p.z + V.rnd(0.8) }, c, 0.25); }
   }
   // ---- 被動 ----
   passive(h, P, dt) {
@@ -143,6 +155,7 @@ export class BeastRuntime {
     else if (B.type === 'orbs') { const T = this.near(h, B.range).sort((a, b) => dist(a.pos, h.pos) - dist(b.pos, h.pos)).slice(0, B.n);
       T.forEach((e, i) => { const t0 = 0.08 * i, steps = 5; for (let s = 1; s <= steps; s++) this.later(t0 + s * 0.05, () => { const k = s / steps; V.element('fox', { x: h.pos.x + (e.pos.x - h.pos.x) * k, y: 0.6 + Math.sin(k * 3.1) * 1.2, z: h.pos.z + (e.pos.z - h.pos.z) * k }, c, 0.45); }); this.later(t0 + 0.3, () => { if (e.alive) { this.hit(h, e, S.mul, S); this.burn(e, B.burn, h); this.fx.pfx.play('foxFlame', e.pos, { size: 0.8 }); } }); }); }
     else if (B.type === 'aftershock') for (let k = 1; k <= B.n; k++) this.later(k * B.every, () => { for (const e of this.near(h, B.radius)) this.hit(h, e, B.mul, { knock: 3, stun: 0.4 }); this.fx.shock(h.pos, B.radius * (0.6 + k * 0.15), c); g.shake(0.3); });
+    else if (B.type === 'tailWhip') { for (let k = 0; k < 3; k++) this.later(0.1 + k * 0.18, () => { const a0 = h.yaw + k * 2.1; for (let j = 0; j < 9; j++) { const a = a0 + j * 0.7, r = 2 + (j % 3) * 1.4; V.element('fox', { x: h.pos.x + Math.sin(a) * r, y: 0.4 + (j % 3) * 0.3, z: h.pos.z + Math.cos(a) * r }, c, 0.4); } this.fx.shock(h.pos, S.range * (0.7 + k * 0.15), c); }); this.later(0.6, () => { for (const e of this.near(h, S.range)) this.burn(e, B.burn, h); }); g.shake(0.3); }
     else if (B.type === 'burnAll') this.later(0.05, () => { for (const e of this.near(h, S.nova.range)) this.burn(e, B.burn, h); });
     else if (B.type === 'slowAll') this.later(0.05, () => { for (const e of this.near(h, S.nova.range)) this.slow(e, B.slow, B.time); });
     else if (B.type === 'charmAll') this.later(0.05, () => { for (const e of this.near(h, S.nova.range)) { this.hit(h, e, 0.2, { knock: 0, stun: B.stun, heavy: true }); this.fx.vfx.element('fox', { x: e.pos.x, y: 0.5, z: e.pos.z }, c, 0.5); } });

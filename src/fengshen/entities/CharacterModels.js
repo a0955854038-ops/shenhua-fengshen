@@ -14,7 +14,7 @@ export const MODELS = {
   daji_d: { name: '神化妲己' },
   aobing_h: { name: '凡身敖丙' }, aobing_d: { name: '神化敖丙' },
   // 獸神化（第三型態，使用者提供 G:\獸神化）：四足獸形，動作含 TailWhip／Cast／Howl
-  yangjian_s: { name: '獸神化楊戩' }, nezha_s: { name: '獸神化哪吒' }, aobing_s: { name: '獸神化敖丙' }, huangtianhua_s: { name: '獸神化黃天化' }, leizhenzi_s: { name: '獸神化雷震子' },
+  yangjian_s: { name: '獸神化楊戩' }, nezha_s: { name: '獸神化哪吒' }, aobing_s: { name: '獸神化敖丙' }, huangtianhua_s: { name: '獸神化黃天化' }, leizhenzi_s: { name: '獸神化雷震子' }, daji_s: { name: '獸神化妲己' },
   nezha_h: { name: '凡身哪吒' }, nezha_d: { name: '神化哪吒' }, xiaotian: { name: '嘯天犬' }, huangtianhua_h: { name: '凡身黃天化', weapon: 'Bone_035' }, huangtianhua_d: { name: '神化黃天化', weapon: 'Bone_027' }, kui_boss: { name: '雷獸夔' }, leizhenzi_h: { name: '凡身雷震子', weapon: 'Bone_019' }, leizhenzi_d: { name: '神化雷震子', weapon: 'Bone_017' }, pheasant_boss: { name: '九頭雉雞精' },
   villager_m: { name: '村男' },
   villager_f: { name: '村女' },
@@ -218,7 +218,7 @@ export class GlbView {
       if (S.dash && h.gliding) { this.playAct('idle', { key: 'glide' }); lean = 0.3; } // 風火輪衝刺：站在輪上不跑
       else if (S.dash) { this.playAct('dash', { key: 'dash' + h.actionId }); lean = 0.35; }
       else if (S.ring && FS_ANIM[this.id] && FS_ANIM[this.id].ring && this.asset.clips[FS_ANIM[this.id].ring.clip]) this.playAct('ring', { loop: false, key: 'ring' + h.actionId }); // 神化哪吒：擲乾坤圈動作
-      else if (S.multiHit) { this.playAct('spin', { loop: false, key: 'sk' + h.actionId }); spin = Math.min(1, Math.max(0, (h.t - S.hitStart) / (S.hitEnd - S.hitStart))) * Math.PI * 4; }
+      else if (S.multiHit) { this.playAct('spin', { loop: false, key: 'sk' + h.actionId }); spin = S.noSpin ? 0 : Math.min(1, Math.max(0, (h.t - S.hitStart) / (S.hitEnd - S.hitStart))) * Math.PI * 4; } // noSpin：甩尾等自帶動作的技能不整隻轉圈
       else this.playAct('skill', { loop: false, ts: Math.max(0.8, 0.9 / S.dur), key: 'sk' + h.actionId });
     } else if (s === 'transform') this.playAct('transform', { loop: false, key: 'tf' + h.actionId });
     else if (s === 'dodge') { this.playAct('dodge'); lean = 0.45; }

@@ -25,6 +25,7 @@ import { saveSettings, load, KEYS } from './storage.js';
 import { setupSaveBackup } from './ui/SaveBackup.js';
 import { startLore } from './ui/BootLore.js';
 import { BeastRuntime } from './souls/BeastForms.js';
+import { terrainMaterialPBR, loadTerrainPH } from './world/TerrainPBR.js';
 import { applyAdmin, watchAdmin } from './admin.js';
 import { Bgm } from './audio/Bgm.js';
 import { Demon } from './entities/Demon.js';
@@ -186,7 +187,7 @@ class FsGame {
     if (tok !== this._resetTok || mode !== this.mode) return;
     if (this.mode === 'story') await this.loadStage(this.stageId);
     if (tok !== this._resetTok) return;
-    this.spawnEnemies(); this.combat.clear(); this.hero.spawn.copy(this.world.spawn); this.hero.reset(); this.hero.tf.count = 0; this.hero.tf.soulPts = 0; if (this.beast) this.beast.reset(); this.loadBeastView(this.hero); this.hero.tf.awakened = this.isAwakened(this.soul.id); this.refreshSkillNames(); this.lock = null; this.cam.target.copy(this.world.spawn); this.cam.yaw = 0; this.setPaused(false);
+    this.spawnEnemies(); this.combat.clear(); this.hero.spawn.copy(this.world.spawn); this.hero.reset(); this.hero.tf.count = 0; if (this.beast) this.beast.reset(); this.loadBeastView(this.hero); this.hero.tf.awakened = this.isAwakened(this.soul.id); this.refreshSkillNames(); this.lock = null; this.cam.target.copy(this.world.spawn); this.cam.yaw = 0; this.setPaused(false);
     this.restoreCam();
     $('scRetry').style.display = '';
     if (this.mode === 'story') { const S = STAGES[this.stageId]; this.prefetchStage(S); this.story = this.coop.active ? this.coop.makeStory(this.stageId, S.Story, S.cfg) : new S.Story(this); this.story.start(); }
@@ -245,18 +246,39 @@ class FsGame {
   makeWorld(S) {
     let w;
     if (S === STAGES.stage1 && this.hdEnabled()) { try { w = new VillageHD(this.scene, { quality: this.qName }); } catch (e) { console.warn('正式版地圖建立失敗，改用舊版', e); w = null; } }
-    if (!w) { w = new S.World(this.scene); if (this.safeMode) { this.toBasic(w.root); this.scene.fog = null; } else { try { enhanceWorld(w, this.terrainOpts()); } catch (e) { console.warn('地形強化失敗', e); } } }
-    this.pipe.use(w.renderProfile || 'legacy'); this.camera.far = w.cameraFar || 300; this.camera.updateProjectionMatrix();
+    if (!w) { w = new S.World(this.scene); if (this.safeMode) { this.toBasic(w.root); this.scene.fog = null; } else { const pbr = this.pbrTerrain(); try { enhanceWorld(w, { ...this.terrainOpts(), material: pbr ? terrainMaterialPBR : null }); } catch (e) { console.warn('地形強化失敗', e); } if (pbr) loadTerrainPH().catch((e) => console.warn('正式材質下載失敗', e)); } }
+    this.pipe.use(w.renderProfile || 'legacy'); this.setupLegacyShadows(w); this.camera.far = w.cameraFar || 300; this.camera.updateProjectionMatrix();
     this.pipe.onTooSlow = (fps) => this.autoDowngrade(fps);
     // 預先編譯著色器：避免第一次看到某個物件時卡一下
     if (this.renderer.compileAsync && this.renderer.extensions.has('KHR_parallel_shader_compile')) { try { this.renderer.compileAsync(this.scene, this.camera).catch(() => {}); } catch (e) { /* */ } }
     return w;
   }
   // 畫質模式（美術面板、設定選單）：電腦高畫質／手機中畫質／低階手機效能
+  // 第 2～10 關正式材質（PBR＋Poly Haven 細節＋法線）：高畫質模式且不是低畫質
+  pbrTerrain() { return !this.safeMode && this.hdEnabled() && this.qName !== 'low'; }
+  // 第 2～10 關的太陽／月光陰影：跟著主角的陰影範圍（高畫質 2048、中畫質 1024；低畫質關閉）
+  setupLegacyShadows(w) {
+    const r = this.renderer; let L = null;
+    if (w && w.renderProfile !== 'hd' && w.mesh && this.pbrTerrain()) w.root.traverse((o) => { if (o.isDirectionalLight && (!L || o.intensity > L.intensity)) L = o; }); // 最亮的太陽／月光
+    if (this.lsun && this.lsun.L !== L) { this.lsun.L.castShadow = false; this.lsun = null; }
+    if (!L) { if (!w || w.renderProfile !== 'hd') r.shadowMap.enabled = false; return; }
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = true;
+    const size = this.qName === 'high' ? 2048 : 1024; L.castShadow = true; if (L.shadow.mapSize.x !== size) { L.shadow.mapSize.set(size, size); if (L.shadow.map) { L.shadow.map.dispose(); L.shadow.map = null; } }
+    const C = L.shadow.camera; C.left = C.bottom = -38; C.right = C.top = 38; C.near = 1; C.far = 220; C.updateProjectionMatrix(); L.shadow.bias = -0.0005; L.shadow.normalBias = 0.05;
+    if (!L.target.parent) w.root.add(L.target);
+    w.mesh.receiveShadow = true; w.mesh.castShadow = true;
+    w.root.traverse((o) => { if (o.isInstancedMesh && o.material && o.material.userData && o.material.userData.terrainPBR) { o.castShadow = true; o.receiveShadow = true; } });
+    this.lsun = { L, off: L.position.clone().sub(L.target.position).normalize().multiplyScalar(90), t: 0 };
+  }
+  updateLegacyShadows(dt) {
+    const S = this.lsun; if (!S) return; const p = this.hero.pos, L = S.L;
+    L.position.set(Math.round(p.x) + S.off.x, S.off.y, Math.round(p.z) + S.off.z); L.target.position.set(Math.round(p.x), 0, Math.round(p.z)); L.target.updateMatrixWorld();
+    if ((S.t += dt) > 1) { S.t = 0; for (const e of [this.hero, ...this.enemies]) e.obj && e.obj.traverse((o) => { if (o.isMesh && !o.material.transparent) o.castShadow = true; }); }
+  }
   setQuality(q) {
     this.qName = q; this.settings.quality = q; try { saveSettings(this.settings); } catch (e) { /* */ }
     this.pipe.setQuality(q); applyPixelRatio(this.renderer, QUALITY[q].pixelRatio, this.isMobile);
-    if (this.world && this.world.renderProfile === 'hd') this.rebuildStage1();
+    if (this.world && this.world.renderProfile === 'hd') this.rebuildStage1(); else if (this.world) this.setupLegacyShadows(this.world);
   }
   // 換地圖（不同關卡）
   async useWorld(id) {
@@ -432,7 +454,7 @@ class FsGame {
     this.coop.update(dt);
     this.world.update(dt, this.time, this.camera); this.fx.update(dt * (this.timeScale || 1));
     if (this.fx.hd) this.fx.hd.update(dt * (this.timeScale || 1), this.hero, this.fx, (h) => { const f = FS_FX.souls[h.soul.id] || FS_FX.souls.yangjian; return f && (f.trail || f.color || f.slash) || 0xffd28a; });
-    this.pipe.update(dt, this.hero.pos); this.pipe.render();
+    this.pipe.update(dt, this.hero.pos); this.updateLegacyShadows(dt); this.pipe.render();
     this.hud(dt);
     Bgm.play(this.mode === 'select' ? 'menu' : this.mode === 'sandbox' ? 'sandbox' : this.story ? this.story.bgmScene() : this.stageId);
     this.diag(dt);
@@ -478,13 +500,13 @@ class FsGame {
     $('move').textContent = h.state === 'attack' ? h.combo[h.comboIdx].name : h.state === 'skill' ? h.skill.name : h.state === 'transform' ? '神化中…' : h.blocking ? '格擋中' : '';
     h.skills.forEach((S, i) => { const cd = h.cds[i]; for (const el of document.querySelectorAll(`[data-skill="${i}"]`)) { el.style.setProperty('--cd', String(cd / S.cd)); el.querySelector('i').textContent = cd > 0 ? Math.ceil(cd) : ''; } });
     // 神力／神化
-    const tf = h.tf, T = tf.T, sup = tf.super, nx = tf.superNext; // 獸神化：神魂值累積滿三條後按 G
-    const cnt = '';
-    { const sg = $('soulG'), on = tf.awakened && !!this.soul.superTransform; sg.style.display = on ? '' : 'none';
-      if (on) { const B = 100; sg.querySelectorAll('i').forEach((el, i) => { el.firstChild.style.width = Math.max(0, Math.min(1, (tf.soulPts - i * B) / B)) * 100 + '%'; }); sg.classList.toggle('full', nx); sg.lastChild.textContent = sup ? '獸神化中' : nx ? '神魂已滿' : `神魂 ${tf.soulBars}/3`; }
-      if (nx && !this._soulSaid) { this._soulSaid = true; this.fx.sound('ready'); this.banner('神魂值滿三條！按 G 獸神化', 1.8); } else if (!nx) this._soulSaid = false; }
-    $('pwFill').style.width = (tf.state === 'transformed' ? tf.remaining / T.duration * 100 : tf.state === 'cooldown' ? (1 - tf.cooldown / T.cooldown) * 100 : tf.power / T.power * 100) + '%';
-    $('pwText').textContent = tf.state === 'transformed' ? `${sup ? '獸神化' : '神化'} ${tf.remaining.toFixed(1)} 秒` : tf.state === 'cooldown' ? `冷卻 ${Math.ceil(tf.cooldown)} 秒` : tf.state === 'start' || tf.state === 'end' ? '…' : tf.ready ? (nx ? '神魂已滿！按 G 獸神化' : '神力已滿！按 G 神化') : `神力 ${Math.floor(tf.power)} / ${T.power}`;
+    const tf = h.tf, T = tf.T, sup = tf.super, nx = tf.superNext, three = tf.canSuper, NB = tf.powerMax / this.soul.transform.power; // 覺醒後：神化條集滿就進獸神化條一格，NB（2）格全滿可獸神化
+    const unit = this.soul.transform.power, part = three ? (tf.bars >= NB ? 0 : tf.power - tf.bars * unit) : tf.power; // 神化條：集滿就歸零、獸神化條進一格
+    $('pwFill').style.width = (tf.state === 'transformed' ? tf.remaining / T.duration * 100 : tf.state === 'cooldown' ? (1 - tf.cooldown / T.cooldown) * 100 : part / unit * 100) + '%';
+    { const bg = $('beastG'); bg.style.display = three ? '' : 'none'; if (three) { const nb = sup ? NB : Math.min(NB, tf.bars); bg.querySelectorAll('i').forEach((el, i) => { el.firstChild.style.width = (i < nb ? 100 : 0) + '%'; }); bg.classList.toggle('full', nx || sup); bg.lastChild.textContent = sup ? '獸神化中' : `獸神化 ${Math.min(NB, tf.bars)}/${NB}`; } }
+    $('pwText').textContent = tf.state === 'transformed' ? `${sup ? '獸神化' : '神化'} ${tf.remaining.toFixed(1)} 秒` : tf.state === 'cooldown' ? `冷卻 ${Math.ceil(tf.cooldown)} 秒` : tf.state === 'start' || tf.state === 'end' ? '…'
+      : nx ? '獸神化條已滿！按 G 獸神化' : three ? (tf.ready ? `按 G 神化（獸神化 ${tf.bars}/${NB}）` : `神力 ${Math.floor(part)} / ${unit}`) : tf.ready ? '神力已滿！按 G 神化' : `神力 ${Math.floor(tf.power)} / ${unit}`;
+    if (nx && !this._superSaid) { this._superSaid = true; this.fx.sound('ready'); this.banner('獸神化條已滿！按 G 獸神化', 1.8); } else if (!nx) this._superSaid = false;
     $('pw').className = 'pw ' + tf.state + (tf.ready ? ' ready' : '') + (sup || nx ? ' super' : '');
     for (const el of document.querySelectorAll('[data-btn="transform"]')) { el.classList.toggle('ready', tf.ready); el.classList.toggle('show', tf.ready); } // 神力滿才浮出
     $('formName').textContent = (this.soul.formNames || ['楊戩・人形', '機械楊戩・神化'])[h.super ? 2 : h.divine ? 1 : 0];
