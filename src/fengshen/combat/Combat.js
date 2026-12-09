@@ -110,7 +110,7 @@ export class Combat {
     else P.play('smite', f(N.range * 0.45), { speed: 1.3 });
   }
   // 神化爆發：變身完成時震開周圍敵人
-  // 超神化：突進技終點的環形爆發
+  // 獸神化：突進技終點的環形爆發
   superBlast(hero, S) {
     const hit = new Set(), r = S.superBlast;
     sweep(hero.pos, hero.yaw, r, 360, this.g.enemies, hit, (e) => { const dir = new THREE.Vector3(e.pos.x - hero.pos.x, 0, e.pos.z - hero.pos.z).normalize(); hero.damageEnemy(e, S.mul * 0.7, S, dir, this.g); });

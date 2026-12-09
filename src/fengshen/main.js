@@ -23,6 +23,8 @@ import { SOULS, PLAYABLE } from './souls/SoulCatalog.js';
 import { preloadModels, makeView, MODELS, loadModel } from './entities/CharacterModels.js';
 import { saveSettings, load, KEYS } from './storage.js';
 import { setupSaveBackup } from './ui/SaveBackup.js';
+import { startLore } from './ui/BootLore.js';
+import { BeastRuntime } from './souls/BeastForms.js';
 import { applyAdmin, watchAdmin } from './admin.js';
 import { Bgm } from './audio/Bgm.js';
 import { Demon } from './entities/Demon.js';
@@ -68,7 +70,7 @@ class FsGame {
     bindResize(this.renderer, this.camera);
     this.pipe = new Pipeline(this.renderer, this.scene, this.camera, { quality: this.qName, mobile: this.isMobile }); // 正式渲染管線（HD 關卡使用）
     const Q0 = new URLSearchParams(location.search), qs = 'stage' + (Q0.get('stage') || '');
-    this.stageId = Q0.get('mode') === 'sandbox' ? 'stage1' : STAGES[qs] && this.stageUnlocked(qs) ? qs : STAGES[this.settings.lastStage] && this.stageUnlocked(this.settings.lastStage) ? this.settings.lastStage : 'stage1';
+    this.stageId = Q0.get('mode') === 'sandbox' ? 'stage1' : STAGES[qs] && this.stageUnlocked(qs) ? qs : this.nextPlayStage(); // 預設＝存檔進度的下一關（N+1）
     this.world = this.makeWorld(STAGES.stage1); // 選單背景（第一關村子）；其他關卡的地圖進關時才下載
     this.fx = new CombatFx(this.scene, this.camera); this.fx.volume = this.settings.volume / 100;
     this.combat = new Combat(this.scene, this.fx, this);
@@ -85,6 +87,7 @@ class FsGame {
     this.input = new InputCore(this.renderer.domElement);
     this.lockRing = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.05, 32), new THREE.MeshBasicMaterial({ color: 0xffd34a, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false }));
     this.lockRing.rotation.x = -Math.PI / 2; this.lockRing.visible = false; this.scene.add(this.lockRing);
+    this.beast = new BeastRuntime(this);
     this.enemies = []; this.spawnEnemies();
     document.body.classList.toggle('menu', this.mode === 'select');
     // GLB 角色模型：全部預先載入（約 12MB），完成前先用自製程序化模型
@@ -101,26 +104,48 @@ class FsGame {
   // 地形細節密度：低畫質（手機）較少草叢；網址 ?terrain=0 關閉（比較效能用）
   terrainOpts() { let v = (location.search.match(/[?&]terrain=([\d.]+)/) || [])[1]; if (v == null) { try { v = localStorage.getItem('fengshen.terrain'); } catch (e) { /* 無痕 */ } } return { density: v != null ? +v : this.qName === 'low' ? 0.35 : this.qName === 'medium' ? 0.7 : 1 }; }
   // 開場讀取畫面：先把所有角色、片頭曲、各關資料、目前這一關的 Boss 與音樂讀好再進遊戲；其他關卡的 Boss、音樂之後在背景慢慢下載
+  // 存檔進度 N（已通關的最高關卡編號，不看測試用全解鎖）→ 下一關 N+1
+  progressN() { const p = load(KEYS.progress, {}); let n = 0; for (const k of Object.keys(STAGES)) { const m = +k.slice(5); if (p[k] && p[k].cleared && m > n) n = m; } return n; }
+  nextPlayStage() { const k = 'stage' + Math.min(this.progressN() + 1, Object.keys(STAGES).length); return STAGES[k] ? k : 'stage1'; }
+  // 某一關會用到的模型：Boss、劇情 NPC、已加入的同行夥伴（凡身）
+  stageModels(key) {
+    const S = STAGES[key], n = +key.slice(5), ids = new Set(['villager_m', 'villager_f']), B = S.cfg && S.cfg.boss;
+    for (const k of [].concat(B && B.kind || [])) { const T = FS_BOSS[k]; if (T && T.model) ids.add(T.model); }
+    for (const id of ({ stage1: ['daji_h', 'daji_d'], stage2: ['aobing_d'], stage5: ['daji_h'] })[key] || []) ids.add(id);
+    if (n > 1) for (const id of PLAYABLE) if (id !== this.soul.id && (SOULS[id].unlockStage || 0) < n) ids.add(id + '_h');
+    return [...ids].filter((id) => MODELS[id]);
+  }
+  heroModels(id) { const M = SOULS[id] && SOULS[id].models; return M ? [M.human, M.divine].filter((x) => typeof x === 'string' && MODELS[x]) : []; }
+  // 開場讀取：只讀「已解鎖的角色＋片頭曲＋第 N+1 關（目前選的關卡）的地圖、Boss、音樂」；其他關卡等要玩時才下載，玩的時候先在背景下載下一關
   async bootLoad() {
     const uniq = (a) => a.filter((x, i) => x && a.indexOf(x) === i);
-    const charIds = uniq(PLAYABLE.flatMap((id) => Object.values(SOULS[id].models || {})).concat(['daji_h', 'daji_d', 'villager_m', 'villager_f']).filter((x) => typeof x === 'string' && MODELS[x]));
-    const bossOf = (S) => uniq([].concat(S.cfg && S.cfg.boss && S.cfg.boss.kind || []).map((k) => FS_BOSS[k] && FS_BOSS[k].model).filter((x) => MODELS[x]));
-    const cur = STAGES[this.stageId];
+    const key = this.stageId, cur = STAGES[key];
+    const charIds = uniq(PLAYABLE.filter((id) => this.isUnlocked(id) || id === this.soul.id).flatMap((id) => this.heroModels(id)).concat(this.stageModels(key)));
     const jobs = [], ok = {}; let done = 0;
     const bar = $('bootBar'), txt = $('bootTxt');
-    const add = (label, p) => jobs.push(p.then(() => true, (e) => { console.warn('預先載入失敗', label, e && e.message); return false; }).then((r) => { done++; if (bar) bar.style.width = (done / jobs.length * 100).toFixed(1) + '%'; if (txt) txt.textContent = `讀取中 ${done} / ${jobs.length}　${label}`; return r; }));
-    for (const id of uniq(charIds.concat(bossOf(cur)))) add(MODELS[id].name || id, loadModel(id).then(() => { ok[id] = true; }, (e) => { ok[id] = false; throw e; }));
-    const menuF = Bgm.sceneFile('menu'), stF = Bgm.sceneFile(this.stageId);
+    const add = (label, p) => jobs.push(p.then(() => true, (e) => { console.warn('預先載入失敗', label, e && e.message); return false; }).then((r) => { done++; const pc = Math.round(done / jobs.length * 100); if (bar) bar.style.width = pc + '%'; if (txt) txt.textContent = `讀取中 ${pc}%`; return r; })); // 只顯示百分比，不顯示讀的是什麼
+    const stopLore = startLore($('bootLore'));
+    for (const id of charIds) add(MODELS[id].name || id, loadModel(id).then(() => { ok[id] = true; }, (e) => { ok[id] = false; throw e; }));
+    const menuF = Bgm.sceneFile('menu'), stF = Bgm.sceneFile(key);
     if (menuF) add('片頭曲', Bgm.fileBuf(menuF)); if (stF) add(cur.name.split('・')[0] + '音樂', Bgm.fileBuf(stF));
-    for (const [k, S] of Object.entries(STAGES)) if (!S.World || !S.Story) add(S.name.split('・')[0] + '資料', this.loadStage(k, true));
+    if (!cur.World || !cur.Story) add(cur.name.split('・')[0] + '資料', this.loadStage(key, true));
     await Promise.all(jobs);
     if (txt) txt.textContent = '讀取完成'; if (bar) bar.style.width = '100%'; { const el = $('selLoad'); if (el) el.textContent = ''; }
     const go = $('bootGo'), boot = $('boot');
-    const enter = () => { if (boot) boot.style.display = 'none'; Bgm.unlock(); };
+    const enter = () => { stopLore(); if (boot) boot.style.display = 'none'; Bgm.unlock(); };
     if (navigator.webdriver || !boot) enter(); else if (go) { go.style.display = ''; go.onclick = enter; }
-    // 背景：其他關卡的 Boss 模型與音樂（一個接一個，不搶頻寬）
-    (async () => { for (const [k, S] of Object.entries(STAGES)) { for (const id of bossOf(S)) await loadModel(id).catch(() => {}); const f = Bgm.sceneFile(k); if (f) await Bgm.fileBuf(f).catch(() => {}); } })();
     return ok;
+  }
+  // 背景預先下載某一關（地圖／劇情程式、Boss 與 NPC 模型、音樂）；一個接一個，不搶目前這關的頻寬
+  prefetchStageBg(key) {
+    const S = STAGES[key]; if (!S || S._pre) return S && S._pre; const label = S.name.split('・')[0];
+    S._pre = (async () => {
+      await this.loadStage(key, true).catch(() => {});
+      for (const id of this.stageModels(key)) await loadModel(id).catch(() => {});
+      const f = Bgm.sceneFile(key); if (f) await Bgm.fileBuf(f).catch(() => {});
+      console.info(`[預載] ${label} 已在背景準備好`);
+    })();
+    return S._pre;
   }
   // 連線：所有玩家（房主端包含其他玩家的分身）、妖怪要攻擊的對象
   players() { return this.coop && this.coop.active ? this.coop.players() : [this.hero]; }
@@ -142,11 +167,15 @@ class FsGame {
   }
   // 進關時同時下載這一關會用到的模型（夥伴、Boss、村民），不用一個一個等
   prefetchStage(S) {
-    const ids = new Set(['villager_m', 'villager_f']), B = S.cfg && S.cfg.boss; for (const k of [].concat(B && B.kind || [])) { const T = FS_BOSS[k]; if (T && T.model) ids.add(T.model); }
-    if (S === STAGES.stage1) { ids.add('daji_h'); ids.add('daji_d'); } if (S === STAGES.stage5) ids.add('daji_h');
-    if (S !== STAGES.stage1) for (const id of PLAYABLE) if (id !== this.soul.id) ids.add(id + '_h'); // 同行夥伴（凡身；第一關沒有）
-    for (const id of ids) if (MODELS[id]) loadModel(id).catch(() => {});
+    const key = Object.keys(STAGES).find((k) => STAGES[k] === S), n = +key.slice(5);
+    for (const id of this.stageModels(key)) loadModel(id).catch(() => {}); // 這一關要用的（多半已讀好）
+    // 邊玩邊下載：下一關（N+1）＋通過這關後加入的角色（凡身＋神化）
+    setTimeout(async () => {
+      if (S.next) await this.prefetchStageBg(S.next);
+      for (const id of PLAYABLE) if (SOULS[id].unlockStage === n) for (const m of this.heroModels(id)) await loadModel(m).catch(() => {});
+    }, 4000);
   }
+
   async resetScene() {
     if (this.story) { this.story.dispose(); this.story = null; }
     const tok = this._resetTok = (this._resetTok || 0) + 1, mode = this.mode;
@@ -154,7 +183,7 @@ class FsGame {
     if (tok !== this._resetTok || mode !== this.mode) return;
     if (this.mode === 'story') await this.loadStage(this.stageId);
     if (tok !== this._resetTok) return;
-    this.spawnEnemies(); this.combat.clear(); this.hero.spawn.copy(this.world.spawn); this.hero.reset(); this.hero.tf.count = 0; this.hero.tf.awakened = this.isAwakened(this.soul.id); this.refreshSkillNames(); this.lock = null; this.cam.target.copy(this.world.spawn); this.cam.yaw = 0; this.setPaused(false);
+    this.spawnEnemies(); this.combat.clear(); this.hero.spawn.copy(this.world.spawn); this.hero.reset(); this.hero.tf.count = 0; this.hero.tf.soulPts = 0; if (this.beast) this.beast.reset(); this.hero.tf.awakened = this.isAwakened(this.soul.id); this.refreshSkillNames(); this.lock = null; this.cam.target.copy(this.world.spawn); this.cam.yaw = 0; this.setPaused(false);
     this.restoreCam();
     $('scRetry').style.display = '';
     if (this.mode === 'story') { const S = STAGES[this.stageId]; this.prefetchStage(S); this.story = this.coop.active ? this.coop.makeStory(this.stageId, S.Story, S.cfg) : new S.Story(this); this.story.start(); }
@@ -178,8 +207,8 @@ class FsGame {
   }
   // 角色解鎖：測試開關全部顯示，或已通過 unlockStage 關
   isUnlocked(id) { const S = SOULS[id]; if (!S || !S.available) return false; if (FS_TEST.unlockAll || !S.unlockStage) return true; const p = load(KEYS.progress, {}); return !!(p['stage' + S.unlockStage] && p['stage' + S.unlockStage].cleared); }
-  // 超神化覺醒：通過 awakenStage 關（妲己第五關；哪吒六、雷震子七、敖丙八、黃天化九、楊戩十）
-  isAwakened(id) { const S = SOULS[id]; if (!S || !S.awakenStage || !this.isUnlocked(id)) return false; if (FS_TEST.unlockAll) return true; return this.stageClearedRaw('stage' + S.awakenStage); }
+  // 獸神化覺醒：通過 awakenStage 關（妲己第五關；哪吒六、雷震子七、敖丙八、黃天化九、楊戩十）
+  isAwakened(id) { const S = SOULS[id]; if (!S || !S.awakenStage || !this.isUnlocked(id)) return false; if (FS_TEST.unlockAll && FS_TEST.awakenAll) return true; return this.stageClearedRaw('stage' + S.awakenStage); }
   stageUnlocked(id) { const S = STAGES[id]; if (!S) return false; if (FS_TEST.unlockAll || !S.req) return true; const p = load(KEYS.progress, {}); return !!(p[S.req] && p[S.req].cleared); }
   // 建立地圖：第一關有正式美術版（VillageHD），其他關卡暫用原本版本＋地形貼圖強化；網址 ?hd=0 可看舊版
   hdEnabled() {
@@ -246,7 +275,7 @@ class FsGame {
   selectStage(id) {
     if (!this.stageUnlocked(id) || id === this.stageId) return;
     this.stageId = id; this.settings.lastStage = id; saveSettings(this.settings);
-    this.buildStages();
+    this.buildStages(); this.prefetchStageBg(id); // 選了別的關卡：開始下載那一關
     this.useWorld(id).then(() => { if (this.stageId !== id || this.mode !== 'select') return; this.spawnEnemies(); this.combat.clear(); this.hero.spawn.copy(this.world.spawn); this.hero.reset(); this.hero.yaw = 0; this.cam.target.copy(this.world.spawn); });
   }
   onStageClear(key) {
@@ -258,7 +287,7 @@ class FsGame {
     const box = $('selCards'); box.innerHTML = '';
     for (const id of PLAYABLE) {
       const S = SOULS[id], c = document.createElement('button'), un = this.isUnlocked(id); if (!un) continue; /* 還沒加入的角色不顯示（依劇情通關後才出現） */ c.className = 'card' + (un ? '' : ' locked'); c.dataset.soul = id; c.style.setProperty('--c', S.color || '#ffd9a0');
-      c.innerHTML = un ? `<i>${S.uiIcon}</i><b>${S.displayName}</b><small>${S.title}・${S.rarity}${S.unlockStage && FS_TEST.unlockAll ? '・測試開放' : ''}</small><span>${S.lore}</span><em>神化 ${S.transform.duration} 秒：${S.formNames[1]}</em>${S.awakenStage ? (this.isAwakened(id) ? `<em class="sup">✦ 超神化：${S.formNames[2]}</em>` : `<em class="sup off">超神化：通過第 ${S.awakenStage} 關覺醒</em>`) : ''}`
+      c.innerHTML = un ? `<i>${S.uiIcon}</i><b>${S.displayName}</b><small>${S.title}・${S.rarity}${S.unlockStage && FS_TEST.unlockAll ? '・測試開放' : ''}</small><span>${S.lore}</span><em>神化 ${S.transform.duration} 秒：${S.formNames[1]}</em>${S.awakenStage ? (this.isAwakened(id) ? `<em class="sup">✦ 獸神化：${S.formNames[2]}</em>` : `<em class="sup off">獸神化：通過第 ${S.awakenStage} 關覺醒</em>`) : ''}`
         : `<i>🔒</i><b>${S.displayName}</b><small>${S.title}・${S.rarity}</small><em>通過第 ${S.unlockStage} 關後加入</em>`;
       if (un) c.onclick = () => this.selectSoul(id); else c.disabled = true; box.appendChild(c);
     }
@@ -294,11 +323,11 @@ class FsGame {
   // ---- 遊戲事件（Hero／Demon／Combat 回呼）----
   onHeroHit(e, r) { const CF = FS_FX.camera; this.hitstop = r.crit ? CF.hitstopCrit : CF.hitstop; this.comboN++; this.comboT = 1.6; addTrauma(this.cam, (r.crit ? 0.18 : 0.08) * CF.shake); this.hero.gainPower(POWER_GAIN.hit + (r.crit ? POWER_GAIN.crit : 0));
     const F = FS_FX.souls[this.soul.id]; if (F && F.element) this.fx.vfx.element(F.element, e.pos, hex(F.elemColor), (this.hero.divine ? 1.3 : 0.7) * (r.crit ? 1.4 : 1)); }
-  onTransformStart(h) { this.fx.sound('transform'); this.fx.pillar(h.pos, hex(FS_FX.human.transformPillar)); { const F = FS_FX.souls[this.soul.id]; if (F) { this.fx.vfx.transform(h.pos, hex(F.elemColor || F.slash), F.element); this.fx.pfx.play({ light: 'holyPillar', fox: 'foxCircle', fire: 'flamePillar', thunder: 'thunderStrike', water: 'geyser', earth: 'slam' }[F.element] || 'holyPillar', h.pos, { speed: 1.2 }); } } addTrauma(this.cam, 0.4); if (h.tf.super) this.onSuperStart(h); else this.banner('神化覺醒・' + this.soul.displayName + (h.tf.awakened && this.soul.superTransform ? `（${Math.min(h.tf.count, 3)}/3）` : ''), 1.6); }
-  onSuperStart(h) { const F = FS_FX.souls[this.soul.id] || {}, c = hex(F.elemColor || '#ffe6a0'); this.fx.shock(h.pos, 12, c); this.fx.pillar(h.pos, 0xfff0c0); this.fx.pfx.play('sunburst', h.pos, { size: 2.2 }); this.fx.pfx.play('bigBoom', h.pos, { size: 1.4 }); this.shake(0.8); addTrauma(this.cam, 0.7); this.banner('超神化・' + this.soul.formNames[2], 2.4); }
+  onTransformStart(h) { this.fx.sound('transform'); this.fx.pillar(h.pos, hex(FS_FX.human.transformPillar)); { const F = FS_FX.souls[this.soul.id]; if (F) { this.fx.vfx.transform(h.pos, hex(F.elemColor || F.slash), F.element); this.fx.pfx.play({ light: 'holyPillar', fox: 'foxCircle', fire: 'flamePillar', thunder: 'thunderStrike', water: 'geyser', earth: 'slam' }[F.element] || 'holyPillar', h.pos, { speed: 1.2 }); } } addTrauma(this.cam, 0.4); if (h.tf.super) this.onSuperStart(h); else this.banner('神化覺醒・' + this.soul.displayName, 1.6); }
+  onSuperStart(h) { const F = FS_FX.souls[this.soul.id] || {}, c = hex(F.elemColor || '#ffe6a0'); this.fx.shock(h.pos, 12, c); this.fx.pillar(h.pos, 0xfff0c0); this.fx.pfx.play('sunburst', h.pos, { size: 2.2 }); this.fx.pfx.play('bigBoom', h.pos, { size: 1.4 }); this.shake(0.8); addTrauma(this.cam, 0.7); this.banner('獸神化・' + this.soul.displayName, 2.4); const P = this.soul.beast && this.soul.beast.passive; if (P) setTimeout(() => this.fx.number(h.pos, '被動：' + P.name, 'skillname'), 1600); }
   onTransformBurst(h) { this.combat.burst(h); }
   onFormChange(s, prev) {
-    if (s === 'cooldown') this.banner(this.hero.tf.super ? '超神化解除' : this.hero.tf.superNext ? '神化解除・下次集滿神力即可超神化！' : '神化解除', this.hero.tf.superNext && !this.hero.tf.super ? 2.2 : 1);
+    if (s === 'cooldown') this.banner(this.hero.tf.super ? '獸神化解除' : '神化解除', 1);
     // 神化時鏡頭拉遠（機械楊戩約 5 公尺高），解除後還原
     const big = this.camBig(); if (big !== this._camBig) { this._camBig = big; const k = big ? 1.8 : 1 / 1.8; this.cam.minDist *= k; this.cam.maxDist *= k; this.cam.dist *= k; this.cam.lookHeight = big ? 2.6 : 1.4; }
     this.refreshSkillNames();
@@ -352,7 +381,7 @@ class FsGame {
   step(dt, cmd) {
     this.time += dt;
     if (this.hitstop > 0) { this.hitstop -= dt; return; } // 命中停頓（打擊感）
-    this.hero.update(dt, cmd, this);
+    this.hero.update(dt, cmd, this); if (this.beast) this.beast.update(dt, this.hero); // 獸神化：走路特效、被動、吐息、灼燒
     if (this.story) this.story.update(dt);
     if (this.pet) { if (Math.hypot(this.pet.pos.x - this.hero.pos.x, this.pet.pos.z - this.hero.pos.z) > 30) this.pet.pos.set(this.hero.pos.x - 1.8, 0, this.hero.pos.z + 1); this.pet.update(dt, this.mode === 'select' || !!(this.story && (this.story.freeze || this.story.cutscene))); }
     if (this.mode !== 'select' && !(this.story && this.story.freeze)) for (const e of this.enemies) e.update(dt, this);
@@ -445,14 +474,17 @@ class FsGame {
     $('move').textContent = h.state === 'attack' ? h.combo[h.comboIdx].name : h.state === 'skill' ? h.skill.name : h.state === 'transform' ? '神化中…' : h.blocking ? '格擋中' : '';
     h.skills.forEach((S, i) => { const cd = h.cds[i]; for (const el of document.querySelectorAll(`[data-skill="${i}"]`)) { el.style.setProperty('--cd', String(cd / S.cd)); el.querySelector('i').textContent = cd > 0 ? Math.ceil(cd) : ''; } });
     // 神力／神化
-    const tf = h.tf, T = tf.T, sup = tf.super, nx = tf.superNext; // 超神化：本關神化 3 次後，第 4 次即為最終型態
-    const cnt = tf.awakened && this.soul.superTransform && !sup ? `（神化 ${Math.min(tf.count, 3)}/3）` : '';
+    const tf = h.tf, T = tf.T, sup = tf.super, nx = tf.superNext; // 獸神化：神魂值累積滿三條後按 G
+    const cnt = '';
+    { const sg = $('soulG'), on = tf.awakened && !!this.soul.superTransform; sg.style.display = on ? '' : 'none';
+      if (on) { const B = 100; sg.querySelectorAll('i').forEach((el, i) => { el.firstChild.style.width = Math.max(0, Math.min(1, (tf.soulPts - i * B) / B)) * 100 + '%'; }); sg.classList.toggle('full', nx); sg.lastChild.textContent = sup ? '獸神化中' : nx ? '神魂已滿' : `神魂 ${tf.soulBars}/3`; }
+      if (nx && !this._soulSaid) { this._soulSaid = true; this.fx.sound('ready'); this.banner('神魂值滿三條！按 G 獸神化', 1.8); } else if (!nx) this._soulSaid = false; }
     $('pwFill').style.width = (tf.state === 'transformed' ? tf.remaining / T.duration * 100 : tf.state === 'cooldown' ? (1 - tf.cooldown / T.cooldown) * 100 : tf.power / T.power * 100) + '%';
-    $('pwText').textContent = tf.state === 'transformed' ? `${sup ? '超神化' : '神化'} ${tf.remaining.toFixed(1)} 秒` : tf.state === 'cooldown' ? `冷卻 ${Math.ceil(tf.cooldown)} 秒` : tf.state === 'start' || tf.state === 'end' ? '…' : tf.ready ? (nx ? '神力已滿！按 G 超神化' : '神力已滿！按 G 神化' + cnt) : `神力 ${Math.floor(tf.power)} / ${T.power}${nx ? '・下次超神化' : cnt}`;
+    $('pwText').textContent = tf.state === 'transformed' ? `${sup ? '獸神化' : '神化'} ${tf.remaining.toFixed(1)} 秒` : tf.state === 'cooldown' ? `冷卻 ${Math.ceil(tf.cooldown)} 秒` : tf.state === 'start' || tf.state === 'end' ? '…' : tf.ready ? (nx ? '神魂已滿！按 G 獸神化' : '神力已滿！按 G 神化') : `神力 ${Math.floor(tf.power)} / ${T.power}`;
     $('pw').className = 'pw ' + tf.state + (tf.ready ? ' ready' : '') + (sup || nx ? ' super' : '');
     for (const el of document.querySelectorAll('[data-btn="transform"]')) { el.classList.toggle('ready', tf.ready); el.classList.toggle('show', tf.ready); } // 神力滿才浮出
     $('formName').textContent = (this.soul.formNames || ['楊戩・人形', '機械楊戩・神化'])[h.super ? 2 : h.divine ? 1 : 0];
-    if (tf.ready && !this._readySaid) { this._readySaid = true; this.fx.sound('ready'); this.banner(nx ? '神力已滿！可以超神化' : '神力已滿！可以神化', 1.2); } else if (!tf.ready) this._readySaid = false;
+    if (tf.ready && !this._readySaid) { this._readySaid = true; this.fx.sound('ready'); if (!nx) this.banner('神力已滿！可以神化', 1.2); } else if (!tf.ready) this._readySaid = false;
     for (const el of document.querySelectorAll('[data-dodge]')) el.style.setProperty('--cd', String(h.dodgeCd > 0 ? h.dodgeCd / 0.89 : 0));
     const L = this.lock; $('target').style.display = L ? 'block' : 'none';
     if (L) { $('tName').textContent = L.name; $('tFill').style.width = (L.hp / L.hpMax * 100) + '%'; }

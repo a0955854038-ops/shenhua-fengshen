@@ -3,7 +3,7 @@
 // 儲存格式：{ schemaVersion, sections: { 區塊名: 完整的區塊值 } }；只存有改過的區塊，「恢復預設」就是刪掉該區塊。
 import { FS_PLAYER, FS_COMBO, FS_SKILLS, FS_ENEMIES, FS_BOSS, FS_STAGE1, FS_STAGE2, FS_STAGE3, FS_STAGE4, FS_STAGE5, FS_STAGE6, FS_STAGE7, FS_STAGE8, FS_STAGE9, FS_STAGE10, FS_FX, FS_ANIM, FS_TEST } from './config.js';
 import { SOULS } from './souls/SoulCatalog.js';
-import './souls/SuperForms.js'; // 超神化資料（superTransform 等）
+import './souls/SuperForms.js'; // 獸神化資料（superTransform 等）
 import { BGM_CONFIG } from './audio/Bgm.js';
 import { KEYS, SCHEMA_VERSION } from './storage.js';
 

@@ -1,4 +1,4 @@
-// 超神化（第三型態）：同一關內神化滿 3 次後，第 4 次集滿神力按 G 即進入最終型態。
+// 獸神化（第三型態）：覺醒後打怪累積「神魂值」，集滿三條（300）按 G 即進入最終型態。
 // 條件：該角色已「覺醒」（通過 awakenStage 關）。妲己第五關覺醒，第 6～10 關每關覺醒一名。
 // 最終型態：數值大幅提升、所有普攻與技能都變成範圍型（360 度）。
 // 外觀：妲己＝九尾天狐真身（程序化九尾妖狐模型）；其他角色＝神化模型放大＋法相光環／地面法陣（之後換成使用者的 Meshy 模型，
@@ -6,8 +6,9 @@
 import * as THREE from 'three';
 import { SOULS } from './SoulCatalog.js';
 import { JiuweiView } from '../entities/BossModels.js';
+import { BEAST, beastSkills } from './BeastForms.js';
 
-export const SUPER_NEED = 3; // 同一關需先神化幾次
+export const SUPER_BARS = 3; // 神魂值需要幾條（每條 100）
 
 const SUPER = {
   yangjian: { stage: 10, name: '法天象地・二郎真君', skills: ['天眼・萬象誅滅', '開天裂地突', '法天象地・神光'], combo: ['法相・天罡掃', '法相・迴天斬', '法相・萬刃誅'], line: '封神台上，楊戩天眼全開，法天象地的真君之身終於覺醒。' },
@@ -18,21 +19,23 @@ const SUPER = {
   daji: { stage: 5, name: '九尾天狐・真身', fox: true, skills: ['狐火燎原', '九尾魅影殺', '天狐滅世'], combo: ['天狐・爪裂', '天狐・九尾掃', '天狐・魅焰'], line: '九尾伏誅之後，妲己掌握了屬於自己的九尾之力——狐狸真身實體化。' },
 };
 // 最終型態數值（GM 編輯器可調：各角色 superTransform）
-const SUPER_TF = { power: 100, startDur: 1.6, duration: 45, endDur: 0.8, cooldown: 24, atkMul: 1.9, defAdd: 22, speedMul: 1.4, hpMul: 2.2 };
+// 血量＝神化的 2 倍；攻擊 1.55（原 1.9）、防禦 +15、速度 1.25（巨大、較沉重）、40 秒、冷卻 30 秒
+const SUPER_TF = { power: 100, startDur: 1.6, duration: 40, endDur: 0.8, cooldown: 30, atkMul: 1.55, defAdd: 15, speedMul: 1.25, hpMul: 2.2 };
 
 for (const [id, D] of Object.entries(SUPER)) {
   const S = SOULS[id]; if (!S) continue;
   S.awakenStage = D.stage; S.awakenLine = D.line; S.superDef = D;
-  S.superTransform = { ...SUPER_TF, ...(D.tf || {}) };
+  S.superTransform = { ...SUPER_TF, hpMul: +((S.transform.hpMul || 1.1) * 2).toFixed(2), ...(D.tf || {}) }; S.beast = BEAST[id];
   S.formNames = [S.formNames[0], S.formNames[1], D.name];
 }
 
 // 範圍化：普攻全部 360 度、距離 ×1.3；技能也全部變成環形範圍
 export function superCombo(soul) {
   const D = soul.superDef || {};
-  return soul.combo.map((A, i) => ({ ...A, name: (D.combo || [])[i] || A.name, arcDeg: 360, range: +(A.range * 1.3).toFixed(2), mul: +(A.mul * 1.1).toFixed(2), lunge: A.lunge * 0.6 }));
+  return soul.combo.map((A, i) => ({ ...A, name: (D.combo || [])[i] || A.name, arcDeg: 360, range: +(A.range * 1.3).toFixed(2), mul: A.mul, lunge: A.lunge * 0.6 }));
 }
 export function superSkills(soul) {
+  const BS = beastSkills(soul.id); if (BS) return BS; // 獸神化專屬技能（BeastForms.js）
   const D = soul.superDef || {};
   return soul.skillTree.map((S0, i) => {
     const S = { ...S0, unlockLevel: 1, name: (D.skills || [])[i] || S0.name, aoe: true };
@@ -60,11 +63,12 @@ export class SuperView {
     for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.28), add(c, 0.7)); const a = i / 8 * Math.PI * 2; m.position.set(Math.cos(a) * 1.95, 0, Math.sin(a) * 1.95); m.rotation.set(-Math.PI / 2, 0, a + Math.PI / 4); this.ground.add(m); }
     this.motes = []; const mg = new THREE.SphereGeometry(0.05, 5, 4), mm = add(c, 0.9);
     for (let i = 0; i < 18; i++) { const m = new THREE.Mesh(mg, mm); m.userData = { a: Math.random() * 6.28, r: 0.6 + Math.random() * 1.2, y: Math.random() * H, s: 0.8 + Math.random() * 1.4 }; this.root.add(m); this.motes.push(m); }
-    this.H = H;
+    this.H = H; this.fly = !!(BEAST[hero.soul.id] && BEAST[hero.soul.id].fly); this.haloY = this.halo.position.y;
   }
   get radiusMul() { return 1.3; }
   animate(h, dt) {
     const v = this.hero.views.divine; if (v.root.parent !== this.inner) this.inner.add(v.root);
+    if (this.fly) { const y = 1.0 + Math.sin(performance.now() / 420) * 0.15; this.inner.position.y = y; this.halo.position.y = this.haloY + y; } // 雷震子：飛行
     v.animate(h, dt);
     const t = performance.now() / 1000; this.halo.rotation.z = t * 0.6; this.ground.rotation.y = -t * 0.8; this.halo.scale.setScalar(1 + Math.sin(t * 3) * 0.04);
     for (const m of this.motes) { const u = m.userData; u.y += dt * u.s; if (u.y > this.H * 1.1) u.y = 0; u.a += dt * 0.9; m.position.set(Math.cos(u.a) * u.r, u.y, Math.sin(u.a) * u.r); m.scale.setScalar(1 - u.y / (this.H * 1.2)); }

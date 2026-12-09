@@ -14,7 +14,7 @@ with sync_playwright() as p:
     # 正式版預設只有楊戩、關卡依序解鎖；測試時用 GM 測試開關全部開放
     _nc = b.new_context
     def _ctx(**kw):
-        c = _nc(**kw); c.add_init_script("try{const k='fengshen.admin.v1';const d=JSON.parse(localStorage.getItem(k)||'null')||{schemaVersion:1,sections:{}};d.sections=d.sections||{};if(!d.sections.test)d.sections.test={unlockAll:true};localStorage.setItem(k,JSON.stringify(d));if(localStorage.getItem('fengshen.terrain')==null)localStorage.setItem('fengshen.terrain','0');if(localStorage.getItem('fengshen.hd')==null)localStorage.setItem('fengshen.hd','0');}catch(e){}"); return c
+        c = _nc(**kw); c.add_init_script("try{const k='fengshen.admin.v1';const d=JSON.parse(localStorage.getItem(k)||'null')||{schemaVersion:1,sections:{}};d.sections=d.sections||{};if(!d.sections.test)d.sections.test={unlockAll:true,awakenAll:false};localStorage.setItem(k,JSON.stringify(d));if(localStorage.getItem('fengshen.terrain')==null)localStorage.setItem('fengshen.terrain','0');if(localStorage.getItem('fengshen.hd')==null)localStorage.setItem('fengshen.hd','0');}catch(e){}"); return c
     b.new_context = _ctx
     pg = b.new_context(viewport={'width': 1100, 'height': 650}).new_page()
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errors.append(m.text))
@@ -131,9 +131,9 @@ with sync_playwright() as p:
     hp0 = pg.evaluate("window.__t.hp"); pg.keyboard.press('Digit3'); pg.wait_for_timeout(1100)
     check('神光斬：大範圍傷害', pg.evaluate("window.__t.hp") < hp0)
     pg.evaluate("window.__t.pos.set(0,0,{0})".format(0))
-    pg.evaluate(f"(()=>{{const h={G}.hero; window.__t.pos.set(h.pos.x+Math.sin(h.yaw)*6,0,h.pos.z+Math.cos(h.yaw)*6); window.__t.hp=9999; }})()")
-    pg.keyboard.press('Digit2'); pg.wait_for_timeout(700)
-    check('裂空突刺：突進命中', pg.evaluate("window.__t.hp") < 9999)
+    pg.evaluate(f"(()=>{{const h={G}.hero; window.__t.pos.set(h.pos.x+Math.sin(h.yaw)*6,0,h.pos.z+Math.cos(h.yaw)*6); window.__t.hp=9999; window.__t.alive=true; window.__t.setState('recover'); if(h.state==='skill'){{h.state='idle';h.skill=null;}} }})()")
+    pg.keyboard.press('Digit2')
+    check('裂空突刺：突進命中', waitfor(pg, "window.__t.hp < 9999", 1500))
     check('神化中不累積神力', pg.evaluate(f"{G}.hero.tf.power") == 0)
     check('楊戩神化時間 60 秒', pg.evaluate(f"{G}.soul.transform.duration") == 60 and pg.evaluate(f"{G}.hero.tf.remaining") > 50)
     pg.evaluate(f"{G}.hero.tf.t = 59.9"); 
@@ -222,8 +222,8 @@ with sync_playwright() as p:
     # ---- 第二～十關：同行夥伴、三區（含封印碑／守門／中頭目／區域危險）、Boss（多 Boss、三階段）、通關與下一關 ----
     CN = '一二三四五六七八九十'
     STG = [(2, ['aobing'], 'nezha_h', 7000), (3, ['kui'], 'leizhenzi_h', 8600), (4, ['pheasant'], 'nezha_h', 10000), (5, ['jiuwei'], 'nezha_h', 13200),
-           (6, ['kongxuan'], 'daji_h', 8600), (7, ['wenzhong'], 'daji_h', 9400), (8, ['yunxiao', 'qiongxiao', 'bixiao'], 'daji_h', 3900),
-           (9, ['zhuxian', 'luxian', 'xianxian', 'juexian'], 'daji_h', 3200), (10, ['tongtian'], 'daji_h', 13000)]
+           (6, ['kongxuan'], 'daji_h', 11600), (7, ['wenzhong'], 'daji_h', 12700), (8, ['yunxiao', 'qiongxiao', 'bixiao'], 'daji_h', 5300),
+           (9, ['zhuxian', 'luxian', 'xianxian', 'juexian'], 'daji_h', 4300), (10, ['tongtian'], 'daji_h', 17600)]
     BL = f"({G}.story.bosses||[{G}.story.boss])"
     for stg, kinds, ally, hp in STG:
         q = b.new_context(viewport={'width': 1000, 'height': 600}).new_page()

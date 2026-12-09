@@ -278,7 +278,8 @@ export class Demon {
     const active = d < FS_ACTIVE_RANGE || this.state === 'chase' || this.state === 'return'; v.g.visible = active; if (!active) { v.ring.material.opacity = 0; return; }
     const dh = Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z);
     const face = (a, k = 8) => { this.yaw += angDiff(a, this.yaw) * Math.min(1, dt * k); };
-    const move = (ax, az, sp) => { const l = Math.hypot(ax, az) || 1; this.pos.x += ax / l * sp * dt; this.pos.z += az / l * sp * dt; face(Math.atan2(ax, az)); };
+    if (this.slowT > 0) this.slowT -= dt; // 獸神化：緩速
+    const move = (ax, az, sp) => { if (this.slowT > 0) sp *= this.slowMul || 0.5; const l = Math.hypot(ax, az) || 1; this.pos.x += ax / l * sp * dt; this.pos.z += az / l * sp * dt; face(Math.atan2(ax, az)); };
     switch (this.state) {
       case 'patrol':
         if (h.alive && d < T.aggro) { this.setState('chase'); break; }

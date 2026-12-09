@@ -34,7 +34,7 @@ export class Boss {
   }
   static async create(scene, x, z, opts = {}) { let a = null; const kind = opts.kind || 'daji'; if (kind === 'daji') { try { a = await loadModel(FS_BOSS.daji.model || 'daji_d'); } catch (e) { /* 占位 */ } } return new Boss(scene, x, z, a, opts); }
   get name() { return this.T.name; }
-  get speedMul() { return this.phase >= 2 ? this.PT.speedMul : 1; }
+  get speedMul() { return (this.phase >= 2 ? this.PT.speedMul : 1) * (this.slowT > 0 ? Math.max(0.75, this.slowMul || 0.75) : 1); } // Boss 抗緩速（最多慢 25%）
   get PT() { return this.phase === 3 && this.T.phase3 ? this.T.phase3 : this.T.phase2; } // 目前階段設定（第三階段：九尾妖狐）
   mainColor() { return this.kind === 'daji' ? hex(FS_FX.boss.main) : hex(this.T.color || '#ffffff'); }
   warnColor() { return this.kind === 'daji' ? hex(FS_FX.boss.warn) : hex(this.T.warn || '#ff3a3a'); }
@@ -74,7 +74,7 @@ export class Boss {
   update(dt, g) {
     const T = this.T, h = g.targetOf ? g.targetOf(this) : g.hero; this.t += dt; this.cd -= dt * this.speedMul; this.blinkCd -= dt; this.markT = Math.max(0, this.markT - dt); this.flash = Math.max(0, (this.flash || 0) - dt);
     if (this.state === 'dead') { this.deadT += dt; if (this.deadT > 2.2) { const k = Math.max(0, 1 - (this.deadT - 2.2) / 1.2); this.g.scale.setScalar(Math.max(0.001, k)); this.aura.material.opacity = 0.4 * k; if (k <= 0) this.g.visible = false; } this.sync(dt); return; }
-    if (this.roarT > 0) this.roarT -= dt;
+    if (this.roarT > 0) this.roarT -= dt; if (this.slowT > 0) this.slowT -= dt;
     if (this.state === 'intro') { this.play('idle'); this.sync(dt); return; }
     if (this.netPuppet) { // 連線一般玩家：位置跟著房主，預警圈照畫，不自己出招
       const n = this.net; if (n) { const k = Math.min(1, dt * 10); this.pos.x += (n.x - this.pos.x) * k; this.pos.z += (n.z - this.pos.z) * k; this.yaw += angDiff(n.yaw, this.yaw) * k; }
