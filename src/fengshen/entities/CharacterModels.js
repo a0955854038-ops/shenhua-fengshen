@@ -211,6 +211,7 @@ export class GlbView {
     if (this.rig) { this.rigPose(h, dt); return; }
     const s = h.state; let lean = 0, spin = 0;
     if (s === 'dead') this.playAct('death', { loop: false, fade: 0.2 });
+    else if (FS_ANIM[this.id] && FS_ANIM[this.id].hover && (s === 'move' || s === 'idle' || s === 'dodge' || h.grounded === false) && s !== 'skill' && s !== 'attack') this.playAct('idle', { key: 'hover' }); // 飛行獸形（敖丙）：移動、待機都是同一段飛行動作，不加速、不切換
     else if (h.grounded === false && s !== 'skill' && s !== 'attack') this.playAct('jump', { loop: false, at: 0.15 });
     else if (s === 'attack') { const A = h.combo[h.comboIdx]; this.playAct('attack', { loop: false, ts: Math.max(1, 0.95 / A.dur), key: 'atk' + h.actionId, fade: 0.08 }); }
     else if (s === 'skill') {

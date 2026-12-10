@@ -72,10 +72,8 @@ export class SuperView {
     if (bv && dv.root.parent === this.inner) this.inner.remove(dv.root);
     if (v.root.parent !== this.inner) { this.inner.add(v.root); this.inner.scale.setScalar(bv ? 1 : 1.3); if (bv) { this.H = this.hero.soul.beastH; this.haloY = this.H * 0.9; this.halo.position.set(0, this.haloY, -0.9); this.halo.scale.setScalar(1.3); } }
     if (this.fly) { // 飛行：雷震子（離地 1m）、敖丙飛龍（離地 1.8m，龍身擺動、前傾、轉彎側傾）
-      const F = this.flyCfg, now = performance.now() / 1000, y = F.h + Math.sin(now * (F.serpent ? 1.6 : 2.4)) * (F.serpent ? 0.3 : 0.15); this.inner.position.y = y; this.halo.position.y = this.haloY + y;
-      if (F.serpent) { const sp = Math.min(1, (h.speedNow || 0) / 8), dy = ((h.yaw - (this._ly ?? h.yaw) + Math.PI * 3) % (Math.PI * 2)) - Math.PI; this._ly = h.yaw;
-        this._roll = (this._roll || 0) + (Math.max(-0.5, Math.min(0.5, -dy / Math.max(dt, 1e-3) * 0.08)) - (this._roll || 0)) * Math.min(1, dt * 4);
-        this.inner.rotation.set(-0.22 * sp + Math.sin(now * 1.6 + 1) * 0.04, Math.sin(now * 2.2) * (0.04 + 0.04 * sp), this._roll); } // 模型自帶 Fly 動作，程式擺動減小
+      const F = this.flyCfg, now = performance.now() / 1000, y = F.h + Math.sin(now * (F.serpent ? 1.2 : 2.4)) * (F.serpent ? 0.12 : 0.15); this.inner.position.y = y; this.halo.position.y = this.haloY + y;
+      if (F.serpent) this.inner.rotation.set(0, 0, 0); // 敖丙：不左右擺動、不側傾、不前傾，只保留輕微上下浮動（飛行動作由模型 Fly 負責）
     }
     if (bv) this.halo.scale.setScalar(1.3 + Math.sin(performance.now() / 333) * 0.05);
     v.animate(h, dt);
