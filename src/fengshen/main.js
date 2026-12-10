@@ -314,7 +314,7 @@ class FsGame {
     this.useWorld(id).then(() => { if (this.stageId !== id || this.mode !== 'select') return; this.spawnEnemies(); this.combat.clear(); this.hero.spawn.copy(this.world.spawn); this.hero.reset(); this.hero.yaw = 0; this.cam.target.copy(this.world.spawn); });
   }
   onStageClear(key) {
-    { const n = FS_RULES.gain.clear || 0; if (n) ShenHun.add(n); $('scSoul').textContent = `神魂 +${n}　（共 ${ShenHun.value}・回魂丹 ×${ShenHun.pills}）`; this.flashSouls(); }
+    { const R = FS_RULES.gain, n = Math.round((R.clear || 0) + (R.clearPerStage || 0) * (this.stageNo() - 1)); if (n) ShenHun.add(n); $('scSoul').textContent = `神魂 +${n}　（共 ${ShenHun.value}・回魂丹 ×${ShenHun.pills}）`; this.flashSouls(); }
     const S = STAGES[key]; $('scTitle').textContent = S.name.split('・')[0] + ' 完成！'; $('scDesc').textContent = S.clear;
     const nx = S.next && STAGES[S.next]; $('scNext').style.display = nx ? '' : 'none'; if (nx) $('scNext').textContent = '下一關：' + nx.name.split('・')[1];
   }
@@ -359,7 +359,7 @@ class FsGame {
   // ---- 遊戲事件（Hero／Demon／Combat 回呼）----
   onHeroHit(e, r) { const CF = FS_FX.camera; this.hitstop = r.crit ? CF.hitstopCrit : CF.hitstop; this.comboN++; this.comboT = 1.6; addTrauma(this.cam, (r.crit ? 0.18 : 0.08) * CF.shake);
     const F = FS_FX.souls[this.soul.id]; if (F && F.element) this.fx.vfx.element(F.element, e.pos, hex(F.elemColor), (this.hero.divine ? 1.3 : 0.7) * (r.crit ? 1.4 : 1)); }
-  onTransformStart(h) { this.fx.sound('transform'); this.fx.pillar(h.pos, hex(FS_FX.human.transformPillar)); { const F = FS_FX.souls[this.soul.id]; if (F) { this.fx.vfx.transform(h.pos, hex(F.elemColor || F.slash), F.element); this.fx.pfx.play({ light: 'holyPillar', fox: 'foxCircle', fire: 'flamePillar', thunder: 'thunderStrike', water: 'geyser', earth: 'slam' }[F.element] || 'holyPillar', h.pos, { speed: 1.2 }); } } addTrauma(this.cam, 0.4); if (h.tf.super) this.onSuperStart(h); else this.banner('神化覺醒・' + this.soul.displayName, 1.6); }
+  onTransformStart(h) { this.fx.sound('transform'); this.fx.pillar(h.pos, hex(FS_FX.human.transformPillar)); { const F = FS_FX.souls[this.soul.id]; if (F) { this.fx.vfx.transform(h.pos, hex(F.elemColor || F.slash), F.element); this.fx.pfx.play({ light: 'holyPillar', fox: 'foxCircle', fire: 'flamePillar', thunder: 'thunderStrike', water: 'geyser', earth: 'slam' }[F.element] || 'holyPillar', h.pos, { speed: 1.2 }); } } addTrauma(this.cam, 0.4); this.showSoulCost(h.tf.cost(h.tf.super)); if (h.tf.super) this.onSuperStart(h); else this.banner('神化覺醒・' + this.soul.displayName, 1.6); }
   onSuperStart(h) { const F = FS_FX.souls[this.soul.id] || {}, c = hex(F.elemColor || '#ffe6a0'); this.fx.shock(h.pos, 12, c); this.fx.pillar(h.pos, 0xfff0c0); this.fx.pfx.play('sunburst', h.pos, { size: 2.2 }); this.fx.pfx.play('bigBoom', h.pos, { size: 1.4 }); this.shake(0.8); addTrauma(this.cam, 0.7); this.banner('獸神化・' + this.soul.displayName, 2.4); const P = this.soul.beast && this.soul.beast.passive; if (P) setTimeout(() => this.fx.number(h.pos, '被動：' + P.name, 'skillname'), 1600); }
   onTransformBurst(h) { this.combat.burst(h); }
   onFormChange(s, prev) {
@@ -380,11 +380,17 @@ class FsGame {
   onDodged() { if (this.time - (this.lastDodgeMsg || 0) > 0.4) { this.lastDodgeMsg = this.time; this.fx.number(this.hero.pos, '閃避', 'dodge'); } }
   // ---- 神魂（生命次數＝回魂丹）----
   get shenhun() { return ShenHun; }
-  soulReward(e) {
-    if (this.mode !== 'story') return; const G = FS_RULES.gain, mini = e.isBoss && this.story && this.story.miniboss === e;
-    const n = e.isBoss ? (mini ? G.miniboss : G.boss) : (/Elite$/.test(e.type || '') || (e.T && e.T.hp >= 400) ? G.elite : G.kill);
-    if (!n) return; ShenHun.add(n); if (n >= 3) this.fx.number(e.pos, `神魂 +${n}`, 'skillname'); this.flashSouls();
+  // 神魂靠打擊慢慢累積：每隻敵人的神魂量＝體力 ÷ hpPerSoul（Boss／頭目用 bossHpPerSoul）× 關卡加成；打掉幾成體力就拿幾成
+  stageNo() { return +String(this.stageId).replace('stage', '') || 1; }
+  soulValue(e) { const R = FS_RULES.gain; return (e.hpMax || 0) / Math.max(1, e.isBoss ? R.bossHpPerSoul : R.hpPerSoul) * (1 + R.stageBonus * (this.stageNo() - 1)); }
+  onEnemyDamaged(e, d) {
+    if (this.mode !== 'story' || !(d > 0) || !e.hpMax) return;
+    if (e._soulV == null) { e._soulV = this.soulValue(e); e._soulGot = 0; }
+    const add = Math.min(e._soulV - e._soulGot, d / e.hpMax * e._soulV); if (add <= 0) return; e._soulGot += add;
+    this.soulAcc = (this.soulAcc || 0) + add; const n = Math.floor(this.soulAcc + 1e-6); if (n > 0) { this.soulAcc -= n; ShenHun.add(n); this.flashSouls(); }
   }
+  soulReward(e) { if (this.mode === 'story' && e.isBoss && e._soulV) this.fx.number(e.pos, `神魂 +${Math.round(e._soulV)}`, 'skillname'); }
+  showSoulCost(n) { const el = $('shCost'); if (!el || !n) return; el.textContent = '-' + n; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
   flashSouls() { const r = $('shRow'); if (!r) return; r.classList.remove('gain'); void r.offsetWidth; r.classList.add('gain'); }
   onTransformDenied(sup) {
     const tf = this.hero.tf; if (tf.state !== 'human' || tf.cooldown > 0 || this.time - (this._denyT || -9) < 1.2) return; this._denyT = this.time;
@@ -395,7 +401,7 @@ class FsGame {
     this.lock = null; const c = ShenHun.deathCost, inStory = this.mode === 'story';
     if (!inStory) { $('deadMsg').textContent = '3 秒後重生'; $('dead').style.display = 'flex'; return; }
     if (ShenHun.value >= c || this.coop.active) { // 連線中不會整隊陣亡：神魂不夠就扣到 0
-      ShenHun.add(-c); $('deadMsg').textContent = `失去 ${c} 神魂（回魂丹 -1，剩 ${ShenHun.pills}）\n3 秒後回魂重生`; $('dead').style.display = 'flex'; return;
+      ShenHun.add(-c); this.showSoulCost(c); $('deadMsg').textContent = `失去 ${c} 神魂（回魂丹 -1，剩 ${ShenHun.pills}）\n3 秒後回魂重生`; $('dead').style.display = 'flex'; return;
     }
     // 神魂耗盡：真正陣亡
     this.gameOver = true; ShenHun.set(0);
@@ -538,11 +544,8 @@ class FsGame {
     // 神魂／神化（不再有神力條：神化、獸神化都扣神魂）
     const tf = h.tf, T = tf.T, sup = tf.super, sv = ShenHun.value, U = ShenHun.unit;
     $('shVal').textContent = `神魂 ${sv}`; $('shPill').textContent = `回魂丹 ×${ShenHun.pills}`; $('shRow').classList.toggle('low', sv < U);
-    $('pwText').textContent = tf.state === 'transformed' ? `${sup ? '獸神化' : '神化'} ${tf.remaining.toFixed(1)} 秒` : tf.state === 'cooldown' ? `${sup ? '獸神化' : '神化'}冷卻 ${Math.ceil(tf.cooldown)} 秒` : tf.state === 'start' || tf.state === 'end' ? '…'
-      : tf.ready ? `G 神化 -${tf.cost(false)}` + (tf.canSuper ? (tf.superReady ? `　H 獸神化 -${tf.cost(true)}` : `　獸神化需 ${tf.cost(true)}`) : '') : `神魂不足（神化需 ${tf.cost(false)}）`;
-    $('pw').className = 'pw ' + tf.state + (tf.ready ? ' ready' : '') + (sup || tf.superReady ? ' super' : '');
-    for (const el of document.querySelectorAll('[data-btn="transform"]')) { el.classList.toggle('ready', tf.ready); el.classList.toggle('show', tf.ready); }
-    for (const el of document.querySelectorAll('[data-btn="super"]')) { el.classList.toggle('ready', tf.superReady); el.classList.toggle('show', tf.superReady); }
+    { const st = tf.state, on = tf.isDivine, cd = st === 'cooldown', info = (b, isSup, ready) => { const mine = (on || cd) && sup === isSup; b.classList.toggle('ready', ready); b.classList.toggle('on', on && sup === isSup); b.lastChild.textContent = mine ? (st === 'transformed' ? Math.ceil(tf.remaining) + 's' : cd ? Math.ceil(tf.cooldown) + 's' : '') : (cd ? Math.ceil(tf.cooldown) + 's' : ''); };
+      info($('bTf'), false, tf.ready); info($('bSup'), true, tf.superReady); $('bSup').classList.toggle('hide', !tf.canSuper); }
     $('formName').textContent = (this.soul.formNames || ['楊戩・人形', '機械楊戩・神化'])[h.super ? 2 : h.divine ? 1 : 0];
     if (tf.ready && !this._readySaid) { this._readySaid = true; if (this.time > 1) this.fx.sound('ready'); } else if (!tf.ready) this._readySaid = false; // 冷卻結束提示音
     for (const el of document.querySelectorAll('[data-dodge]')) el.style.setProperty('--cd', String(h.dodgeCd > 0 ? h.dodgeCd / 0.89 : 0));

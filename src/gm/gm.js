@@ -28,7 +28,7 @@ const setP = (o, p, v) => { const last = p[p.length - 1]; getP(o, p.slice(0, -1)
 
 // ---- 欄位中文名稱 ----
 const L = {
-  unit: '1 單位神魂（＝1 顆回魂丹）', start: '新存檔初始神魂', superMul: '獸神化消耗(單位)', deathMul: '死亡消耗(單位)', superCdMul: '獸神化冷卻倍率', retryMin: '耗盡後重來至少給', gain: '神魂獲得', kill: '擊殺小妖', elite: '擊殺精英', miniboss: '擊敗中頭目', boss: '擊敗 Boss', clear: '過關獎勵',
+  unit: '1 單位神魂（＝1 顆回魂丹）', start: '新存檔初始神魂', superMul: '獸神化消耗(單位)', deathMul: '死亡消耗(單位)', superCdMul: '獸神化冷卻倍率', retryMin: '耗盡後重來至少給', gain: '神魂獲得', hpPerSoul: '小怪每幾點體力＝1 神魂', bossHpPerSoul: 'Boss／頭目每幾點體力＝1 神魂', stageBonus: '每關加成', clear: '過關獎勵', clearPerStage: '過關獎勵每關增加',
   hp: '體力', atk: '攻擊力', def: '防禦', crit: '暴擊率', critMul: '暴擊倍率', walk: '走路速度', run: '奔跑速度', runAfter: '自動奔跑延遲(秒)', turn: '轉身速度', radius: '碰撞半徑', height: '身高(公尺)',
   jumpV: '跳躍力', gravity: '重力', dodge: '閃避', dist: '距離', dur: '持續(秒)', iframes: '無敵時間(秒)', cd: '冷卻(秒)', block: '格擋', reduce: '減傷比例', arcDeg: '角度(°)', moveMul: '移動倍率',
   hurtStun: '受擊硬直(秒)', respawn: '重生點 / 秒數', name: '名稱', hitStart: '判定開始(秒)', hitEnd: '判定結束(秒)', range: '範圍', mul: '傷害倍率', lunge: '前衝', knock: '擊退', stun: '硬直(秒)', buffer: '連段緩衝(秒)',
@@ -117,7 +117,7 @@ function form(k, obj, path = [], key = null) {
 
 // ---- 分頁 ----
 const DESC = {
-  rules: '神魂規則：神魂像金錢一樣跨關累積。神化扣 1 單位、獸神化扣「獸神化消耗」單位、倒下扣「死亡消耗」單位；倒下時神魂不足 1 單位就真正陣亡（神魂耗盡）。回魂丹＝神魂 ÷ 1 單位。',
+  rules: '神魂規則：神魂跨關累積，攻擊敵人依打掉的體力比例慢慢累積。神化扣 1 單位、獸神化扣「獸神化消耗」單位、倒下扣「死亡消耗」單位；倒下時神魂不足 1 單位就真正陣亡（神魂耗盡）。回魂丹＝神魂 ÷ 1 單位。',
   player: '主角（楊戩、妲己共用）的基礎數值。傷害公式：max(1, 攻擊力 × 倍率 − 防禦)。',
   combo: '人形三段普攻：判定時間內以扇形掃掠命中；「重擊」可打出石甲妖、Boss 的硬直。',
   skills: '人形三個技能（1／2／3 鍵）。', soul_yangjian: '楊戩神化：神化時間、冷卻、倍率，與神化後的普攻、技能。', soul_daji: '妲己神化與技能（人形技能名稱也在這裡）。',

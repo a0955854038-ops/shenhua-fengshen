@@ -31,7 +31,7 @@ with sync_playwright() as p:
         pg.evaluate(f"(()=>{{const h={G}.hero; h.tf.cooldown=0; h.tf.set('human');}})()"); pg.wait_for_timeout(400)
         check(f'{soul}: 神魂夠 → 可獸神化', pg.evaluate(f"{G}.hero.tf.superReady"))
         check(f'{soul}: HUD 數字顯示神魂與回魂丹', pg.evaluate("/神魂 \\d+/.test(document.getElementById('shVal').textContent) && /回魂丹 ×\\d+/.test(document.getElementById('shPill').textContent) && !document.getElementById('pwFill')"))
-        txt = pg.evaluate("document.getElementById('pwText').textContent"); check(f'{soul}: HUD 顯示獸神化提示（{txt}）', 'H 獸神化' in txt)
+        check(f'{soul}: 神魂下方有神化、獸神化按鍵（獸神化亮起）', pg.evaluate("!document.getElementById('bSup').classList.contains('hide') && document.getElementById('bSup').classList.contains('ready') && document.getElementById('bTf').classList.contains('ready')"))
         for _ in range(6):
             pg.keyboard.press('KeyH'); pg.wait_for_timeout(400)
             if pg.evaluate(f"{G}.hero.tf.state!=='human'"): break

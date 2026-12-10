@@ -67,7 +67,8 @@ try { var bg = ((JSON.parse(localStorage.getItem('fengshen.admin.v1') || '{}').s
   /* 神力條與神化 */
   #soulG { display: flex; align-items: center; gap: 3px; margin-top: 3px; } #soulG i { flex: 1; height: 5px; background: #ffffff1f; border-radius: 3px; overflow: hidden; } #soulG i b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #8a3aff, #ff6ad8); } #soulG span { font-size: 11px; margin-left: 4px; color: #e6b8ff; white-space: nowrap; } #soulG.full i b { background: linear-gradient(90deg, #ff5a3a, #ffd36a); box-shadow: 0 0 6px #ffb04a; } #soulG.full span { color: #ffd36a; }
   #beastG { display: flex; align-items: center; gap: 3px; margin-top: 3px; } #beastG i { flex: 1; height: 6px; background: #ffffff1f; border-radius: 3px; overflow: hidden; } #beastG i b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff5a3a, #ffd36a); transition: width .25s; } #beastG span { font-size: 11px; margin-left: 4px; color: #ffcf8a; white-space: nowrap; } #beastG.full i b { box-shadow: 0 0 6px #ffb04a; background: linear-gradient(90deg, #ff8a3a, #fff0a0); } #beastG.full span { color: #fff0a0; } /* 獸神化條：神化條每集滿一次進一格 */
-  .pw { margin-top: 3px; } #shRow { display: flex; gap: 8px; align-items: baseline; font-size: 13px; } #shVal { color: #bfe6ff; text-shadow: 0 0 6px #4f8fff; } #shPill { color: #ffd36a; font-size: 12px; } #shRow.low #shVal { color: #ff7a6a; text-shadow: 0 0 6px #ff3a2a; } #shRow.gain #shVal { animation: shgain .5s; } @keyframes shgain { 30% { transform: scale(1.25); color: #fff; } }
+  .pw { margin-top: 3px; } #shRow { display: flex; gap: 8px; align-items: baseline; font-size: 13px; } #shVal { color: #bfe6ff; text-shadow: 0 0 6px #4f8fff; } #shPill { color: #ffd36a; font-size: 12px; } #shRow.low #shVal { color: #ff7a6a; text-shadow: 0 0 6px #ff3a2a; } #shRow.gain #shVal { animation: shgain .5s; } #shRow { position: relative; } #shCost { position: absolute; right: 0; top: -2px; font-style: normal; font-weight: 900; color: #ff8a6a; opacity: 0; pointer-events: none; } #shCost.show { animation: shcost 1.3s ease-out; } @keyframes shcost { 0% { opacity: 1; transform: translateY(0) scale(1.3); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px); } }
+  #tfRow { display: flex; gap: 6px; margin-top: 5px; } .tfb { flex: 1; pointer-events: auto; cursor: pointer; border: 1px solid #ffd36a55; background: #3a2a10cc; color: #ffd36a88; border-radius: 7px; padding: 5px 4px; font: inherit; font-size: 13px; font-weight: 800; display: flex; flex-direction: column; align-items: center; line-height: 1.1; touch-action: none; } .tfb small { font-size: 10px; font-weight: 600; min-height: 10px; } .tfb.ready { color: #ffd36a; border-color: #ffd36a; box-shadow: 0 0 10px #ffd36a99; } .tfb.sup { background: #3a1a10cc; color: #ffb07088; border-color: #ff9a3a55; } .tfb.sup.ready { color: #ffb070; border-color: #ff9a3a; box-shadow: 0 0 10px #ff9a3a99; } .tfb.on { color: #bfe6ff; border-color: #8fd0ff; } .tfb.down { transform: scale(.94); } .tfb.hide { display: none; } @keyframes shgain { 30% { transform: scale(1.25); color: #fff; } }
   .pw.transformed .bar i { background: linear-gradient(90deg, #4f8fff, #bfe6ff); } .pw.cooldown .bar i { background: #6a6a7a; }
   .pw.super .bar i { background: linear-gradient(90deg, #ff5a3a, #ffd36a, #fff6d0); } .pw.super.ready .bar { box-shadow: 0 0 12px #ff9a3a; } .pw.super #pwText { color: #ffb070; }
   #select em.sup { color: #ffc070; } #select em.sup.off { opacity: .55; }
@@ -171,7 +172,7 @@ try { var bg = ((JSON.parse(localStorage.getItem('fengshen.admin.v1') || '{}').s
 <div class="ui" id="topL">
   <button class="ib" id="btnPause" title="暫停（Esc）">☰</button>
   <div id="stat" class="noev"><b id="formName">楊戩・人形</b><span id="foes"></span><div class="bar"><i id="hpFill"></i></div><span id="hpText"></span>
-    <div class="pw" id="pw"><div id="shRow"><b id="shVal">神魂 0</b><span id="shPill">回魂丹 ×0</span></div><span id="pwText"></span></div></div>
+    <div class="pw" id="pw"><div id="shRow"><b id="shVal">神魂 0</b><span id="shPill">回魂丹 ×0</span><i id="shCost"></i></div><div id="tfRow"><button class="tfb" id="bTf" data-btn="transform"><span>神化</span><small></small></button><button class="tfb sup" id="bSup" data-btn="super"><span>獸神化</span><small></small></button></div></div></div>
 </div>
 <div class="ui" id="fps"></div>
 <div class="ui noev" id="diag"></div>
@@ -183,8 +184,6 @@ try { var bg = ((JSON.parse(localStorage.getItem('fengshen.admin.v1') || '{}').s
   <div class="sk" data-skill="1"><b>2</b><span class="sn">迴旋斬</span><i></i></div>
   <div class="sk" data-skill="2"><b>3</b><span class="sn">氣勁波</span><i></i></div>
   <div class="sk" data-dodge><b>Shift</b>閃避<i></i></div>
-  <div class="sk tf float" data-btn="transform"><b>G</b>神化</div>
-  <div class="sk tf sup float" data-btn="super"><b>H</b>獸神化</div>
 </div>
 <div class="ui noev" id="help">點畫面鎖定滑鼠・移動滑鼠轉鏡頭・Z/C 旋轉・滾輪／+ - 縮放<br>WASD 移動（持續移動自動奔跑）・左鍵／J 普攻（連按三段）<br>右鍵／K 格擋・Shift 閃避・空白 跳躍・1/2/3 技能・G 神化・H 獸神化・Tab 鎖定・Esc 暫停</div>
 <div id="touch">
@@ -196,8 +195,6 @@ try { var bg = ((JSON.parse(localStorage.getItem('fengshen.admin.v1') || '{}').s
   <div class="tb" id="tS2" data-btn="s2" data-skill="1"><span class="sn">迴旋</span><i></i></div>
   <div class="tb" id="tS3" data-btn="s3" data-skill="2"><span class="sn">氣波</span><i></i></div>
   <div class="tb" id="tLock" data-btn="lock">鎖定</div>
-  <div class="tb tf float" id="tTf" data-btn="transform">神化</div>
-  <div class="tb tf sup float" id="tSup" data-btn="super">獸神化</div>
   <div class="tb cam" id="tRotL" data-btn="rotL" data-hold>⟲</div><div class="tb cam" id="tRotR" data-btn="rotR" data-hold>⟳</div>
   <div class="tb cam" id="tZin" data-btn="zoomIn" data-hold>＋</div><div class="tb cam" id="tZout" data-btn="zoomOut" data-hold>－</div>
 </div>

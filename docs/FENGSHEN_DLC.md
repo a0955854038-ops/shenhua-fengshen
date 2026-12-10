@@ -355,3 +355,8 @@ PORT=8765 node server/server.mjs &   python3 tools/mp_test.py; python3 tools/por
 - 全部數值在 config.js `FS_RULES`，GM 編輯器「數值 → 神魂規則」可調。
 - 檔案：transformation/ShenHun.js（新）、TransformationStateMachine.js（改寫）、Hero.js（startTransform(g, sup)、耗盡不重生）、main.js（HUD、獎勵、倒下／耗盡、H 鍵）、index.html（HUD、獸神化鍵、神魂耗盡畫面）。
 - 測試：tools/shenhun_check.py（16 項）；super_check／aobing／fengshen_test 改用神魂（測試存檔給 99999）。
+
+### 神魂調整（2026-12-10 晚）
+- 神化、獸神化按鍵移到左上角「神魂」數字下方（電腦、手機共用；G／H 鍵照舊）。按下後神魂旁跳出「-40／-80」，倒下時跳「-40」；不再有文字說明列。變身中按鍵顯示剩餘秒數、冷卻中顯示冷卻秒數；未覺醒時不顯示獸神化鍵。
+- 神魂改成「打擊慢慢累積」：每隻敵人神魂＝體力 ÷ 75（Boss、中頭目 ÷ 120）×（1＋0.05×(關卡−1)），打掉幾成體力就拿幾成（小數累積）。過關獎勵＝40＋10×(關卡−1)。
+- 估算每關可得（含 Boss、過關，不含中頭目）：第 1 關約 215、第 5 關約 380、第 6 關約 450、第 8 關約 730、第 10 關約 880；中後期多出來的神魂就是回魂丹存量。
