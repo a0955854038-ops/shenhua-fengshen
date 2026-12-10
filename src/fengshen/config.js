@@ -568,8 +568,9 @@ export const FS_STAGE10 = {
 // 神魂規則（GM 編輯器「神魂規則」可調）：神魂跨關累積。
 // unit＝1 單位（＝1 顆回魂丹）；神化扣 1 單位、獸神化扣 superMul 單位、死亡扣 deathMul 單位；死亡時神魂不足 1 單位＝真正陣亡（神魂耗盡）。
 // 獸神化冷卻＝神化冷卻 × superCdMul。gain：打擊敵人慢慢累積——每隻敵人神魂＝體力÷hpPerSoul（Boss、中頭目用 bossHpPerSoul）×（1＋stageBonus×(關卡−1)），
-// 打掉多少比例的體力就拿多少比例；過關獎勵＝clear＋clearPerStage×(關卡−1)。retryMin：神魂耗盡後重新挑戰至少給幾點（避免卡關）。
-export const FS_RULES = { unit: 40, start: 120, superMul: 2, deathMul: 1, superCdMul: 1.75, retryMin: 40, gain: { hpPerSoul: 75, bossHpPerSoul: 120, stageBonus: 0.05, clear: 40, clearPerStage: 10 } };
+// 打掉多少比例的體力就拿多少比例；過關獎勵＝clear＋clearPerStage×(關卡−1)。
+// coopHpAdd：連線時每多 1 位玩家，妖怪與 Boss 體力 +60%（2 人 1.6 倍、3 人 2.2 倍、4 人 2.8 倍）。retryMin：神魂耗盡後重新挑戰至少給幾點（避免卡關）。
+export const FS_RULES = { unit: 40, start: 120, superMul: 2, deathMul: 1, superCdMul: 1.75, retryMin: 40, coopHpAdd: 0.6, gain: { hpPerSoul: 75, bossHpPerSoul: 120, stageBonus: 0.05, clear: 40, clearPerStage: 10 } };
 export const FS_TEST = { unlockAll: false, awakenAll: true }; // awakenAll：全解鎖時是否也全部覺醒獸神化 // true：角色選擇顯示全部角色（哪吒、雷震子測試用）；正式版改 false，依關卡解鎖
 export const hex = (c) => (typeof c === 'number' ? c : parseInt(String(c).replace('#', ''), 16) || 0xffffff);
 

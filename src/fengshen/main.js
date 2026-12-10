@@ -163,8 +163,8 @@ class FsGame {
   players() { return this.coop && this.coop.active ? this.coop.players() : [this.hero]; }
   targetOf(e) { return this.coop && this.coop.inRun && this.coop.isHost ? this.coop.targetOf(e) : this.hero; }
   stageName() { return STAGES[this.stageId].name; }
-  startCoopStage(stage, host) { if (!STAGES[stage]) return; this.stageId = stage; $('coop').style.display = 'none'; $('stageClear').style.display = 'none'; $('select').style.display = 'none'; document.body.classList.remove('menu'); this.mode = 'story'; this.resetScene(); if (!host) this.banner('連線：' + STAGES[stage].name, 2); }
-  coopCleared(key) { if (this.story && this.story.finish) { this.story.key = key; this.story.finish(); } $('scNext').style.display = 'none'; $('scRetry').style.display = 'none'; }
+  startCoopStage(stage, host) { if (!STAGES[stage]) return; this.stageId = stage; $('coop').style.display = 'none'; $('stageClear').style.display = 'none'; $('select').style.display = 'none'; document.body.classList.remove('menu'); this.setPaused(false); this.clearGameOver(); this.mode = 'story'; this.resetScene(); if (!host) this.banner('連線：' + STAGES[stage].name, 2); }
+  coopCleared(key) { if (this.story && this.story.finish) { this.story.key = key; this.story.finish(); } const nx = STAGES[key] && STAGES[key].next; $('scNext').style.display = nx ? '' : 'none'; if (nx) $('scNext').textContent = '下一關（和房主一起）'; $('scRetry').style.display = 'none'; } // 一般玩家也能按下一關：請房主開下一關／房主已開就直接跟進
   spawnEnemies() {
     for (const e of this.enemies) e.dispose();
     if (this.coop && this.coop.isGuest && this.mode === 'story') { this.enemies = []; this.kills = 0; this.cleared = false; $('clear').style.display = 'none'; return; } // 連線一般玩家：妖怪由房主傳來
@@ -318,7 +318,7 @@ class FsGame {
     const S = STAGES[key]; $('scTitle').textContent = S.name.split('・')[0] + ' 完成！'; $('scDesc').textContent = S.clear;
     const nx = S.next && STAGES[S.next]; $('scNext').style.display = nx ? '' : 'none'; if (nx) $('scNext').textContent = '下一關：' + nx.name.split('・')[1];
   }
-  nextStage() { const nx = STAGES[this.stageId].next; if (!nx) return; if (this.coop.active) { if (this.coop.isHost) this.coop.hostStart(nx); return; } this.stageId = nx; this.settings.lastStage = nx; saveSettings(this.settings); this.resetScene(); }
+  nextStage() { const nx = STAGES[this.stageId].next; if (!nx) return; if (this.coop.active) { if (this.coop.isHost) this.coop.hostStart(nx); else this.coop.requestNext(); return; } this.stageId = nx; this.settings.lastStage = nx; saveSettings(this.settings); this.resetScene(); }
   buildSelect() {
     const box = $('selCards'); box.innerHTML = '';
     for (const id of PLAYABLE) {

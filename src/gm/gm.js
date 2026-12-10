@@ -28,7 +28,7 @@ const setP = (o, p, v) => { const last = p[p.length - 1]; getP(o, p.slice(0, -1)
 
 // ---- 欄位中文名稱 ----
 const L = {
-  unit: '1 單位神魂（＝1 顆回魂丹）', start: '新存檔初始神魂', superMul: '獸神化消耗(單位)', deathMul: '死亡消耗(單位)', superCdMul: '獸神化冷卻倍率', retryMin: '耗盡後重來至少給', gain: '神魂獲得', hpPerSoul: '小怪每幾點體力＝1 神魂', bossHpPerSoul: 'Boss／頭目每幾點體力＝1 神魂', stageBonus: '每關加成', clear: '過關獎勵', clearPerStage: '過關獎勵每關增加',
+  unit: '1 單位神魂（＝1 顆回魂丹）', start: '新存檔初始神魂', superMul: '獸神化消耗(單位)', deathMul: '死亡消耗(單位)', superCdMul: '獸神化冷卻倍率', retryMin: '耗盡後重來至少給', coopHpAdd: '連線每多 1 人妖怪體力加成', gain: '神魂獲得', hpPerSoul: '小怪每幾點體力＝1 神魂', bossHpPerSoul: 'Boss／頭目每幾點體力＝1 神魂', stageBonus: '每關加成', clear: '過關獎勵', clearPerStage: '過關獎勵每關增加',
   hp: '體力', atk: '攻擊力', def: '防禦', crit: '暴擊率', critMul: '暴擊倍率', walk: '走路速度', run: '奔跑速度', runAfter: '自動奔跑延遲(秒)', turn: '轉身速度', radius: '碰撞半徑', height: '身高(公尺)',
   jumpV: '跳躍力', gravity: '重力', dodge: '閃避', dist: '距離', dur: '持續(秒)', iframes: '無敵時間(秒)', cd: '冷卻(秒)', block: '格擋', reduce: '減傷比例', arcDeg: '角度(°)', moveMul: '移動倍率',
   hurtStun: '受擊硬直(秒)', respawn: '重生點 / 秒數', name: '名稱', hitStart: '判定開始(秒)', hitEnd: '判定結束(秒)', range: '範圍', mul: '傷害倍率', lunge: '前衝', knock: '擊退', stun: '硬直(秒)', buffer: '連段緩衝(秒)',

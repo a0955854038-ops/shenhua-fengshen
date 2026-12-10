@@ -10,7 +10,7 @@ import { SOULS } from '../souls/SoulCatalog.js';
 import { makeView, loadModel } from '../entities/CharacterModels.js';
 import { Demon } from '../entities/Demon.js';
 import { Boss } from '../entities/Boss.js';
-import { FS_BOSS, FS_COMBO } from '../config.js';
+import { FS_BOSS, FS_COMBO, FS_RULES } from '../config.js';
 import { StoryBase } from '../story/StoryBase.js';
 
 const $ = (id) => document.getElementById(id);
@@ -93,11 +93,13 @@ export class Coop {
     n.on('hit', (d, peer) => this.onRemoteHit(d, peer));
     n.on('orb', (d) => this.onOrbs(d));
     n.on('bfx', (d) => this.onBossFx(d));
+    n.on('next', () => this.onNextRequest());
+    clearInterval(this.followTimer); this.followTimer = setInterval(() => { if (document.hidden) this.follow(); }, 1000); // 分頁在背景時（畫面不更新）也要跟著房主換關
     this.status(`已進入房間 ${code.toUpperCase()}（${n.kind === 'room' ? 'claude.ai 連線' : '自架伺服器'}）`); this.lobbyRefresh(); return true;
   }
   create() { const c = Math.random().toString(36).slice(2, 6); $('coopCode').value = c.toUpperCase(); return this.join(c); }
   leave() {
-    if (!this.net) return; this.net.close(); this.net = null;
+    if (!this.net) return; clearInterval(this.followTimer); this.net.close(); this.net = null;
     for (const r of this.remotes.values()) r.dispose(); this.remotes.clear(); this.clearPuppets();
     if (this.g.story instanceof FollowStory) this.g.openSelect();
     this.lobbyRefresh(); this.status('已離開房間');
@@ -124,11 +126,10 @@ export class Coop {
     const fl = (h.divine ? 1 : 0) | (h.blocking ? 2 : 0) | (h.grounded === false ? 4 : 0) | (h.gliding ? 8 : 0);
     n.set({ soul: g.soul.id, h: g.mode === 'story' && h.alive !== undefined ? [r2(h.pos.x), r2(h.pos.y), r2(h.pos.z), r2(h.yaw), Math.max(0, STATES.indexOf(h.state)), r1(h.speedNow || 0), h.comboIdx, h.actionId, sk, fl, Math.max(0, Math.round(h.hp)), Math.round(h.hpMax)] : null });
     // 房主：世界狀態
-    if (this.isHost && this.inRun) { this.uiT -= dt; if (this.uiT <= 0) { this.uiT = 1 / 12; n.set({ w: this.snapshot(), ui: this.uiState() }); } if (this.orbQ.length) { n.emit('orb', this.orbQ.splice(0, 24)); } }
+    if (this.isHost && this.inRun) { this.scaleEnemies(); this.uiT -= dt; if (this.uiT <= 0) { this.uiT = 1 / 12; n.set({ w: this.snapshot(), ui: this.uiState() }); } if (this.orbQ.length) { n.emit('orb', this.orbQ.splice(0, 24)); } }
     n.update(dt, 15);
     // 跟隨房主進關／換關
-    const host = this.hostPeer();
-    if (host && !host.isMe && host.p.run && host.p.run.n !== this.myRun && this.amPlayer) { this.myRun = host.p.run.n; g.startCoopStage(host.p.run.st, false); }
+    const host = this.follow();
     // 其他玩家的分身
     const seen = new Set();
     for (const p of this.players4()) {
@@ -140,6 +141,27 @@ export class Coop {
     for (const [k, r] of this.remotes) if (!seen.has(k)) { r.dispose(); this.remotes.delete(k); }
     // 一般玩家：套用房主的世界狀態
     if (this.isGuest && this.inRun && host) this.applyHost(host.p, dt);
+  }
+  // 跟隨房主進關／換關（房主的 run 編號變了就進房主的那一關）
+  follow() {
+    const host = this.hostPeer(); if (!this.net) return host;
+    if (host && !host.isMe && host.p.run && host.p.run.n !== this.myRun && this.amPlayer) { this.myRun = host.p.run.n; this.g.startCoopStage(host.p.run.st, false); }
+    return host;
+  }
+  // 一般玩家在過關畫面按「下一關」：房主已經開了就直接跟進，否則請房主開下一關
+  requestNext() {
+    const host = this.hostPeer(); if (!host || host.isMe) return;
+    if (host.p.run && host.p.run.n !== this.myRun) { this.follow(); return; }
+    this.net.emit('next', 1, host.peer); this.g.banner('已請房主開始下一關', 1.6);
+  }
+  onNextRequest() {
+    const g = this.g, S = g.story; if (!this.isHost || !S || S.phase !== 'clear') return;
+    g.nextStage();
+  }
+  // 連線人數越多，妖怪越耐打：房主端每隻新出現的妖怪（含 Boss）體力 ×（1＋coopHpAdd×(人數−1)）
+  scaleEnemies() {
+    const n = Math.max(1, Math.min(MAX_PLAYERS, this.players4().length)), m = 1 + (FS_RULES.coopHpAdd || 0) * (n - 1);
+    for (const e of this.g.enemies) { if (e._coopMul || e.netPuppet || !e.alive) continue; e._coopMul = m; if (m !== 1) { e.hpMax = Math.round(e.hpMax * m); e.hp = Math.round(e.hp * m); } }
   }
   // ---- 房主端 ----
   players() { const L = [this.g.hero]; if (this.inRun && this.isHost) for (const r of this.remotes.values()) if (r.alive) L.push(r); return L; }

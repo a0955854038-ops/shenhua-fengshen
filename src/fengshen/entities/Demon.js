@@ -254,7 +254,7 @@ export class Demon {
   setState(s) { this.state = s; this.t = 0; }
   takeHit(dmg, crit, dir, knock, stun, heavy, g) {
     if (!this.alive) return;
-    if (this.netPuppet) { this.flash = 0.1; this.v.hpBar.visible = true; g.fx.number(this.pos, (crit ? '暴擊 ' : '') + dmg, crit ? 'crit' : ''); g.fx.spark(this.pos, hex(crit ? FS_FX.common.sparkCrit : FS_FX.common.sparkNormal), 8); g.fx.sound(crit ? 'crit' : 'hit'); g.coop.sendHit(this, dmg, crit, dir, knock, stun, heavy); return; } // 連線：打到房主的妖怪 → 通知房主扣血
+    if (this.netPuppet) { g.onEnemyDamaged && g.onEnemyDamaged(this, Math.min(dmg, this.hp)); this.flash = 0.1; this.v.hpBar.visible = true; g.fx.number(this.pos, (crit ? '暴擊 ' : '') + dmg, crit ? 'crit' : ''); g.fx.spark(this.pos, hex(crit ? FS_FX.common.sparkCrit : FS_FX.common.sparkNormal), 8); g.fx.sound(crit ? 'crit' : 'hit'); g.coop.sendHit(this, dmg, crit, dir, knock, stun, heavy); return; } // 連線：打到房主的妖怪 → 通知房主扣血
     g.onEnemyDamaged && g.onEnemyDamaged(this, Math.min(dmg, this.hp)); // 神魂累積
     this.hp -= dmg; this.flash = 0.1; this.v.hpBar.visible = true; this.lastHitT = 0;
     g.fx.number(this.pos, (crit ? '暴擊 ' : '') + dmg, crit ? 'crit' : ''); const C = FS_FX.common; g.fx.spark(this.pos, hex(crit ? C.sparkCrit : C.sparkNormal), Math.round(C.sparkCount * (crit ? 1.7 : 1))); g.fx.sound(crit ? 'crit' : 'hit');

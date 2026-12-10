@@ -1,4 +1,4 @@
-# 四人連線測試：先 npm run build，再 PORT=3001 node server/index.mjs，然後 python tools/coop_test.py
+# 連線測試：先 npm run build，再 PORT=3001 node server/index.mjs，然後 python tools/coop_test.py（2 人：體力加成、換關跟隨、第十關）
 from playwright.sync_api import sync_playwright
 fails = []
 def check(name, ok): print(('PASS ' if ok else 'FAIL ') + name); ok or fails.append(name)
@@ -18,7 +18,11 @@ with sync_playwright() as p:
     Bp.wait_for_function(f"{G}.mode==='story' && {G}.story", timeout=60000); check('房主開始 → 其他玩家自動進同一關', Bp.evaluate(f"{G}.stageId") == 'stage1')
     A.wait_for_timeout(6000)
     check('一般玩家看到房主的妖怪（傀儡）', Bp.evaluate(f"{G}.enemies.length") >= 20)
-    check('房主看到其他玩家的角色（哪吒）', A.evaluate(f"[...{G}.coop.remotes.values()].some(r=>r.soul&&r.soul.id==='nezha'&&r.alive)"))
+    try: A.wait_for_function(f"[...{G}.coop.remotes.values()].some(r=>r.soul&&r.alive)", timeout=30000); ok=True
+    except Exception: ok=False
+    check('房主看到其他玩家的角色', ok)
+    r = A.evaluate(f"(()=>{{const g={G}; const e=g.enemies.find(e=>e.alive&&!e.isBoss&&e.type==='imp'); return e?[e.hpMax, window.__fengshen.cfg && 0]:null}})()")
+    check(f'2 人連線：妖怪體力 ×1.6（山魈小妖 70 → {r and r[0]}）', r and r[0] == 112)
     # skip cutscenes on host
     for i in range(60):
         A.evaluate(f"(()=>{{const s={G}.story; if(s.cutscene) s.advance(); }})()"); A.wait_for_timeout(150)
@@ -34,6 +38,33 @@ with sync_playwright() as p:
     A.wait_for_timeout(5000)
     check('房主的妖怪會攻擊其他玩家（對方扣血）', Bp.evaluate(f"{G}.hero.hp") < hp0)
     
+    # 過關 → 房主按下一關 → 其他玩家跟著進第二關
+    A.evaluate(f"{G}.story.finish()"); A.wait_for_timeout(3000)
+    check('房主過關 → 一般玩家也看到過關畫面', Bp.evaluate("document.getElementById('stageClear').style.display")=='flex')
+    A.click('#scNext')
+    try: Bp.wait_for_function(f"{G}.stageId==='stage2' && {G}.mode==='story' && {G}.story && {G}.world && {G}.world.id==='s2'", timeout=90000); ok=True
+    except Exception as ex: ok=False; print('guest state', Bp.evaluate(f"[{G}.stageId,{G}.mode,{G}.coop.myRun,JSON.stringify(({G}.coop.hostPeer()||{{}}).p&&{G}.coop.hostPeer().p.run), {G}.world&&{G}.world.id]"))
+    check('房主按下一關 → 一般玩家自動跟進第二關', ok)
+    # 一般玩家也能按下一關（請房主開下一關）
+    for i in range(40):
+        A.evaluate(f"(()=>{{const s={G}.story; if(s&&s.cutscene) s.advance(); }})()"); A.wait_for_timeout(150)
+        if not A.evaluate(f"{G}.story && {G}.story.cutscene"): break
+    A.evaluate(f"{G}.story.finish()"); Bp.wait_for_function("document.getElementById('stageClear').style.display==='flex'", timeout=20000)
+    check('一般玩家過關畫面有「下一關」', Bp.evaluate("document.getElementById('scNext').style.display!=='none'"))
+    Bp.click('#scNext')
+    try: A.wait_for_function(f"{G}.stageId==='stage3' && {G}.story", timeout=60000); Bp.wait_for_function(f"{G}.stageId==='stage3' && {G}.mode==='story' && {G}.story", timeout=90000); ok=True
+    except Exception: ok=False
+    check('一般玩家按下一關 → 房主開第三關，兩人一起進', ok)
+    # 第十關 + Boss 體力加成
+    A.evaluate(f"{G}.coop.hostStart('stage10')")
+    try: Bp.wait_for_function(f"{G}.stageId==='stage10' && {G}.story && {G}.world && {G}.world.id==='s10'", timeout=120000); A.wait_for_function(f"{G}.stageId==='stage10' && {G}.story", timeout=120000); ok=True
+    except Exception: ok=False
+    check('連線第十關：兩人一起進', ok)
+    A.evaluate(f"(()=>{{const g={G}; window.__bb=g.story.spawnBoss('tongtian','通天教主',0,-150); window.__bb.setState('idle');}})()"); A.wait_for_timeout(800)
+    check(f'連線第十關 Boss 體力 ×1.6（{A.evaluate("window.__bb.hpMax")}）', abs(A.evaluate("window.__bb.hpMax") - A.evaluate("window.__fengshen.game.coop && 24600*1.6")) < 2)
+    sv0 = Bp.evaluate(f"{G}.shenhun.value")
+    Bp.wait_for_timeout(1500); Bp.evaluate(f"(()=>{{const g={G}; const e=g.enemies.find(e=>e.alive&&!e.isBoss); if(e) e.takeHit(300,false,{{x:0,y:0,z:1}},0,0,false,g);}})()")
+    check(f'一般玩家打妖怪也會累積神魂（{sv0}→{Bp.evaluate(f"{G}.shenhun.value")}）', Bp.evaluate(f"{G}.shenhun.value") > sv0)
     check(f'沒有錯誤 {errs[:3]}', not errs)
     print('FAILS:', fails)
 import sys; sys.exit(1 if fails else 0)

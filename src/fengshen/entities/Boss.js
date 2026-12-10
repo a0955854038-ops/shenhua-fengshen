@@ -45,7 +45,7 @@ export class Boss {
 
   takeHit(dmg, crit, dir, knock, stun, heavy, g) {
     if (!this.alive || this.state === 'intro') return;
-    if (this.netPuppet) { this.flash = 0.1; g.fx.number(this.pos, (crit ? '暴擊 ' : '') + dmg, crit ? 'crit' : ''); g.fx.sound(crit ? 'crit' : 'hit'); g.coop.sendHit(this, dmg, crit, dir, knock, stun, heavy); return; } // 連線：通知房主扣血
+    if (this.netPuppet) { g.onEnemyDamaged && g.onEnemyDamaged(this, Math.min(dmg, this.hp)); this.flash = 0.1; g.fx.number(this.pos, (crit ? '暴擊 ' : '') + dmg, crit ? 'crit' : ''); g.fx.sound(crit ? 'crit' : 'hit'); g.coop.sendHit(this, dmg, crit, dir, knock, stun, heavy); return; } // 連線：通知房主扣血
     if (this.armor > 0) dmg = Math.max(1, Math.round(dmg * (1 - this.armor))); // 陣眼護體（第七關）
     if (this.shielded) { const f = { x: Math.sin(this.yaw), z: Math.cos(this.yaw) }; if (dir.x * f.x + dir.z * f.z < 0.3) { dmg = Math.max(1, Math.round(dmg * (1 - this.T.shield.reduce))); if (!this._shTxt || g.time - this._shTxt > 0.8) { this._shTxt = g.time; g.fx.number(this.pos, '神光護體！繞到背後', 'skillname'); } } } // 五色神光：正面大幅減傷
     g.onEnemyDamaged && g.onEnemyDamaged(this, Math.min(dmg, this.hp)); // 神魂累積
