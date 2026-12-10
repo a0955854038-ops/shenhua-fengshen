@@ -55,4 +55,4 @@
 | music/stage8.mp3 | 霜庭序曲.mp3 | 第八關（使用者提供） |
 | music/stage9.mp3 | 剑起前夕.mp3 | 第九關（使用者提供，G:\配樂） |
 | music/stage10.mp3 | 破晓征途.mp3 | 第十關（使用者提供，G:\配樂） |
-| models/yangjian_s、nezha_s、aobing_s、leizhenzi_s、huangtianhua_s.glb | 獸神化*_anim.glb | 獸神化獸形（使用者提供，G:\獸神化；tools/optimize-models.mjs 由約 65MB 壓到約 3MB） |
+| models/yangjian_s、nezha_s、aobing_s、leizhenzi_s、huangtianhua_s.glb | 獸神化*_anim.glb（敖丙用 獸神化敖炳_飛行_anim.glb，含 Fly 動作） | 獸神化獸形（使用者提供，G:\獸神化；tools/optimize-models.mjs 由約 65MB 壓到約 3MB） |

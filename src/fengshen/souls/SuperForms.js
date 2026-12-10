@@ -75,7 +75,7 @@ export class SuperView {
       const F = this.flyCfg, now = performance.now() / 1000, y = F.h + Math.sin(now * (F.serpent ? 1.6 : 2.4)) * (F.serpent ? 0.3 : 0.15); this.inner.position.y = y; this.halo.position.y = this.haloY + y;
       if (F.serpent) { const sp = Math.min(1, (h.speedNow || 0) / 8), dy = ((h.yaw - (this._ly ?? h.yaw) + Math.PI * 3) % (Math.PI * 2)) - Math.PI; this._ly = h.yaw;
         this._roll = (this._roll || 0) + (Math.max(-0.5, Math.min(0.5, -dy / Math.max(dt, 1e-3) * 0.08)) - (this._roll || 0)) * Math.min(1, dt * 4);
-        this.inner.rotation.set(-0.22 * sp + Math.sin(now * 1.6 + 1) * 0.04, Math.sin(now * 2.2) * (0.1 + 0.08 * sp), this._roll); }
+        this.inner.rotation.set(-0.22 * sp + Math.sin(now * 1.6 + 1) * 0.04, Math.sin(now * 2.2) * (0.04 + 0.04 * sp), this._roll); } // 模型自帶 Fly 動作，程式擺動減小
     }
     if (bv) this.halo.scale.setScalar(1.3 + Math.sin(performance.now() / 333) * 0.05);
     v.animate(h, dt);
