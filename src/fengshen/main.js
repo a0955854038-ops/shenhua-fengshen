@@ -127,10 +127,11 @@ class FsGame {
     const jobs = [], ok = {}; let done = 0;
     const bar = $('bootBar'), txt = $('bootTxt');
     // 主題曲《封神一念》最先開始：串流播放（邊下載邊播），等它開始緩衝（最多 3 秒）再讀其他資料
-    if (txt) txt.textContent = '讀取中 0%'; const stopLore = startLore($('bootLore')); // 小知識一開始就輪播
+    if (txt) txt.textContent = '讀取主題曲…';
     const played = Bgm.playStream('menu'); played.then((ok) => { if (!ok) this.showTapForTheme(); });
     if (Bgm.stream) await Promise.race([new Promise((r) => { Bgm.stream.el.addEventListener('canplay', r, { once: true }); Bgm.stream.el.addEventListener('error', r, { once: true }); }), new Promise((r) => setTimeout(r, 3000))]);
     const add = (label, p) => jobs.push(p.then(() => true, (e) => { console.warn('預先載入失敗', label, e && e.message); return false; }).then((r) => { done++; const pc = Math.round(done / jobs.length * 100); if (bar) bar.style.width = pc + '%'; if (txt) txt.textContent = `讀取中 ${pc}%`; return r; })); // 只顯示百分比，不顯示讀的是什麼
+    const stopLore = startLore($('bootLore'));
     for (const id of charIds) add(MODELS[id].name || id, loadModel(id).then(() => { ok[id] = true; }, (e) => { ok[id] = false; throw e; }));
     const stF = Bgm.sceneFile(key);
     if (stF) add(cur.name.split('・')[0] + '音樂', Bgm.fileBuf(stF));
@@ -142,10 +143,11 @@ class FsGame {
     if (navigator.webdriver || !boot) enter(); else if (go) { go.style.display = ''; go.onclick = enter; }
     return ok;
   }
-  // 瀏覽器擋自動播放時：不顯示任何提示，玩家第一次點畫面或按鍵就自動開始播主題曲
+  // 瀏覽器擋自動播放時：顯示「點一下畫面」提示，點一下就開始播主題曲
   showTapForTheme() {
-    const f = () => Bgm.resumeStream().then((ok) => { if (ok) { removeEventListener('pointerdown', f); removeEventListener('keydown', f); removeEventListener('touchstart', f); } });
-    addEventListener('pointerdown', f); addEventListener('keydown', f); addEventListener('touchstart', f, { passive: true });
+    const tap = $('bootTap'), boot = $('boot'); if (!tap || !boot || boot.style.display === 'none') return; tap.style.display = '';
+    const f = () => Bgm.resumeStream().then((ok) => { if (ok) { tap.style.display = 'none'; removeEventListener('pointerdown', f); removeEventListener('keydown', f); } });
+    addEventListener('pointerdown', f); addEventListener('keydown', f);
   }
   // 背景預先下載某一關（地圖／劇情程式、Boss 與 NPC 模型、音樂）；一個接一個，不搶目前這關的頻寬
   prefetchStageBg(key) {

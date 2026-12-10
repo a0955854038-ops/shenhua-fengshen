@@ -142,6 +142,7 @@ try { var bg = ((JSON.parse(localStorage.getItem('fengshen.admin.v1') || '{}').s
   .bootTrack { height: 10px; border-radius: 6px; background: #ffffff1a; overflow: hidden; border: 1px solid #ffd9a044; }
   #bootBar { height: 100%; width: 0; background: linear-gradient(90deg, #ff9a4a, #ffd9a0); transition: width .25s; }
   #bootTxt { margin-top: 10px; font-size: 13px; opacity: .8; min-height: 18px; }
+  #bootTap { margin-top: 12px; font-size: 14px; color: #ffd9a0; animation: bootTapPulse 1.6s ease-in-out infinite; cursor: pointer; } @keyframes bootTapPulse { 50% { opacity: .45; } }
   .bootLore { margin: 22px auto 0; max-width: 520px; padding: 0 18px; font-size: 14px; line-height: 1.7; color: #f3e6d0; opacity: .9; min-height: 4.2em; transition: opacity .5s; } .bootLore b { display: block; color: #ffd9a0; font-size: 12px; letter-spacing: 3px; margin-bottom: 4px; }
   #bootGo { margin-top: 18px; padding: 12px 46px; border-radius: 12px; border: none; background: #ffd9a0; color: #1d141b; font: inherit; font-size: 18px; font-weight: 900; letter-spacing: 6px; cursor: pointer; box-shadow: 0 0 22px #ffd9a088; }
   .bootTip { margin-top: 16px; font-size: 11.5px; opacity: .55; }
@@ -201,7 +202,7 @@ try { var bg = ((JSON.parse(localStorage.getItem('fengshen.admin.v1') || '{}').s
 <div class="ui noev" id="obj"></div>
 <div class="ui noev" id="boss"><span id="bossName"></span><div class="bar"><i id="bossFill"></i></div><span id="bossPhase"></span></div>
 <div class="ui" id="dlg"><div id="dlgName"></div><div id="dlgText"></div><small>點擊／Enter 繼續 ▶</small></div>
-<div id="boot"><div class="bootIn"><h1>神話封神</h1><div class="bootTrack"><div id="bootBar"></div></div><div id="bootTxt">準備中…</div><button id="bootGo" style="display:none">進入遊戲</button><div id="bootLore" class="bootLore"></div></div></div>
+<div id="boot"><div class="bootIn"><h1>神話封神</h1><div class="bootTrack"><div id="bootBar"></div></div><div id="bootTxt">準備中…</div><div id="bootTap" style="display:none">🔊 點一下畫面，播放主題曲《封神一念》</div><button id="bootGo" style="display:none">進入遊戲</button><div id="bootLore" class="bootLore"></div></div></div>
 <div id="select"><div class="selp"><h1>神話封神</h1><h3 id="selSub">第一關・妖亂村口　—　選擇角色</h3><div id="selCards"></div><div id="selStages"></div><button id="selStart" disabled>開始第一關</button><button id="coopOpen">🌐 多人連線（最多 4 人）</button><button id="sbOpen">💾 存檔備份／還原</button><div id="selLoad">模型載入中…</div></div></div>
 <div class="ov" id="coop"><div class="panel coopP"><h2>多人連線</h2>
   <p class="coopTip">最多 4 人一起闖關。房主（最早進房的人）選關卡並開始，其他人選好自己的角色後等待。</p>
