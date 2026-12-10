@@ -8,7 +8,7 @@ def check(n, ok): res.append((n, bool(ok))); print(('PASS ' if ok else 'FAIL ') 
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
     c = b.new_context(viewport={'width': 1100, 'height': 650})
-    c.add_init_script("try{if(!sessionStorage.getItem('init')){sessionStorage.setItem('init','1');localStorage.clear();}localStorage.setItem('fengshen.admin.v1',JSON.stringify({schemaVersion:1,sections:{test:{unlockAll:true,awakenAll:false}}}));localStorage.setItem('fengshen.terrain','0');localStorage.setItem('fengshen.hd','0');}catch(e){}")
+    c.add_init_script("try{localStorage.setItem('fengshen.tut.v1','{\"tf\":1,\"sk\":1}');if(!sessionStorage.getItem('init')){sessionStorage.setItem('init','1');localStorage.clear();}localStorage.setItem('fengshen.admin.v1',JSON.stringify({schemaVersion:1,sections:{test:{unlockAll:true,awakenAll:false}}}));localStorage.setItem('fengshen.terrain','0');localStorage.setItem('fengshen.hd','0');}catch(e){}")
     errs = []
     pg = c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(base + '/index.html?stage=1'); pg.wait_for_function('window.__fengshen && window.__fengshen.game.hero', timeout=60000); pg.wait_for_timeout(3000)

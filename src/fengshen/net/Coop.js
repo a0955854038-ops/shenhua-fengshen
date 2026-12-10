@@ -35,7 +35,7 @@ class RemotePlayer {
     if (this.label) this.root.remove(this.label);
     const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d'); const i = this.coop.indexOf(this.peer);
     x.font = 'bold 30px sans-serif'; x.textAlign = 'center'; x.lineWidth = 6; x.strokeStyle = 'rgba(0,0,0,.75)'; const t = `P${i + 1} ${name}`; x.strokeText(t, 128, 42); x.fillStyle = COLORS[i % 4]; x.fillText(t, 128, 42);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); sp.scale.set(2.2, 0.55, 1); sp.position.y = 2.35; sp.renderOrder = 999; this.label = sp; this.root.add(sp);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true, fog: false })); sp.scale.set(2.2, 0.55, 1); sp.position.y = 2.35; sp.renderOrder = 999; this.label = sp; this.root.add(sp);
   }
   apply(h) { // presence.h：[x,y,z,yaw,狀態,速度,連段,動作序號,技能種類,旗標,hp,hpMax]
     if (!h) { this.alive = false; this.root.visible = false; return; }

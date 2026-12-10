@@ -14,7 +14,7 @@ with sync_playwright() as p:
     # 正式版預設只有楊戩、關卡依序解鎖；測試時用 GM 測試開關全部開放
     _nc = b.new_context
     def _ctx(**kw):
-        c = _nc(**kw); c.add_init_script("try{localStorage.setItem('fengshen.shenhun.v1','{\"v\":99999}');const k='fengshen.admin.v1';const d=JSON.parse(localStorage.getItem(k)||'null')||{schemaVersion:1,sections:{}};d.sections=d.sections||{};if(!d.sections.test)d.sections.test={unlockAll:true,awakenAll:false};localStorage.setItem(k,JSON.stringify(d));if(localStorage.getItem('fengshen.terrain')==null)localStorage.setItem('fengshen.terrain','0');if(localStorage.getItem('fengshen.hd')==null)localStorage.setItem('fengshen.hd','0');}catch(e){}"); return c
+        c = _nc(**kw); c.add_init_script("try{localStorage.setItem('fengshen.tut.v1','{\"tf\":1,\"sk\":1}');localStorage.setItem('fengshen.shenhun.v1','{\"v\":99999}');const k='fengshen.admin.v1';const d=JSON.parse(localStorage.getItem(k)||'null')||{schemaVersion:1,sections:{}};d.sections=d.sections||{};if(!d.sections.test)d.sections.test={unlockAll:true,awakenAll:false};localStorage.setItem(k,JSON.stringify(d));if(localStorage.getItem('fengshen.terrain')==null)localStorage.setItem('fengshen.terrain','0');if(localStorage.getItem('fengshen.hd')==null)localStorage.setItem('fengshen.hd','0');}catch(e){}"); return c
     b.new_context = _ctx
     pg = b.new_context(viewport={'width': 1100, 'height': 650}).new_page()
     # ---- 第二～十關：同行夥伴、三區（含封印碑／守門／中頭目／區域危險）、Boss（多 Boss、三階段）、通關與下一關 ----

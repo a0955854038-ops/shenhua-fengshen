@@ -216,8 +216,9 @@ export class StoryBase {
     this.setCutscene(false); this.freeze = true; this.phase = 'clear';
     const sec = Math.round(this.time), prev = load(KEYS.progress, {}), K = this.key, old = prev[K];
     const best = old && old.bestTime ? Math.min(old.bestTime, sec) : sec;
-    save(KEYS.progress, { ...prev, [K]: { cleared: true, bestTime: best, soul: this.g.soul.id } });
-    { const n = +String(K).replace('stage', ''), el = $('scUnlock'), joined = (old && old.cleared) ? [] : PLAYABLE.filter((id) => SOULS[id].unlockStage === n && SOULS[id].available); const woke = (old && old.cleared) ? [] : PLAYABLE.filter((id) => SOULS[id].awakenStage === n && SOULS[id].available && (joined.includes(id) || !this.g.isUnlocked || this.g.isUnlocked(id))); // 獸神化覺醒
+    const carried = !!this.g.coopCarried; // 連線被帶進自己還沒解鎖的關卡：神魂照拿，但不寫通關紀錄（不會跳關解鎖、角色加入／覺醒）
+    if (!carried) save(KEYS.progress, { ...prev, [K]: { cleared: true, bestTime: best, soul: this.g.soul.id } });
+    if (carried) { const el = $('scUnlock'); if (el) { el.style.display = ''; el.textContent = '（連線協力：你還沒解鎖這一關，通關紀錄不計入你的存檔，神魂照拿）'; } } else { const n = +String(K).replace('stage', ''), el = $('scUnlock'), joined = (old && old.cleared) ? [] : PLAYABLE.filter((id) => SOULS[id].unlockStage === n && SOULS[id].available); const woke = (old && old.cleared) ? [] : PLAYABLE.filter((id) => SOULS[id].awakenStage === n && SOULS[id].available && (joined.includes(id) || !this.g.isUnlocked || this.g.isUnlocked(id))); // 獸神化覺醒
       const txt = joined.map((id) => `✦ ${SOULS[id].displayName} 加入！\n${SOULS[id].joinLine || ''}\n（回到選角畫面即可使用）`).concat(woke.map((id) => `✦ ${SOULS[id].displayName} 覺醒獸神化：${SOULS[id].formNames[2]}！\n${SOULS[id].awakenLine || ''}\n（按 H 獸神化，消耗 2 單位神魂）`));
       if (el) { el.style.display = txt.length ? '' : 'none'; el.textContent = txt.join('\n'); } }
     this.g.onStageClear && this.g.onStageClear(K);

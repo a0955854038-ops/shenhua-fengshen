@@ -31,6 +31,8 @@ function installHeightFog() {
   #endif
 #endif
 `;
+  // Sprite 的頂點著色器沒有 transformed（之前會編譯失敗：連線名牌等 Sprite 在有高度霧的關卡消失），改用物件中心高度
+  THREE.ShaderLib.sprite.vertexShader = THREE.ShaderLib.sprite.vertexShader.replace('#include <fog_vertex>', '#ifdef USE_FOG\n  vFogDepth = - mvPosition.z;\n  vFogWorldY = modelMatrix[3].y;\n#endif');
   THREE.ShaderChunk.fog_pars_fragment = '#ifdef USE_FOG\n uniform vec3 fogColor; varying float vFogDepth; varying float vFogWorldY; uniform float fogNear; uniform float fogFar;\n#endif\n';
   THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
   #ifdef FOG_EXP2
