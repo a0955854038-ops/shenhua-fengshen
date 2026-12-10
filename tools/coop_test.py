@@ -38,6 +38,12 @@ with sync_playwright() as p:
     A.wait_for_timeout(5000)
     check('房主的妖怪會攻擊其他玩家（對方扣血）', Bp.evaluate(f"{G}.hero.hp") < hp0)
     
+    # 房客看到的 Boss 要是正式模型（不是替代物）
+    A.evaluate(f"(()=>{{const g={G}; window.__db=g.story.spawnBoss('daji','神化妲己',g.hero.pos.x,g.hero.pos.z-12); window.__db.setState('idle');}})()")
+    try: Bp.wait_for_function(f"{G}.enemies.some(e=>e.isBoss&&e.netPuppet&&e.kind==='daji'&&e.view&&e.view.asset)", timeout=60000); ok=True
+    except Exception: ok=False; print(Bp.evaluate(f"{G}.enemies.filter(e=>e.isBoss).map(e=>[e.kind,!!e.view,e.view&&!!e.view.asset])"))
+    check('房客看到的妲己 Boss 是正式模型', ok)
+    A.evaluate("(()=>{const b=window.__db; b.alive=false; b.setState('dead'); b.g.visible=false;})()")
     # 過關 → 房主按下一關 → 其他玩家跟著進第二關
     A.evaluate(f"{G}.story.finish()"); A.wait_for_timeout(3000)
     check('房主過關 → 一般玩家也看到過關畫面', Bp.evaluate("document.getElementById('stageClear').style.display")=='flex')

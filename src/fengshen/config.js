@@ -94,7 +94,7 @@ export const FS_SPAWNS = [
 // 第一關 Boss：神化妲己（九尾天狐）
 export const FS_BOSS = {
   daji: {
-    name: '神化妲己・九尾天狐', hp: 5700, atk: 26, def: 8, speed: 3.4, radius: 1.1, height: 3.6, aggro: 40,
+    name: '神化妲己・九尾天狐', model: 'daji_d', hp: 5700, atk: 26, def: 8, speed: 3.4, radius: 1.1, height: 3.6, aggro: 40,
     poise: 0.07, stagger: 1.6,                      // 累積傷害達最大體力 7% → 破防踉蹌 1.6 秒
     phase2: { name: '九尾怒焰', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['imp', -8, -128], ['imp', 8, -128], ['wisp', 0, -124]] },
     moves: {

@@ -225,7 +225,7 @@ export class Coop {
     }
     for (const B of W.b || []) {
       const [id, kind, x, z, yaw, st, hp, hpMax, ph, mv, t, sp, sh, name] = B; seen.add(id); let e = this.puppets.get(id);
-      if (!e && !this._bossLoading?.[id]) { (this._bossLoading = this._bossLoading || {})[id] = true; const T = FS_BOSS[kind]; (T && T.model ? loadModel(T.model).catch(() => null) : Promise.resolve(null)).then((asset) => { if (!this.net) return; const b = new Boss(g.scene, x, z, asset, { kind, name }); b.netPuppet = true; b.nid = id; b.state = 'chase'; this.puppets.set(id, b); g.enemies.push(b); if (g.safeMode) g.toBasic(b.g); }); }
+      if (!e && !this._bossLoading?.[id]) { (this._bossLoading = this._bossLoading || {})[id] = true; const T = FS_BOSS[kind], mid = T && (T.model || (kind === 'daji' ? 'daji_d' : null)); (mid ? loadModel(mid).catch(() => null) : Promise.resolve(null)).then((asset) => { if (!this.net) return; const b = new Boss(g.scene, x, z, asset, { kind, name }); b.netPuppet = true; b.nid = id; b.state = 'chase'; this.puppets.set(id, b); g.enemies.push(b); if (g.safeMode) g.toBasic(b.g); }); }
       if (!e) continue;
       e.net = { x, z, yaw }; e.hp = hp; e.hpMax = hpMax; e.phase = ph; e.shielded = !!sh;
       if (st === 'windup' && (e.state !== 'windup' || e.moveId !== mv)) { e.moveId = mv; e.move = e.T.moves[mv]; e.spoutPts = sp ? Array.from({ length: sp.length / 2 }, (_, i) => ({ x: sp[i * 2], z: sp[i * 2 + 1] })) : []; e.setState('windup'); e.t = t; if (e.move) e.play('attack', { loop: false, ts: 0.75 / (e.move.windup + 0.15), key: mv + Math.random(), fade: 0.1 }); }
