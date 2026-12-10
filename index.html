@@ -67,12 +67,14 @@ try { var bg = ((JSON.parse(localStorage.getItem('fengshen.admin.v1') || '{}').s
   /* 神力條與神化 */
   #soulG { display: flex; align-items: center; gap: 3px; margin-top: 3px; } #soulG i { flex: 1; height: 5px; background: #ffffff1f; border-radius: 3px; overflow: hidden; } #soulG i b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #8a3aff, #ff6ad8); } #soulG span { font-size: 11px; margin-left: 4px; color: #e6b8ff; white-space: nowrap; } #soulG.full i b { background: linear-gradient(90deg, #ff5a3a, #ffd36a); box-shadow: 0 0 6px #ffb04a; } #soulG.full span { color: #ffd36a; }
   #beastG { display: flex; align-items: center; gap: 3px; margin-top: 3px; } #beastG i { flex: 1; height: 6px; background: #ffffff1f; border-radius: 3px; overflow: hidden; } #beastG i b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff5a3a, #ffd36a); transition: width .25s; } #beastG span { font-size: 11px; margin-left: 4px; color: #ffcf8a; white-space: nowrap; } #beastG.full i b { box-shadow: 0 0 6px #ffb04a; background: linear-gradient(90deg, #ff8a3a, #fff0a0); } #beastG.full span { color: #fff0a0; } /* 獸神化條：神化條每集滿一次進一格 */
-  .pw { margin-top: 3px; }
+  .pw { margin-top: 3px; } #shRow { display: flex; gap: 8px; align-items: baseline; font-size: 13px; } #shVal { color: #bfe6ff; text-shadow: 0 0 6px #4f8fff; } #shPill { color: #ffd36a; font-size: 12px; } #shRow.low #shVal { color: #ff7a6a; text-shadow: 0 0 6px #ff3a2a; } #shRow.gain #shVal { animation: shgain .5s; } @keyframes shgain { 30% { transform: scale(1.25); color: #fff; } }
   .pw.transformed .bar i { background: linear-gradient(90deg, #4f8fff, #bfe6ff); } .pw.cooldown .bar i { background: #6a6a7a; }
   .pw.super .bar i { background: linear-gradient(90deg, #ff5a3a, #ffd36a, #fff6d0); } .pw.super.ready .bar { box-shadow: 0 0 12px #ff9a3a; } .pw.super #pwText { color: #ffb070; }
   #select em.sup { color: #ffc070; } #select em.sup.off { opacity: .55; }
   .pw.ready .bar { box-shadow: 0 0 8px #ffd36a; } #pwText { font-size: 10px; opacity: .85; } .pw.ready #pwText { color: #ffd36a; font-weight: 700; }
   .tf.ready { border-color: #ffd36a !important; box-shadow: 0 0 14px #ffd36a; animation: tfpulse 0.8s infinite alternate; } @keyframes tfpulse { to { box-shadow: 0 0 4px #ffd36a; } }
+  #tSup { width: 64px; height: 64px; right: calc(env(safe-area-inset-right) + 268px); bottom: calc(env(safe-area-inset-bottom) + 92px); background: #3a1a10cc; color: #ffb070; }
+  .tf.sup.ready { border-color: #ff9a3a !important; box-shadow: 0 0 14px #ff9a3a; }
   #tTf { width: 64px; height: 64px; right: calc(env(safe-area-inset-right) + 196px); bottom: calc(env(safe-area-inset-bottom) + 92px); background: #3a2a10cc; color: #ffd36a; }
   .tb.cam { width: 40px; height: 40px; font-size: 18px; top: calc(env(safe-area-inset-top) + 40px); }
   #tRotL { right: calc(env(safe-area-inset-right) + 162px); } #tRotR { right: calc(env(safe-area-inset-right) + 116px); } #tZin { right: calc(env(safe-area-inset-right) + 70px); top: calc(env(safe-area-inset-top) + 88px); } #tZout { right: calc(env(safe-area-inset-right) + 18px); top: calc(env(safe-area-inset-top) + 88px); }
@@ -142,7 +144,6 @@ try { var bg = ((JSON.parse(localStorage.getItem('fengshen.admin.v1') || '{}').s
   .bootTrack { height: 10px; border-radius: 6px; background: #ffffff1a; overflow: hidden; border: 1px solid #ffd9a044; }
   #bootBar { height: 100%; width: 0; background: linear-gradient(90deg, #ff9a4a, #ffd9a0); transition: width .25s; }
   #bootTxt { margin-top: 10px; font-size: 13px; opacity: .8; min-height: 18px; }
-  #bootTap { margin-top: 12px; font-size: 14px; color: #ffd9a0; animation: bootTapPulse 1.6s ease-in-out infinite; cursor: pointer; } @keyframes bootTapPulse { 50% { opacity: .45; } }
   .bootLore { margin: 22px auto 0; max-width: 520px; padding: 0 18px; font-size: 14px; line-height: 1.7; color: #f3e6d0; opacity: .9; min-height: 4.2em; transition: opacity .5s; } .bootLore b { display: block; color: #ffd9a0; font-size: 12px; letter-spacing: 3px; margin-bottom: 4px; }
   #bootGo { margin-top: 18px; padding: 12px 46px; border-radius: 12px; border: none; background: #ffd9a0; color: #1d141b; font: inherit; font-size: 18px; font-weight: 900; letter-spacing: 6px; cursor: pointer; box-shadow: 0 0 22px #ffd9a088; }
   .bootTip { margin-top: 16px; font-size: 11.5px; opacity: .55; }
@@ -170,7 +171,7 @@ try { var bg = ((JSON.parse(localStorage.getItem('fengshen.admin.v1') || '{}').s
 <div class="ui" id="topL">
   <button class="ib" id="btnPause" title="暫停（Esc）">☰</button>
   <div id="stat" class="noev"><b id="formName">楊戩・人形</b><span id="foes"></span><div class="bar"><i id="hpFill"></i></div><span id="hpText"></span>
-    <div class="pw" id="pw"><div class="bar"><i id="pwFill"></i></div><span id="pwText"></span></div><div id="beastG" style="display:none"><i><b></b></i><i><b></b></i><span>獸神化</span></div></div>
+    <div class="pw" id="pw"><div id="shRow"><b id="shVal">神魂 0</b><span id="shPill">回魂丹 ×0</span></div><span id="pwText"></span></div></div>
 </div>
 <div class="ui" id="fps"></div>
 <div class="ui noev" id="diag"></div>
@@ -183,8 +184,9 @@ try { var bg = ((JSON.parse(localStorage.getItem('fengshen.admin.v1') || '{}').s
   <div class="sk" data-skill="2"><b>3</b><span class="sn">氣勁波</span><i></i></div>
   <div class="sk" data-dodge><b>Shift</b>閃避<i></i></div>
   <div class="sk tf float" data-btn="transform"><b>G</b>神化</div>
+  <div class="sk tf sup float" data-btn="super"><b>H</b>獸神化</div>
 </div>
-<div class="ui noev" id="help">點畫面鎖定滑鼠・移動滑鼠轉鏡頭・Z/C 旋轉・滾輪／+ - 縮放<br>WASD 移動（持續移動自動奔跑）・左鍵／J 普攻（連按三段）<br>右鍵／K 格擋・Shift 閃避・空白 跳躍・1/2/3 技能・G 神化・Tab 鎖定・Esc 暫停</div>
+<div class="ui noev" id="help">點畫面鎖定滑鼠・移動滑鼠轉鏡頭・Z/C 旋轉・滾輪／+ - 縮放<br>WASD 移動（持續移動自動奔跑）・左鍵／J 普攻（連按三段）<br>右鍵／K 格擋・Shift 閃避・空白 跳躍・1/2/3 技能・G 神化・H 獸神化・Tab 鎖定・Esc 暫停</div>
 <div id="touch">
   <div class="tb" id="tAtk" data-btn="attack">攻擊</div>
   <div class="tb" id="tDodge" data-btn="dodge" data-dodge>閃避<i></i></div>
@@ -195,6 +197,7 @@ try { var bg = ((JSON.parse(localStorage.getItem('fengshen.admin.v1') || '{}').s
   <div class="tb" id="tS3" data-btn="s3" data-skill="2"><span class="sn">氣波</span><i></i></div>
   <div class="tb" id="tLock" data-btn="lock">鎖定</div>
   <div class="tb tf float" id="tTf" data-btn="transform">神化</div>
+  <div class="tb tf sup float" id="tSup" data-btn="super">獸神化</div>
   <div class="tb cam" id="tRotL" data-btn="rotL" data-hold>⟲</div><div class="tb cam" id="tRotR" data-btn="rotR" data-hold>⟳</div>
   <div class="tb cam" id="tZin" data-btn="zoomIn" data-hold>＋</div><div class="tb cam" id="tZout" data-btn="zoomOut" data-hold>－</div>
 </div>
@@ -202,7 +205,7 @@ try { var bg = ((JSON.parse(localStorage.getItem('fengshen.admin.v1') || '{}').s
 <div class="ui noev" id="obj"></div>
 <div class="ui noev" id="boss"><span id="bossName"></span><div class="bar"><i id="bossFill"></i></div><span id="bossPhase"></span></div>
 <div class="ui" id="dlg"><div id="dlgName"></div><div id="dlgText"></div><small>點擊／Enter 繼續 ▶</small></div>
-<div id="boot"><div class="bootIn"><h1>神話封神</h1><div class="bootTrack"><div id="bootBar"></div></div><div id="bootTxt">準備中…</div><div id="bootTap" style="display:none">🔊 點一下畫面，播放主題曲《封神一念》</div><button id="bootGo" style="display:none">進入遊戲</button><div id="bootLore" class="bootLore"></div></div></div>
+<div id="boot"><div class="bootIn"><h1>神話封神</h1><div class="bootTrack"><div id="bootBar"></div></div><div id="bootTxt">準備中…</div><button id="bootGo" style="display:none">進入遊戲</button><div id="bootLore" class="bootLore"></div></div></div>
 <div id="select"><div class="selp"><h1>神話封神</h1><h3 id="selSub">第一關・妖亂村口　—　選擇角色</h3><div id="selCards"></div><div id="selStages"></div><button id="selStart" disabled>開始第一關</button><button id="coopOpen">🌐 多人連線（最多 4 人）</button><button id="sbOpen">💾 存檔備份／還原</button><div id="selLoad">模型載入中…</div></div></div>
 <div class="ov" id="coop"><div class="panel coopP"><h2>多人連線</h2>
   <p class="coopTip">最多 4 人一起闖關。房主（最早進房的人）選關卡並開始，其他人選好自己的角色後等待。</p>
@@ -217,14 +220,15 @@ try { var bg = ((JSON.parse(localStorage.getItem('fengshen.admin.v1') || '{}').s
   <div class="sbRow"><button id="sbPaste">用備份碼還原</button><label class="sbFileL">用備份檔還原<input type="file" id="sbFile" accept=".json,application/json,text/plain"></label></div>
   <p id="sbMsg"></p><button id="sbClose">關閉</button></div></div>
 <div id="coopBadge"></div>
-<div class="ov" id="stageClear"><div class="panel"><h2 id="scTitle">第一關 完成！</h2><p style="text-align:center;color:#ffd34a;font-weight:900;white-space:pre-line;display:none" id="scUnlock"></p><p style="text-align:center" id="scDesc">九尾天狐的妖氣散去，村子恢復了平靜。</p>
+<div class="ov" id="stageClear"><div class="panel"><h2 id="scTitle">第一關 完成！</h2><p style="text-align:center;color:#ffd34a;font-weight:900;white-space:pre-line;display:none" id="scUnlock"></p><p style="text-align:center" id="scDesc">九尾天狐的妖氣散去，村子恢復了平靜。</p><p style="text-align:center;color:#bfe6ff;font-weight:700" id="scSoul"></p>
   <table><tr><td>通關時間</td><td id="scTime"></td></tr><tr><td>最佳紀錄</td><td id="scBest"></td></tr><tr><td>擊破妖獸</td><td id="scKills"></td></tr></table>
   <button class="pri" id="scNext" style="display:none">下一關</button><button id="scRetry">再挑戰一次</button><button id="scSelect">選擇角色</button></div></div>
 <div class="ui" id="clear"><b>測試場景清空！</b><div style="font-size:12px;opacity:.8">妖獸全數擊破（神魂碎片、Boss 將於 P4／P5 加入）</div><button id="cReset">再來一次（R）</button></div>
 <div class="ov" id="pause"><div class="panel"><h2>暫停</h2>
-  <p>《神話封神》開發中。第一關：救下被妖獸追殺的村民，前往後山天壇擊敗神化妲己。神力滿按 G 神化（60 秒）。</p>
+  <p>《神話封神》開發中。第一關：救下被妖獸追殺的村民，前往後山天壇擊敗神化妲己。按 G 神化（60 秒），消耗神魂。</p>
   <button class="pri" id="pResume">繼續</button><button id="pReset">重新開始（R）</button><button id="pSelect">更換角色</button><a href="./gm.html" target="_blank" rel="noopener">GM 編輯器（數值／動作／音樂／特效）</a><button id="pQuality">畫質</button><button id="pHD">第一關畫面</button><button id="pSave">💾 存檔備份／還原</button><button id="pArt">美術調整／慢動作測試（F9）</button><button id="pSafe">安全顯示模式（畫面異常時用）</button><button id="pDiag">顯示除錯資訊</button></div></div>
-<div class="ov" id="dead"><div class="panel"><h2>力竭倒下</h2><p style="text-align:center">3 秒後於村口重生</p></div></div>
+<div class="ov" id="dead"><div class="panel"><h2>力竭倒下</h2><p style="text-align:center;white-space:pre-line" id="deadMsg">3 秒後於村口重生</p></div></div>
+<div class="ov" id="gameOver"><div class="panel"><h2 style="color:#ff7a6a">神魂耗盡</h2><p style="text-align:center;white-space:pre-line" id="goMsg">神魂已用盡，無法再回魂。</p><button class="pri" id="goRetry">重新挑戰本關</button><button id="goSelect">選擇角色</button></div></div>
 <script type="module" src="/src/fengshen/main.js"></script>
 </body>
 </html>

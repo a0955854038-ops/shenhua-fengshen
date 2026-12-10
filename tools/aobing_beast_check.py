@@ -4,12 +4,12 @@ R=[]
 def ck(n,ok): R.append(ok); print(('PASS ' if ok else 'FAIL ')+n)
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader']); c=b.new_context(viewport={'width':900,'height':560})
-    c.add_init_script("localStorage.setItem('fengshen.admin.v1',JSON.stringify({schemaVersion:1,sections:{test:{unlockAll:true}}}));localStorage.setItem('fengshen.terrain','0');localStorage.setItem('fengshen.hd','0');")
+    c.add_init_script("localStorage.setItem('fengshen.admin.v1',JSON.stringify({schemaVersion:1,sections:{test:{unlockAll:true}}}));localStorage.setItem('fengshen.terrain','0');localStorage.setItem('fengshen.hd','0');localStorage.setItem('fengshen.shenhun.v1','{\"v\":1000}');")
     pg=c.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto('http://localhost:8766/index.html?mode=sandbox&soul=aobing'); pg.wait_for_function(f'window.__fengshen && {G}.hero.views.divine.isGlb',timeout=90000); pg.wait_for_timeout(3000)
-    pg.evaluate(f"(()=>{{const h={G}.hero; h.pos.set(0,0,16); h.tf.power=200; h.state='idle';}})()")
+    pg.evaluate(f"(()=>{{const h={G}.hero; h.pos.set(0,0,16); h.state='idle';}})()")
     for _ in range(6):
-        pg.keyboard.press('KeyG'); pg.wait_for_timeout(400)
+        pg.keyboard.press('KeyH'); pg.wait_for_timeout(400)
         if pg.evaluate(f"{G}.hero.tf.state!=='human'"): break
     pg.wait_for_function(f"{G}.hero.tf.state==='transformed'",timeout=15000); pg.wait_for_timeout(2500)
     ck('飛龍：離地約 1.8 公尺 (y=%.2f)' % pg.evaluate(f"{G}.hero.view.inner.position.y"), 1.4 < pg.evaluate(f"{G}.hero.view.inner.position.y") < 2.2)

@@ -1,6 +1,6 @@
 // 《神話封神》存檔：使用獨立 key（fengshen.*.v1），不讀寫《機甲前線》的 mechfront.*。
 // 每份資料都有 schemaVersion；版本不同時走 migrate()，讀檔失敗則回到預設值（不覆蓋原資料以外的東西）。
-export const KEYS = { progress: 'fengshen.progress.v1', souls: 'fengshen.souls.v1', settings: 'fengshen.settings.v1', admin: 'fengshen.admin.v1' };
+export const KEYS = { progress: 'fengshen.progress.v1', souls: 'fengshen.souls.v1', settings: 'fengshen.settings.v1', admin: 'fengshen.admin.v1', shenhun: 'fengshen.shenhun.v1' };
 export const SCHEMA_VERSION = 1;
 const DEFAULT_SETTINGS = { schemaVersion: SCHEMA_VERSION, quality: 'auto', volume: 70, camSens: 1, touchScale: 1, touchOpacity: 0.85, aimAssist: true };
 

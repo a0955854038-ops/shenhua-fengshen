@@ -218,7 +218,7 @@ export class StoryBase {
     const best = old && old.bestTime ? Math.min(old.bestTime, sec) : sec;
     save(KEYS.progress, { ...prev, [K]: { cleared: true, bestTime: best, soul: this.g.soul.id } });
     { const n = +String(K).replace('stage', ''), el = $('scUnlock'), joined = (old && old.cleared) ? [] : PLAYABLE.filter((id) => SOULS[id].unlockStage === n && SOULS[id].available); const woke = (old && old.cleared) ? [] : PLAYABLE.filter((id) => SOULS[id].awakenStage === n && SOULS[id].available && (joined.includes(id) || !this.g.isUnlocked || this.g.isUnlocked(id))); // 獸神化覺醒
-      const txt = joined.map((id) => `✦ ${SOULS[id].displayName} 加入！\n${SOULS[id].joinLine || ''}\n（回到選角畫面即可使用）`).concat(woke.map((id) => `✦ ${SOULS[id].displayName} 覺醒獸神化：${SOULS[id].formNames[2]}！\n${SOULS[id].awakenLine || ''}\n（神化條每集滿一次，獸神化條進一格；兩格全滿按 G 獸神化）`));
+      const txt = joined.map((id) => `✦ ${SOULS[id].displayName} 加入！\n${SOULS[id].joinLine || ''}\n（回到選角畫面即可使用）`).concat(woke.map((id) => `✦ ${SOULS[id].displayName} 覺醒獸神化：${SOULS[id].formNames[2]}！\n${SOULS[id].awakenLine || ''}\n（按 H 獸神化，消耗 2 單位神魂）`));
       if (el) { el.style.display = txt.length ? '' : 'none'; el.textContent = txt.join('\n'); } }
     this.g.onStageClear && this.g.onStageClear(K);
     $('scTime').textContent = `${Math.floor(sec / 60)} 分 ${sec % 60} 秒`; $('scKills').textContent = this.kills; $('scBest').textContent = `${Math.floor(best / 60)} 分 ${best % 60} 秒`;

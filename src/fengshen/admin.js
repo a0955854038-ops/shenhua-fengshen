@@ -1,7 +1,7 @@
 // GM 設定：GM 編輯器（gm.html）把修改存到 localStorage「fengshen.admin.v1」，遊戲啟動時套用；
 // 遊戲開著時也會監聽 storage 事件即時套用（數值物件就地修改，敵人、技能、特效直接生效）。
 // 儲存格式：{ schemaVersion, sections: { 區塊名: 完整的區塊值 } }；只存有改過的區塊，「恢復預設」就是刪掉該區塊。
-import { FS_PLAYER, FS_COMBO, FS_SKILLS, FS_ENEMIES, FS_BOSS, FS_STAGE1, FS_STAGE2, FS_STAGE3, FS_STAGE4, FS_STAGE5, FS_STAGE6, FS_STAGE7, FS_STAGE8, FS_STAGE9, FS_STAGE10, FS_FX, FS_ANIM, FS_TEST } from './config.js';
+import { FS_PLAYER, FS_COMBO, FS_SKILLS, FS_ENEMIES, FS_BOSS, FS_STAGE1, FS_STAGE2, FS_STAGE3, FS_STAGE4, FS_STAGE5, FS_STAGE6, FS_STAGE7, FS_STAGE8, FS_STAGE9, FS_STAGE10, FS_FX, FS_ANIM, FS_TEST, FS_RULES } from './config.js';
 import { SOULS } from './souls/SoulCatalog.js';
 import './souls/SuperForms.js'; // 獸神化資料（superTransform 等）
 import { BGM_CONFIG } from './audio/Bgm.js';
@@ -33,6 +33,7 @@ export const SECTIONS = {
   fx: { label: '技能特效', target: FS_FX },
   anim: { label: '角色動作', target: FS_ANIM },
   bgm: { label: '背景音樂', target: BGM_CONFIG },
+  rules: { label: '神魂規則', target: FS_RULES },
   test: { label: '測試開關', target: FS_TEST },
 };
 const clone = (o) => JSON.parse(JSON.stringify(o));

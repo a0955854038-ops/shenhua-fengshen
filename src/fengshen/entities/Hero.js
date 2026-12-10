@@ -170,8 +170,9 @@ export class Hero {
     const S = this.skills[i]; if (!S || this.cds[i] > 0 || this.busy || !this.grounded || this.skillLocked(i)) return false;
     this.cds[i] = S.cd; this.state = 'skill'; this.skill = S; this.t = 0; this.hitSet.clear(); this.hitCount = -1; this.cast = false; this.slashed = false; this.blasted = false; this.beastCast = false; this.actionId++; this.autoFace(g); g.fx.sound('skill'); return true;
   }
-  startTransform(g) {
-    if (['dodge', 'dead', 'transform', 'skill'].includes(this.state) || !this.alive || !this.tf.tryStart()) return false; // 普攻中、受擊硬直中也能神化（覺醒脫困／接招）
+  startTransform(g, sup = false) { // sup：獸神化（扣 2 單位神魂）
+    if (['dodge', 'dead', 'transform', 'skill'].includes(this.state) || !this.alive) return false;
+    if (!this.tf.tryStart(sup)) { if (g.onTransformDenied) g.onTransformDenied(sup); return false; } // 普攻中、受擊硬直中也能神化（覺醒脫困／接招）
     this.comboIdx = -1; this.buffer = false;
     this.state = 'transform'; this.t = 0; this.iframe = this.tf.T.startDur + 0.2; g.onTransformStart(this); return true;
   }
@@ -181,9 +182,10 @@ export class Hero {
     for (const a of [this.skillCd, this.divineCd]) for (let i = 0; i < a.length; i++) a[i] = Math.max(0, a[i] - dt);
     this.dodgeCd = Math.max(0, this.dodgeCd - dt); this.iframe = Math.max(0, this.iframe - dt); this.flashT = Math.max(0, this.flashT - dt);
     this.t += dt; this.tf.update(dt);
-    if (this.state === 'dead') { this.deadT += dt; if (this.deadT > P.respawn) { this.reset(); g.onHeroRespawn(); } this.animate(dt); return; }
+    if (this.state === 'dead') { this.deadT += dt; if (this.deadT > P.respawn && !g.gameOver) { this.reset(); g.onHeroRespawn(); } this.animate(dt); return; }
     const mvLen = Math.hypot(cmd.mx, cmd.mz);
-    if (cmd.transform) this.startTransform(g);
+    if (cmd.transform) this.startTransform(g, false);
+    else if (cmd.superT) this.startTransform(g, true);
     if (!this.busy) {
       if (cmd.dodge && this.dodgeCd <= 0 && this.grounded) {
         this.state = 'dodge'; this.t = 0; this.iframe = P.dodge.iframes; this.dodgeCd = P.dodge.dur + P.dodge.cd;

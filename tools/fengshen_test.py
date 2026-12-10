@@ -14,7 +14,7 @@ with sync_playwright() as p:
     # 正式版預設只有楊戩、關卡依序解鎖；測試時用 GM 測試開關全部開放
     _nc = b.new_context
     def _ctx(**kw):
-        c = _nc(**kw); c.add_init_script("try{const k='fengshen.admin.v1';const d=JSON.parse(localStorage.getItem(k)||'null')||{schemaVersion:1,sections:{}};d.sections=d.sections||{};if(!d.sections.test)d.sections.test={unlockAll:true,awakenAll:false};localStorage.setItem(k,JSON.stringify(d));if(localStorage.getItem('fengshen.terrain')==null)localStorage.setItem('fengshen.terrain','0');if(localStorage.getItem('fengshen.hd')==null)localStorage.setItem('fengshen.hd','0');}catch(e){}"); return c
+        c = _nc(**kw); c.add_init_script("try{localStorage.setItem('fengshen.shenhun.v1','{\"v\":99999}');const k='fengshen.admin.v1';const d=JSON.parse(localStorage.getItem(k)||'null')||{schemaVersion:1,sections:{}};d.sections=d.sections||{};if(!d.sections.test)d.sections.test={unlockAll:true,awakenAll:false};localStorage.setItem(k,JSON.stringify(d));if(localStorage.getItem('fengshen.terrain')==null)localStorage.setItem('fengshen.terrain','0');if(localStorage.getItem('fengshen.hd')==null)localStorage.setItem('fengshen.hd','0');}catch(e){}"); return c
     b.new_context = _ctx
     pg = b.new_context(viewport={'width': 1100, 'height': 650}).new_page()
     pg.on('pageerror', lambda e: errors.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errors.append(m.text))
@@ -107,16 +107,17 @@ with sync_playwright() as p:
     check('鏡頭：滾輪拉近', pg.evaluate(f"{G}.cam.dist") >= 5)
     # 開源角色模型
     check('GLB 模型：凡身／神化楊戩（含三尖兩刃刀、骨架動畫）', waitfor(pg, f"{G}.hero.views.human.isGlb && {G}.hero.views.divine.isGlb && !!{G}.hero.views.human.spear && !!{G}.hero.views.human.asset.clips.Attack", 30000))
-    check('神力未滿：神化鍵隱藏', pg.evaluate("!document.querySelector('.sk.tf').classList.contains('show')"))
+    pg.evaluate(f"{G}.shenhun.set(0)"); pg.wait_for_timeout(300)
+    check('神魂不足：神化鍵隱藏', pg.evaluate("!document.querySelector('.sk.tf').classList.contains('show')"))
     # 神化覺醒：神力累積 → G 神化 → 12 秒 → 冷卻 18 秒
     pg.evaluate(f"(()=>{{const g={G}, h=g.hero; h.reset(); h.pos.set(0,0,20); h.yaw=0; const t=window.__t=g.enemies.find(e=>e.type==='imp'&&e.alive); g.enemies.forEach(e=>{{ if(e!==t) e.pos.set(e.home.x+300,0,e.home.z); }}); t.alive=true; t.pos.set(0,0,21.8); t.setState('recover'); t.cd=99; t.hp=t.hpMax=9999; }})()")
-    pg.keyboard.press('KeyG'); pg.wait_for_timeout(100); check('神力未滿不能神化', not pg.evaluate(f"{G}.hero.divine"))
+    pg.keyboard.press('KeyG'); pg.wait_for_timeout(100); check('神魂不足不能神化', not pg.evaluate(f"{G}.hero.divine"))
     for i in range(6): pg.keyboard.press('KeyJ'); pg.wait_for_timeout(120)
-    pg.wait_for_timeout(400); pw = pg.evaluate(f"{G}.hero.tf.power"); check(f'命中累積神力（{pw}）', pw > 0)
-    pg.evaluate(f"(()=>{{const h={G}.hero; h.tf.power=100; h.hp=150;}})()")
-    check('神力滿：神化鍵浮出', waitfor(pg, "document.querySelector('.sk.tf').classList.contains('show')", 2000))
+    pg.wait_for_timeout(400); check('HUD 神魂數字顯示', pg.evaluate("document.getElementById('shVal').textContent==='神魂 0' && document.getElementById('shPill').textContent==='回魂丹 ×0'"))
+    pg.evaluate(f"(()=>{{const h={G}.hero; {G}.shenhun.set(1000); h.hp=150;}})()")
+    check('神魂足夠：神化鍵浮出', waitfor(pg, "document.querySelector('.sk.tf').classList.contains('show')", 2000))
     pg.keyboard.press('KeyG'); pg.wait_for_timeout(150)
-    check('神力滿 → G 進入神化（變身中無敵）', pg.evaluate(f"{G}.hero.tf.state==='start' && {G}.hero.state==='transform' && {G}.hero.iframe>0"))
+    check('G 進入神化、扣 40 神魂（變身中無敵）', pg.evaluate(f"{G}.hero.tf.state==='start' && {G}.hero.state==='transform' && {G}.hero.iframe>0 && {G}.shenhun.value===960"))
     check('神化保留血量比例（150/300 → 225/450）', abs(pg.evaluate(f"{G}.hero.hp") - 225) < 1 and pg.evaluate(f"{G}.hero.hpMax") == 450)
     check('神化時外觀切換成機械神將', waitfor(pg, f"{G}.hero.view==={G}.hero.views.divine && {G}.hero.tf.state==='transformed'", 4000))
     check('神化技能欄替換（天眼標記／裂空突刺／神光斬）', pg.evaluate("[...document.querySelectorAll('#skillbar .sn')].map(e=>e.textContent).join(',')").startswith('天眼標記,裂空突刺,神光斬'))
@@ -134,11 +135,10 @@ with sync_playwright() as p:
     pg.evaluate(f"(()=>{{const h={G}.hero; window.__t.pos.set(h.pos.x+Math.sin(h.yaw)*6,0,h.pos.z+Math.cos(h.yaw)*6); window.__t.hp=9999; window.__t.alive=true; window.__t.setState('recover'); if(h.state==='skill'){{h.state='idle';h.skill=null;}} }})()")
     pg.keyboard.press('Digit2')
     check('裂空突刺：突進命中', waitfor(pg, "window.__t.hp < 9999", 1500))
-    check('神化中不累積神力', pg.evaluate(f"{G}.hero.tf.power") == 0)
     check('楊戩神化時間 60 秒', pg.evaluate(f"{G}.soul.transform.duration") == 60 and pg.evaluate(f"{G}.hero.tf.remaining") > 50)
     pg.evaluate(f"{G}.hero.tf.t = 59.9"); 
     check('60 秒後自動解除 → 冷卻', waitfor(pg, f"{G}.hero.tf.state==='cooldown' && !{G}.hero.divine && {G}.hero.hpMax===300", 3000))
-    pg.evaluate(f"{G}.hero.tf.power=100"); pg.keyboard.press('KeyG'); pg.wait_for_timeout(100)
+    pg.keyboard.press('KeyG'); pg.wait_for_timeout(100)
     check('冷卻中不能再神化', pg.evaluate(f"{G}.hero.tf.state") == 'cooldown')
     check('冷卻 18 秒', 16 < pg.evaluate(f"{G}.hero.tf.cooldown") <= 18)
     pg.evaluate(f"(()=>{{const tf={G}.hero.tf; tf.cooldown=0.05;}})()")
@@ -158,8 +158,8 @@ with sync_playwright() as p:
     m.on('pageerror', lambda e: errors.append('mobile: ' + str(e)))
     m.goto(base + '/index.html?mode=sandbox'); m.wait_for_function('window.__fengshen', timeout=30000); m.wait_for_timeout(1000)
     check('手機：顯示觸控按鈕（攻擊、閃避、跳、格擋、3 技能、鎖定、神化、旋轉×2、縮放×2）', m.evaluate("document.body.classList.contains('touch') && getComputedStyle(document.getElementById('touch')).display==='block' && document.querySelectorAll('#touch .tb').length===13"))
-    m.evaluate("window.__fengshen.game.hero.tf.power=100"); m.wait_for_timeout(300)
-    check('手機：神力滿神化鍵浮出', m.evaluate("document.getElementById('tTf').classList.contains('show')"))
+    m.evaluate("window.__fengshen.game.shenhun.set(1000)"); m.wait_for_timeout(300)
+    check('手機：神魂足夠神化鍵浮出', m.evaluate("document.getElementById('tTf').classList.contains('show')"))
     m.tap('#tAtk'); m.wait_for_timeout(60); check('手機：點攻擊按鈕出招', m.evaluate("window.__fengshen.game.hero.state==='attack'"))
     m.screenshot(path=str(out / 'fs_p3_mobile.png'))
     # ---- 角色選擇 ----
@@ -222,8 +222,8 @@ with sync_playwright() as p:
     # ---- 第二～十關：同行夥伴、三區（含封印碑／守門／中頭目／區域危險）、Boss（多 Boss、三階段）、通關與下一關 ----
     CN = '一二三四五六七八九十'
     STG = [(2, ['aobing'], 'nezha_h', 7000), (3, ['kui'], 'leizhenzi_h', 8600), (4, ['pheasant'], 'nezha_h', 10000), (5, ['jiuwei'], 'nezha_h', 13200),
-           (6, ['kongxuan'], 'daji_h', 11600), (7, ['wenzhong'], 'daji_h', 12700), (8, ['yunxiao', 'qiongxiao', 'bixiao'], 'daji_h', 5300),
-           (9, ['zhuxian', 'luxian', 'xianxian', 'juexian'], 'daji_h', 4300), (10, ['tongtian'], 'daji_h', 17600)]
+           (6, ['kongxuan'], 'daji_h', 13300), (7, ['wenzhong'], 'daji_h', 12700), (8, ['yunxiao', 'qiongxiao', 'bixiao'], 'daji_h', 7400),
+           (9, ['zhuxian', 'luxian', 'xianxian', 'juexian'], 'daji_h', 6000), (10, ['tongtian'], 'daji_h', 24600)]
     BL = f"({G}.story.bosses||[{G}.story.boss])"
     for stg, kinds, ally, hp in STG:
         q = b.new_context(viewport={'width': 1000, 'height': 600}).new_page()

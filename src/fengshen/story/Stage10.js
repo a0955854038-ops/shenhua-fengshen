@@ -15,7 +15,7 @@ export class Stage10 extends Part2Story {
     yield this.say(this.N(2), '從陳塘關、燕山、軒轅墳、朝歌……一路打到這裡了啊。', 'r');
     yield this.say(P, '最後一戰。大家——一起上！', 'l');
     this.go();
-    yield* this.areas([null, [this.N(0), '萬仙陣的殘部從雲海湧來了！守住天橋一分半！', 3], null]);
+    yield* this.areas([null, [this.N(0), '萬仙陣的殘部從雲海湧來了！守住天橋一分四十五秒！', 3], null]);
     const BP = yield* this.bossStage(18);
     this.bossCam(BP, 16, 4);
     for (let k = 0; k < 3; k++) { g.fx.pfx.play('holyPillar', { x: BP.x + (k - 1) * 6, y: 0, z: BP.z - 4 }, { size: 1.4 }); g.shake(0.3); yield sleep(0.35); }

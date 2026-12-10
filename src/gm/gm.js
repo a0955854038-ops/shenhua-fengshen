@@ -28,11 +28,12 @@ const setP = (o, p, v) => { const last = p[p.length - 1]; getP(o, p.slice(0, -1)
 
 // ---- 欄位中文名稱 ----
 const L = {
+  unit: '1 單位神魂（＝1 顆回魂丹）', start: '新存檔初始神魂', superMul: '獸神化消耗(單位)', deathMul: '死亡消耗(單位)', superCdMul: '獸神化冷卻倍率', retryMin: '耗盡後重來至少給', gain: '神魂獲得', kill: '擊殺小妖', elite: '擊殺精英', miniboss: '擊敗中頭目', boss: '擊敗 Boss', clear: '過關獎勵',
   hp: '體力', atk: '攻擊力', def: '防禦', crit: '暴擊率', critMul: '暴擊倍率', walk: '走路速度', run: '奔跑速度', runAfter: '自動奔跑延遲(秒)', turn: '轉身速度', radius: '碰撞半徑', height: '身高(公尺)',
   jumpV: '跳躍力', gravity: '重力', dodge: '閃避', dist: '距離', dur: '持續(秒)', iframes: '無敵時間(秒)', cd: '冷卻(秒)', block: '格擋', reduce: '減傷比例', arcDeg: '角度(°)', moveMul: '移動倍率',
   hurtStun: '受擊硬直(秒)', respawn: '重生點 / 秒數', name: '名稱', hitStart: '判定開始(秒)', hitEnd: '判定結束(秒)', range: '範圍', mul: '傷害倍率', lunge: '前衝', knock: '擊退', stun: '硬直(秒)', buffer: '連段緩衝(秒)',
   heavy: '重擊', id: '代號', key: '按鍵', dash: '突進距離', multiHit: '段數', castAt: '施放時間(秒)', projectile: '投射物', speed: '速度', pierce: '穿透', mark: '標記', time: '持續(秒)', nova: '範圍光刃', unlockLevel: '解鎖等級',
-  transform: '神化', power: '神力上限', startDur: '變身時間(秒)', duration: '神化時間(秒)', endDur: '解除時間(秒)', cooldown: '冷卻(秒)', atkMul: '攻擊倍率', defAdd: '防禦加成', speedMul: '速度倍率', hpMul: '血量倍率',
+  transform: '神化', power: '（已停用）', startDur: '變身時間(秒)', duration: '神化時間(秒)', endDur: '解除時間(秒)', cooldown: '冷卻(秒)', atkMul: '攻擊倍率', defAdd: '防禦加成', speedMul: '速度倍率', hpMul: '血量倍率',
   transformed: '神化體型', combo: '神化三段普攻', skillTree: '神化技能', humanSkillNames: '人形技能名稱', windup: '前搖(秒)', recover: '收招(秒)', aggro: '發現距離', leash: '追擊上限', poise: '霸體 / 破防值', reward: '神力獎勵',
   color: '顏色', keep: '保持距離', fly: '飛行高度', orb: '火球', life: '存在(秒)', aoe: '範圍攻擊半徑', scale: '放大倍率', base: '基本型', stagger: '破防時間(秒)', phase2: '第二階段', at: '時機', windupMul: '前搖倍率',
   summon: '召喚', moves: '招式', claw: '狐爪', foxfire: '狐火彈幕', storm: '九尾旋風', blink: '魅影瞬移', count: '發數', count2: '二階段發數', spread: '散射角(°)', daji: '神化妲己',
@@ -116,6 +117,7 @@ function form(k, obj, path = [], key = null) {
 
 // ---- 分頁 ----
 const DESC = {
+  rules: '神魂規則：神魂像金錢一樣跨關累積。神化扣 1 單位、獸神化扣「獸神化消耗」單位、倒下扣「死亡消耗」單位；倒下時神魂不足 1 單位就真正陣亡（神魂耗盡）。回魂丹＝神魂 ÷ 1 單位。',
   player: '主角（楊戩、妲己共用）的基礎數值。傷害公式：max(1, 攻擊力 × 倍率 − 防禦)。',
   combo: '人形三段普攻：判定時間內以扇形掃掠命中；「重擊」可打出石甲妖、Boss 的硬直。',
   skills: '人形三個技能（1／2／3 鍵）。', soul_yangjian: '楊戩神化：神化時間、冷卻、倍率，與神化後的普攻、技能。', soul_daji: '妲己神化與技能（人形技能名稱也在這裡）。',
@@ -126,9 +128,9 @@ const DESC = {
   stage5: '第五關關卡「朝歌摘星樓」（最終章）：朝歌大街、午門廣場（守門 90 秒）、九間殿前（中頭目玉石琵琶精），最終 Boss 九尾妖狐（三階段）。橘點＝守門戰出兵點。',
   stage6: '第六關「金雞嶺」：嶺下營寨、糧草營（燒毀 3 輛糧草車）、嶺上關隘（火箭雨），Boss 孔宣（五色神光：正面減傷，要繞背）。',
   stage7: '第七關「十絕陣」：天絕陣（落雷）、地烈陣（4 座陣眼）、紅水陣（水柱），Boss 聞太師（陣心 4 座陣眼，每座減傷 20%）。',
-  stage8: '第八關「九曲黃河陣」：黃河渡口（水柱）、黃沙古道（沙暴守 75 秒）、九曲燈陣（熄滅 4 座燈台），Boss 三霄娘娘（三位同時）。',
+  stage8: '第八關「九曲黃河陣」：黃河渡口（水柱）、黃沙古道（沙暴守 90 秒）、九曲燈陣（熄滅 4 座燈台），Boss 三霄娘娘（三位同時）。',
   stage9: '第九關「誅仙陣」：誅仙門（劍雨）、戮仙門（中頭目多寶道人）、陷仙門（陣眼＋劍雨），Boss 誅仙四劍（四把同時，各守一門）。',
-  stage10: '第十關「封神台」（第二部最終章）：南天門、雲海天橋（守 90 秒）、封神台前（中頭目金靈聖母），最終 Boss 通天教主（三階段）。',
+  stage10: '第十關「封神台」（第二部最終章）：南天門、雲海天橋（守 105 秒）、封神台前（中頭目金靈聖母），最終 Boss 通天教主（三階段）。',
   stage1: '第一關關卡：開場妖獸、三個區域（結界、伏兵、精英增援）。點地圖可新增妖獸、Shift＋點擊刪除最近的妖獸。',
   test: '開發測試用。「顯示全部角色」打開時哪吒、雷震子可以直接選；關掉後依關卡解鎖（目前只有第一關，所以會顯示上鎖）。',
   soul_nezha: '哪吒神化與技能。', soul_leizhenzi: '雷震子神化與技能。', soul_aobing: '敖丙神化與技能（第二關打敗他之後加入）。', soul_huangtianhua: '黃天化神化與技能（八角玉銅錘；第二部起加入）。',
@@ -136,7 +138,7 @@ const DESC = {
 };
 let tab = 'player';
 const TABS = {};
-const NAV = [['數值', ['player', 'combo', 'skills', 'soul_yangjian', 'soul_daji', 'soul_nezha', 'soul_leizhenzi', 'soul_aobing', 'soul_huangtianhua', 'enemies', 'boss']], ['關卡', ['stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'stage6', 'stage7', 'stage8', 'stage9', 'stage10']], ['表現', ['anim', 'fx', 'bgm']], ['其他', ['test']]];
+const NAV = [['數值', ['player', 'combo', 'skills', 'soul_yangjian', 'soul_daji', 'soul_nezha', 'soul_leizhenzi', 'soul_aobing', 'soul_huangtianhua', 'enemies', 'boss', 'rules']], ['關卡', ['stage1', 'stage2', 'stage3', 'stage4', 'stage5', 'stage6', 'stage7', 'stage8', 'stage9', 'stage10']], ['表現', ['anim', 'fx', 'bgm']], ['其他', ['test']]];
 function buildNav() {
   const n = $('nav'); n.innerHTML = '';
   for (const [g, ks] of NAV) { n.append(h('div', { class: 'grp' }, g)); for (const k of ks) n.append(h('button', { 'data-k': k, class: k === tab ? 'on' : '', onclick: () => { tab = k; buildNav(); rerender(); } }, SECTIONS[k].label, h('i'))); }

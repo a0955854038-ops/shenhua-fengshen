@@ -8,7 +8,7 @@ def check(n, ok): res.append((n, bool(ok))); print(('PASS ' if ok else 'FAIL ') 
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
     c = b.new_context(viewport={'width': 1100, 'height': 650})
-    c.add_init_script("try{const k='fengshen.admin.v1';localStorage.setItem(k,JSON.stringify({schemaVersion:1,sections:{test:{unlockAll:true}}}));localStorage.setItem('fengshen.terrain','0');localStorage.setItem('fengshen.hd','0');}catch(e){}")
+    c.add_init_script("try{const k='fengshen.admin.v1';localStorage.setItem(k,JSON.stringify({schemaVersion:1,sections:{test:{unlockAll:true}}}));localStorage.setItem('fengshen.terrain','0');localStorage.setItem('fengshen.hd','0');localStorage.setItem('fengshen.shenhun.v1','{\"v\":1000}');}catch(e){}")
     errs = []
     for soul in ['daji', 'nezha', 'yangjian', 'leizhenzi', 'aobing', 'huangtianhua']:
         pg = c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -16,25 +16,29 @@ with sync_playwright() as p:
         pg.evaluate(f"{G}.soul.id") == soul or pg.evaluate(f"{G}.selectSoul && {G}.selectSoul('{soul}')")
         pg.wait_for_timeout(2500)
         check(f'{soul}: 已覺醒', pg.evaluate(f"{G}.hero.tf.awakened && {G}.soul.id==='{soul}'"))
-        # 普通神化不消耗神魂值；神魂值未滿三條時按 G 只是一般神化
-        pg.evaluate(f"(()=>{{const h={G}.hero; h.tf.power=150;}})()")
+        # 神魂制：G 神化扣 1 單位、H 獸神化扣 2 單位（不再有神力條）
+        pg.evaluate(f"(()=>{{const h={G}.hero; h.state='idle';}})()")
+        s0 = pg.evaluate("JSON.parse(localStorage.getItem('fengshen.shenhun.v1')).v")
         for _ in range(6):
             pg.keyboard.press('KeyG'); pg.wait_for_timeout(400)
             if pg.evaluate(f"{G}.hero.tf.state!=='human'"): break
-            pg.evaluate(f"(()=>{{const h={G}.hero; h.state='idle'; h.tf.power=150;}})()")
+            pg.evaluate(f"(()=>{{const h={G}.hero; h.state='idle';}})()")
         pg.wait_for_function(f"{G}.hero.tf.state==='transformed'", timeout=15000)
-        check(f'{soul}: 神力 1.5 條 → 一般神化，只用掉 1 條', pg.evaluate(f"{G}.hero.divine && !{G}.hero.super && Math.round({G}.hero.tf.power)===50"))
+        s1 = pg.evaluate("JSON.parse(localStorage.getItem('fengshen.shenhun.v1')).v")
+        check(f'{soul}: 按 G → 一般神化，扣 1 單位神魂（{s0}→{s1}）', pg.evaluate(f"{G}.hero.divine && !{G}.hero.super") and s0 - s1 == 40)
         pg.evaluate(f"(()=>{{const h={G}.hero; h.tf.t=999;}})()"); pg.wait_for_function(f"{G}.hero.tf.state==='cooldown'", timeout=15000)
-        pg.evaluate(f"(()=>{{const h={G}.hero; h.tf.cooldown=0; h.tf.set('human'); h.tf.power=200;}})()"); pg.wait_for_timeout(400)
-        check(f'{soul}: 獸神化條 2 格滿 → 可獸神化', pg.evaluate(f"{G}.hero.tf.superNext && {G}.hero.tf.ready"))
-        check(f'{soul}: HUD 獸神化條 2 格全滿、神化條歸零', pg.evaluate("document.getElementById('beastG').style.display!=='none' && document.getElementById('beastG').classList.contains('full') && document.getElementById('pwFill').style.width==='0%'"))
-        txt = pg.evaluate("document.getElementById('pwText').textContent"); check(f'{soul}: HUD 顯示獸神化提示（{txt}）', '獸神化' in txt)
+        check(f'{soul}: 神化冷卻＝18 秒', abs(pg.evaluate(f"{G}.hero.tf.cooldown") - 18) < 0.5)
+        pg.evaluate(f"(()=>{{const h={G}.hero; h.tf.cooldown=0; h.tf.set('human');}})()"); pg.wait_for_timeout(400)
+        check(f'{soul}: 神魂夠 → 可獸神化', pg.evaluate(f"{G}.hero.tf.superReady"))
+        check(f'{soul}: HUD 數字顯示神魂與回魂丹', pg.evaluate("/神魂 \\d+/.test(document.getElementById('shVal').textContent) && /回魂丹 ×\\d+/.test(document.getElementById('shPill').textContent) && !document.getElementById('pwFill')"))
+        txt = pg.evaluate("document.getElementById('pwText').textContent"); check(f'{soul}: HUD 顯示獸神化提示（{txt}）', 'H 獸神化' in txt)
         for _ in range(6):
-            pg.keyboard.press('KeyG'); pg.wait_for_timeout(400)
+            pg.keyboard.press('KeyH'); pg.wait_for_timeout(400)
             if pg.evaluate(f"{G}.hero.tf.state!=='human'"): break
-            pg.evaluate(f"(()=>{{const h={G}.hero; h.state='idle'; h.tf.power=100;}})()")
+            pg.evaluate(f"(()=>{{const h={G}.hero; h.state='idle';}})()")
         pg.wait_for_function(f"{G}.hero.tf.state==='transformed'", timeout=15000); pg.wait_for_timeout(600)
-        check(f'{soul}: 按 G → 獸神化，用掉 2 格', pg.evaluate(f"{G}.hero.super && {G}.hero.view==={G}.hero.views.super && {G}.hero.tf.power===0"))
+        s2 = pg.evaluate("JSON.parse(localStorage.getItem('fengshen.shenhun.v1')).v")
+        check(f'{soul}: 按 H → 獸神化，扣 2 單位神魂（{s1}→{s2}）', pg.evaluate(f"{G}.hero.super && {G}.hero.view==={G}.hero.views.super") and s1 - s2 == 80)
         check(f'{soul}: 獸神化專屬技能＋普攻 360 度', pg.evaluate(f"{G}.hero.skills.every(s=>s.aoe) && {G}.hero.combo.every(a=>a.arcDeg===360)"))
         check(f'{soul}: 血量＝神化 2 倍', pg.evaluate(f"Math.abs({G}.hero.hpMax - {G}.hero.hpBase*{G}.soul.transform.hpMul*2) < 1"))
         # 第一個專屬技能打得到前方敵人
@@ -52,6 +56,7 @@ with sync_playwright() as p:
         pg.wait_for_function(f"{G}.hero.tf.state==='transformed'", timeout=15000)
         pg.evaluate(f"(()=>{{const h={G}.hero; h.tf.t=999;}})()"); pg.wait_for_function(f"{G}.hero.tf.state==='cooldown'", timeout=15000)
         check(f'{soul}: 獸神化結束回到凡身', pg.evaluate(f"!{G}.hero.divine && {G}.hero.view==={G}.hero.views.human"))
+        check(f'{soul}: 獸神化冷卻＝神化 1.75 倍（{pg.evaluate(f"{G}.hero.tf.cooldown")}）', abs(pg.evaluate(f"{G}.hero.tf.cooldown") - 31.5) < 0.6)
         pg.close()
     check('沒有 JS 錯誤 ' + ' | '.join(errs[:3]), not errs)
     b.close()

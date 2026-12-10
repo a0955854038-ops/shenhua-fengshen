@@ -181,7 +181,7 @@ export const FS_BOSS = {
   // ===== 第二部 =====
   // 第六關：孔宣（五色神光：每隔一段時間神光護體，正面攻擊大幅減傷，要繞到背後打）
   kongxuan: {
-    name: '孔宣・五色神光', view: 'kongxuan', hp: 11600, atk: 33, def: 13, speed: 4.0, radius: 1.3, height: 3.6, aggro: 50, keep: 3.4, color: '#ffd34a', warn: '#ff5a2a',
+    name: '孔宣・五色神光', view: 'kongxuan', hp: 13300, atk: 36, def: 13, speed: 4.0, radius: 1.3, height: 3.6, aggro: 50, keep: 3.4, color: '#ffd34a', warn: '#ff5a2a',
     poise: 0.06, stagger: 1.3, shield: { every: 9, dur: 3.5, reduce: 0.85 },
     phase2: { name: '五色神光・全開', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['soldier', -10, -146], ['soldier', 10, -146], ['peacockSpirit', -6, -138], ['peacockSpirit', 6, -138]] },
     moves: {
@@ -209,7 +209,7 @@ export const FS_BOSS = {
   },
   // 第八關：三霄娘娘（同時三位，倒下一位其餘兩位暴怒）
   yunxiao: {
-    name: '雲霄娘娘', view: 'sister', vcol: '#7ab8ff', weapon: 'dou', hp: 5300, atk: 30, def: 11, speed: 3.6, radius: 1.0, height: 2.8, aggro: 50, keep: 7, color: '#7ab8ff', warn: '#3a6aff',
+    name: '雲霄娘娘', view: 'sister', vcol: '#7ab8ff', weapon: 'dou', hp: 7400, atk: 38, def: 14, speed: 3.89, radius: 1.0, height: 2.8, aggro: 50, keep: 7, color: '#7ab8ff', warn: '#3a6aff',
     poise: 0.09, stagger: 1.2,
     phase2: { name: '混元金斗', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['fairyMaid', -8, -146]] },
     moves: {
@@ -220,7 +220,7 @@ export const FS_BOSS = {
     ai: { near: [['spouts', 5]], mid: [['orbs', 4], ['spouts', 4]], far: [['orbs', 5], ['spouts', 3]] },
   },
   qiongxiao: {
-    name: '瓊霄娘娘', view: 'sister', vcol: '#ffd34a', weapon: 'scissors', hp: 5300, atk: 32, def: 11, speed: 4.4, radius: 1.0, height: 2.8, aggro: 50, keep: 3.2, color: '#ffd34a', warn: '#ff8a2a',
+    name: '瓊霄娘娘', view: 'sister', vcol: '#ffd34a', weapon: 'scissors', hp: 7400, atk: 40, def: 14, speed: 4.75, radius: 1.0, height: 2.8, aggro: 50, keep: 3.2, color: '#ffd34a', warn: '#ff8a2a',
     poise: 0.09, stagger: 1.2,
     phase2: { name: '金蛟剪', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['fairyMaid', 8, -146]] },
     moves: {
@@ -230,7 +230,7 @@ export const FS_BOSS = {
     ai: { near: [['claw', 6]], mid: [['charge', 5], ['claw', 2]], far: [['charge', 6]] },
   },
   bixiao: {
-    name: '碧霄娘娘', view: 'sister', vcol: '#6aff9a', weapon: 'pearl', hp: 5300, atk: 30, def: 11, speed: 3.9, radius: 1.0, height: 2.8, aggro: 50, keep: 4, color: '#6aff9a', warn: '#2ac85a',
+    name: '碧霄娘娘', view: 'sister', vcol: '#6aff9a', weapon: 'pearl', hp: 7400, atk: 38, def: 14, speed: 4.21, radius: 1.0, height: 2.8, aggro: 50, keep: 4, color: '#6aff9a', warn: '#2ac85a',
     poise: 0.09, stagger: 1.2,
     phase2: { name: '九曲黃河', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['fairyMaid', 0, -140]] },
     moves: {
@@ -241,21 +241,21 @@ export const FS_BOSS = {
     ai: { near: [['storm', 6], ['orbs', 2]], mid: [['orbs', 5], ['storm', 2]], far: [['orbs', 5]] },
   },
   // 第九關：誅仙四劍（四把巨劍各守一門，不會離開自己的門太遠）
-  zhuxian: { name: '誅仙劍', view: 'sword', vcol: '#ff4a4a', anchor: 10, hp: 4300, atk: 30, def: 12, speed: 3.4, radius: 1.0, height: 4.8, aggro: 60, keep: 8, color: '#ff4a4a', warn: '#ff2a2a', poise: 0.1, stagger: 1.1,
+  zhuxian: { name: '誅仙劍', view: 'sword', vcol: '#ff4a4a', anchor: 10, hp: 6000, atk: 38, def: 15, speed: 3.67, radius: 1.0, height: 4.8, aggro: 60, keep: 8, color: '#ff4a4a', warn: '#ff2a2a', poise: 0.1, stagger: 1.1,
     phase2: { name: '誅仙', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['swordSpirit', -14, -146]] },
     moves: { orbs: { count: 7, count2: 11, spread: 80, windup: 0.8, recover: 0.8, mul: 0.6, cd: 1.6, orb: { speed: 14, radius: 0.45, life: 2.4 } } }, ai: { near: [['orbs', 1]], mid: [['orbs', 1]], far: [['orbs', 1]] } },
-  luxian: { name: '戮仙劍', view: 'sword', vcol: '#ffa03a', anchor: 10, hp: 4300, atk: 30, def: 12, speed: 3.4, radius: 1.0, height: 4.8, aggro: 60, keep: 8, color: '#ffa03a', warn: '#ff7a2a', poise: 0.1, stagger: 1.1,
+  luxian: { name: '戮仙劍', view: 'sword', vcol: '#ffa03a', anchor: 10, hp: 6000, atk: 38, def: 15, speed: 3.67, radius: 1.0, height: 4.8, aggro: 60, keep: 8, color: '#ffa03a', warn: '#ff7a2a', poise: 0.1, stagger: 1.1,
     phase2: { name: '戮仙', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['swordSpirit', 14, -146]] },
     moves: { spouts: { count: 4, count2: 6, radius: 2.2, windup: 1.2, recover: 0.8, mul: 1.2, cd: 1.7 } }, ai: { near: [['spouts', 1]], mid: [['spouts', 1]], far: [['spouts', 1]] } },
-  xianxian: { name: '陷仙劍', view: 'sword', vcol: '#4aa0ff', anchor: 10, hp: 4300, atk: 30, def: 12, speed: 3.6, radius: 1.0, height: 4.8, aggro: 60, keep: 3, color: '#4aa0ff', warn: '#2a6aff', poise: 0.1, stagger: 1.1,
+  xianxian: { name: '陷仙劍', view: 'sword', vcol: '#4aa0ff', anchor: 10, hp: 6000, atk: 38, def: 15, speed: 3.89, radius: 1.0, height: 4.8, aggro: 60, keep: 3, color: '#4aa0ff', warn: '#2a6aff', poise: 0.1, stagger: 1.1,
     phase2: { name: '陷仙', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['swordSpirit', -14, -158]] },
     moves: { storm: { radius: 6.5, windup: 1.0, recover: 0.9, mul: 1.4, cd: 1.5 }, claw: { range: 4.4, arcDeg: 120, windup: 0.6, recover: 0.6, mul: 1.1, cd: 1.1 } }, ai: { near: [['storm', 4], ['claw', 4]], mid: [['chase', 1]], far: [['chase', 1]] } },
-  juexian: { name: '絕仙劍', view: 'sword', vcol: '#c86aff', anchor: 12, hp: 4300, atk: 32, def: 12, speed: 3.6, radius: 1.0, height: 4.8, aggro: 60, keep: 3.5, color: '#c86aff', warn: '#a03aff', poise: 0.1, stagger: 1.1,
+  juexian: { name: '絕仙劍', view: 'sword', vcol: '#c86aff', anchor: 12, hp: 6000, atk: 40, def: 15, speed: 3.89, radius: 1.0, height: 4.8, aggro: 60, keep: 3.5, color: '#c86aff', warn: '#a03aff', poise: 0.1, stagger: 1.1,
     phase2: { name: '絕仙', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['swordSpirit', 14, -158]] },
     moves: { charge: { dist: 18, width: 3.0, time: 0.45, windup: 0.85, recover: 1.0, mul: 1.5, cd: 1.6 }, claw: { range: 4.2, arcDeg: 110, windup: 0.6, recover: 0.6, mul: 1.1, cd: 1.1 } }, ai: { near: [['claw', 5]], mid: [['charge', 5]], far: [['charge', 5]] } },
   // 第九關中頭目：多寶道人
   duobao: {
-    name: '多寶道人', view: 'tongtian', vcol: '#3a8a6a', hp: 6200, atk: 30, def: 11, speed: 3.4, radius: 1.3, height: 3.4, aggro: 50, keep: 6, color: '#7affc8', warn: '#2ac88a',
+    name: '多寶道人', view: 'tongtian', vcol: '#3a8a6a', hp: 7800, atk: 34, def: 13, speed: 3.4, radius: 1.3, height: 3.4, aggro: 50, keep: 6, color: '#7affc8', warn: '#2ac88a',
     poise: 0.08, stagger: 1.2,
     phase2: { name: '多寶塔', at: 0.5, speedMul: 1.25, windupMul: 0.8, summon: [['swordSpirit', -8, -96], ['swordSpirit', 8, -96]] },
     moves: {
@@ -268,7 +268,7 @@ export const FS_BOSS = {
   },
   // 第十關中頭目：金靈聖母
   jinling: {
-    name: '金靈聖母', view: 'sister', vcol: '#ffe08a', weapon: 'pearl', hp: 7000, atk: 32, def: 12, speed: 4.0, radius: 1.1, height: 3.0, aggro: 50, keep: 4.5, color: '#ffe08a', warn: '#ffb03a',
+    name: '金靈聖母', view: 'sister', vcol: '#ffe08a', weapon: 'pearl', hp: 8800, atk: 37, def: 14, speed: 4.0, radius: 1.1, height: 3.0, aggro: 50, keep: 4.5, color: '#ffe08a', warn: '#ffb03a',
     poise: 0.08, stagger: 1.2,
     phase2: { name: '四象塔', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['taoistElite', 0, -94]] },
     moves: {
@@ -281,7 +281,7 @@ export const FS_BOSS = {
   },
   // 第十關最終 Boss：通天教主（三階段）
   tongtian: {
-    name: '通天教主', view: 'tongtian', vcol: '#4a3a8a', hp: 17600, atk: 36, def: 15, speed: 3.8, radius: 1.8, height: 5.0, aggro: 60, keep: 5, color: '#c8a0ff', warn: '#ff3a8a',
+    name: '通天教主', view: 'tongtian', vcol: '#4a3a8a', hp: 24600, atk: 45, def: 18, speed: 4.1, radius: 1.8, height: 5.0, aggro: 60, keep: 5, color: '#c8a0ff', warn: '#ff3a8a',
     poise: 0.05, stagger: 1.2,
     phase2: { name: '萬仙來朝', at: 0.6, speedMul: 1.25, windupMul: 0.85, summon: [['taoistElite', -10, -146], ['taoistElite', 10, -146], ['swordSpiritElite', 0, -140]] },
     phase3: { name: '誅仙四劍・天地同滅', at: 0.25, speedMul: 1.45, windupMul: 0.7, summon: [['swordSpiritElite', -9, -144], ['swordSpiritElite', 9, -144], ['heavenGolem', 0, -136]] },
@@ -470,18 +470,18 @@ export const FS_STAGE6 = {
   areas: [
     { id: 'camp', name: '嶺下營寨', objective: '攻破營寨', zone: [-8, 52], barrierZ: -8, respawn: [0, 52],
       waves: [
-        { at: 'enter', text: '營寨裡的商軍發現我們了！', spawns: [['soldier', -10, 40], ['soldier', 10, 36], ['archer', -12, 24], ['archer', 12, 22], ['peacockSpirit', 0, 28], ['soldier', 0, 14]] }, { at: 'clear', text: '更多商軍從營帳後殺出！', spawns: [['soldier', -10, 40], ['soldier', 10, 36], ['archer', -12, 24], ['archer', 12, 22], ['peacockSpirit', 0, 28], ['soldier', 0, 14]] }, { at: 'clear', text: '孔雀精在營寨上空盤旋！', spawns: [['soldier', -10, 40], ['archer', 10, 36], ['archer', -12, 24], ['peacockSpirit', 12, 22], ['soldier', 0, 28], ['soldier', 0, 14]] },
+        { at: 'enter', text: '營寨裡的商軍發現我們了！', spawns: [['soldier', -10, 40], ['soldier', 10, 36], ['archer', -12, 24], ['archer', 12, 22], ['peacockSpirit', 0, 28], ['soldier', 0, 14]] }, { at: 'clear', text: '妖兵大軍再次湧上！', spawns: [['soldier', -10, 40], ['soldier', 10, 36], ['archer', -12, 24], ['archer', 12, 22], ['peacockSpirit', 0, 28], ['soldier', 0, 14], ['soldier', -7.5, 40], ['soldier', -2.5, 14]] }, { at: 'clear', text: '更多商軍從營帳後殺出！', spawns: [['soldier', -10, 40], ['soldier', 10, 36], ['archer', -12, 24], ['archer', 12, 22], ['peacockSpirit', 0, 28], ['soldier', 0, 14]] }, { at: 'clear', text: '孔雀精在營寨上空盤旋！', spawns: [['soldier', -10, 40], ['archer', 10, 36], ['archer', -12, 24], ['peacockSpirit', 12, 22], ['soldier', 0, 28], ['soldier', 0, 14]] },
         { at: 'clear', text: '營中百夫長出陣！', spawns: [['soldierElite', 0, 4], ['ironGuard', -8, 0], ['archer', 8, 0]] },
       ] },
     { id: 'supply', name: '糧草營', type: 'destroy', objective: '燒毀糧草車', zone: [-62, -8], barrierZ: -62, respawn: [0, -10],
-      steles: [[-14, -26], [14, -34], [0, -54]], steleType: 'supplyCart', rise: { every: 4, max: 10, pool: ['soldier', 'soldier', 'archer', 'peacockSpirit'], points: [[-24, -20], [24, -28], [-24, -46], [24, -50]] },
+      steles: [[-14, -26], [14, -34], [0, -54]], steleType: 'supplyCart', rise: { every: 4, max: 11, pool: ['soldier', 'soldier', 'archer', 'peacockSpirit'], points: [[-24, -20], [24, -28], [-24, -46], [24, -50]] },
       waves: [
-        { at: 'enter', text: '燒掉糧草，孔宣的大軍就撐不下去！', spawns: [['soldier', -8, -20], ['soldier', 8, -24], ['archer', -16, -40], ['archer', 16, -44]] }, { at: 'clear', text: '商軍拚死護住糧草！', spawns: [['soldier', -8, -20], ['archer', 8, -24], ['archer', -16, -40], ['soldier', 16, -44]] },
+        { at: 'enter', text: '燒掉糧草，孔宣的大軍就撐不下去！', spawns: [['soldier', -8, -20], ['soldier', 8, -24], ['archer', -16, -40], ['archer', 16, -44]] }, { at: 'clear', text: '妖兵大軍再次湧上！', spawns: [['soldier', -8, -20], ['soldier', 8, -24], ['archer', -16, -40], ['archer', 16, -44], ['soldier', -5.5, -20], ['archer', 13.5, -44]] }, { at: 'clear', text: '商軍拚死護住糧草！', spawns: [['soldier', -8, -20], ['archer', 8, -24], ['archer', -16, -40], ['soldier', 16, -44]] },
         { at: 'clear', text: '鐵甲衛前來救火！', spawns: [['ironGuard', -6, -48], ['ironGuard', 6, -48], ['soldierElite', 0, -56]] },
       ] },
     { id: 'pass', name: '嶺上關隘', objective: '突破關隘', zone: [-120, -62], barrierZ: -120, respawn: [0, -64], hazard: { every: 2.6, radius: 2.0, atk: 22, delay: 1.1, kind: 'fire' },
       waves: [
-        { at: 'enter', text: '關上的弓手放火箭了！', spawns: [['archer', -8, -74], ['archer', 8, -76], ['soldier', -4, -86], ['soldier', 4, -88], ['peacockSpirit', 0, -96], ['archer', 0, -104]] }, { at: 'clear', text: '火箭如雨，關上援軍不斷！', spawns: [['archer', -8, -74], ['archer', 8, -76], ['soldier', -4, -86], ['soldier', 4, -88], ['peacockSpirit', 0, -96], ['archer', 0, -104]] }, { at: 'clear', text: '孔雀精群俯衝而下！', spawns: [['archer', -8, -74], ['soldier', 8, -76], ['soldier', -4, -86], ['peacockSpirit', 4, -88], ['archer', 0, -96], ['archer', 0, -104]] },
+        { at: 'enter', text: '關上的弓手放火箭了！', spawns: [['archer', -8, -74], ['archer', 8, -76], ['soldier', -4, -86], ['soldier', 4, -88], ['peacockSpirit', 0, -96], ['archer', 0, -104]] }, { at: 'clear', text: '妖兵大軍再次湧上！', spawns: [['archer', -8, -74], ['archer', 8, -76], ['soldier', -4, -86], ['soldier', 4, -88], ['peacockSpirit', 0, -96], ['archer', 0, -104], ['archer', -5.5, -74], ['archer', -2.5, -104]] }, { at: 'clear', text: '火箭如雨，關上援軍不斷！', spawns: [['archer', -8, -74], ['archer', 8, -76], ['soldier', -4, -86], ['soldier', 4, -88], ['peacockSpirit', 0, -96], ['archer', 0, -104]] }, { at: 'clear', text: '孔雀精群俯衝而下！', spawns: [['archer', -8, -74], ['soldier', 8, -76], ['soldier', -4, -86], ['peacockSpirit', 4, -88], ['archer', 0, -96], ['archer', 0, -104]] },
         { at: 'clear', text: '孔宣的親衛守住關門！', spawns: [['soldierElite', -5, -110], ['soldierElite', 5, -110], ['peacockSpirit', -2, -114], ['peacockSpirit', 2, -114]] },
       ] },
   ],
@@ -493,38 +493,38 @@ export const FS_STAGE7 = {
   areas: [
     { id: 'tianjue', name: '天絕陣', objective: '破天絕陣', zone: [-8, 52], barrierZ: -8, respawn: [0, 52], hazard: { every: 2.2, radius: 2.0, atk: 22, delay: 1.0, kind: 'bolt' },
       waves: [
-        { at: 'enter', text: '天絕陣——天雷不斷落下！', spawns: [['taoist', -10, 40], ['taoist', 10, 36], ['taoistMage', -12, 24], ['taoistMage', 12, 22], ['thunderSpirit', 0, 28]] }, { at: 'clear', text: '天雷之中，截教弟子再度結陣！', spawns: [['taoist', -10, 40], ['taoist', 10, 36], ['taoistMage', -12, 24], ['taoistMage', 12, 22], ['thunderSpirit', 0, 28]] }, { at: 'clear', text: '雷靈在陣中四散！', spawns: [['taoist', -10, 40], ['taoistMage', 10, 36], ['taoistMage', -12, 24], ['thunderSpirit', 12, 22], ['taoist', 0, 28]] },
+        { at: 'enter', text: '天絕陣——天雷不斷落下！', spawns: [['taoist', -10, 40], ['taoist', 10, 36], ['taoistMage', -12, 24], ['taoistMage', 12, 22], ['thunderSpirit', 0, 28]] }, { at: 'clear', text: '妖兵大軍再次湧上！', spawns: [['taoist', -10, 40], ['taoist', 10, 36], ['taoistMage', -12, 24], ['taoistMage', 12, 22], ['thunderSpirit', 0, 28], ['taoist', -7.5, 40], ['thunderSpirit', -2.5, 28]] }, { at: 'clear', text: '天雷之中，截教弟子再度結陣！', spawns: [['taoist', -10, 40], ['taoist', 10, 36], ['taoistMage', -12, 24], ['taoistMage', 12, 22], ['thunderSpirit', 0, 28]] }, { at: 'clear', text: '雷靈在陣中四散！', spawns: [['taoist', -10, 40], ['taoistMage', 10, 36], ['taoistMage', -12, 24], ['thunderSpirit', 12, 22], ['taoist', 0, 28]] },
         { at: 'clear', text: '秦天君現身守陣！', spawns: [['taoistElite', 0, 4], ['thunderSpirit', -8, 0], ['thunderSpirit', 8, 0]] },
       ] },
     { id: 'dilie', name: '地烈陣', type: 'destroy', objective: '擊碎陣眼', zone: [-62, -8], barrierZ: -62, respawn: [0, -10],
-      steles: [[-14, -24], [14, -30], [-12, -50], [12, -54]], steleType: 'eye', rise: { every: 4.5, max: 9, pool: ['taoist', 'taoistMage', 'formationGolem'], points: [[-22, -16], [22, -20], [-22, -44], [22, -46]] },
+      steles: [[-14, -24], [14, -30], [-12, -50], [12, -54]], steleType: 'eye', rise: { every: 4.5, max: 10, pool: ['taoist', 'taoistMage', 'formationGolem'], points: [[-22, -16], [22, -20], [-22, -44], [22, -46]] },
       waves: [
-        { at: 'enter', text: '地烈陣的陣眼在吸取地脈！', spawns: [['taoist', -8, -20], ['taoist', 8, -24], ['formationGolem', 0, -40]] }, { at: 'clear', text: '陣眼震動，陣法傀儡破土而出！', spawns: [['taoist', -8, -20], ['formationGolem', 8, -24], ['taoist', 0, -40]] },
+        { at: 'enter', text: '地烈陣的陣眼在吸取地脈！', spawns: [['taoist', -8, -20], ['taoist', 8, -24], ['formationGolem', 0, -40]] }, { at: 'clear', text: '妖兵大軍再次湧上！', spawns: [['taoist', -8, -20], ['taoist', 8, -24], ['formationGolem', 0, -40], ['taoist', -5.5, -20], ['formationGolem', -2.5, -40]] }, { at: 'clear', text: '陣眼震動，陣法傀儡破土而出！', spawns: [['taoist', -8, -20], ['formationGolem', 8, -24], ['taoist', 0, -40]] },
         { at: 'clear', text: '趙天君怒而出陣！', spawns: [['taoistElite', -6, -48], ['taoistElite', 6, -48], ['taoistMage', 0, -56]] },
       ] },
     { id: 'hongshui', name: '紅水陣', objective: '破紅水陣', zone: [-120, -62], barrierZ: -120, respawn: [0, -64], hazard: { every: 2.4, radius: 2.2, atk: 22, delay: 1.1, kind: 'geyser' },
       waves: [
-        { at: 'enter', text: '紅水翻湧——別站在預警圈裡！', spawns: [['taoist', -6, -72], ['taoist', 6, -74], ['taoistMage', -8, -86], ['taoistMage', 8, -88], ['formationGolem', 0, -96]] }, { at: 'clear', text: '紅水中又浮出陣法傀儡！', spawns: [['taoist', -6, -72], ['taoist', 6, -74], ['taoistMage', -8, -86], ['taoistMage', 8, -88], ['formationGolem', 0, -96]] }, { at: 'clear', text: '截教術士重整陣勢！', spawns: [['taoist', -6, -72], ['taoistMage', 6, -74], ['taoistMage', -8, -86], ['formationGolem', 8, -88], ['taoist', 0, -96]] },
+        { at: 'enter', text: '紅水翻湧——別站在預警圈裡！', spawns: [['taoist', -6, -72], ['taoist', 6, -74], ['taoistMage', -8, -86], ['taoistMage', 8, -88], ['formationGolem', 0, -96]] }, { at: 'clear', text: '妖兵大軍再次湧上！', spawns: [['taoist', -6, -72], ['taoist', 6, -74], ['taoistMage', -8, -86], ['taoistMage', 8, -88], ['formationGolem', 0, -96], ['taoist', -3.5, -72], ['formationGolem', -2.5, -96]] }, { at: 'clear', text: '紅水中又浮出陣法傀儡！', spawns: [['taoist', -6, -72], ['taoist', 6, -74], ['taoistMage', -8, -86], ['taoistMage', 8, -88], ['formationGolem', 0, -96]] }, { at: 'clear', text: '截教術士重整陣勢！', spawns: [['taoist', -6, -72], ['taoistMage', 6, -74], ['taoistMage', -8, -86], ['formationGolem', 8, -88], ['taoist', 0, -96]] },
         { at: 'clear', text: '王天君守住陣心入口！', spawns: [['taoistElite', -5, -110], ['formationGolem', 5, -110], ['taoistMage', 0, -114]] },
       ] },
   ],
   boss: { kind: 'wenzhong', pos: [0, -152], trigger: -124, checkpoint: [0, -116], eyes: [[-14, -140], [14, -140], [-14, -164], [14, -164]] },
 };
-// 第八關「九曲黃河陣・三霄娘娘」：黃河渡口 → 黃沙古道（守住 75 秒，沙暴中出兵）→ 九曲燈陣（熄滅 4 座燈台）→ 陣中 Boss 三霄（三位同時）
+// 第八關「九曲黃河陣・三霄娘娘」：黃河渡口 → 黃沙古道（守住 90 秒，沙暴中出兵）→ 九曲燈陣（熄滅 4 座燈台）→ 陣中 Boss 三霄（三位同時）
 export const FS_STAGE8 = {
   roamers: [['riverCrab', -6, 34], ['taoist', 6, 28], ['fairyMaid', 0, 18], ['taoist', -8, 6], ['sandGolem', 8, -20], ['fairyMaid', -6, -34], ['taoist', 0, -84], ['fairyMaid', 4, -104]],
   areas: [
     { id: 'ferry', name: '黃河渡口', objective: '擊退渡口的妖兵', zone: [-8, 52], barrierZ: -8, respawn: [0, 52], hazard: { every: 3, radius: 2.2, atk: 20, delay: 1.1, kind: 'geyser' },
       waves: [
-        { at: 'enter', text: '黃河裡爬出蟹妖！', spawns: [['riverCrab', -10, 40], ['riverCrab', 10, 34], ['taoist', -12, 24], ['taoist', 12, 22], ['fairyMaid', 0, 28]] }, { at: 'clear', text: '渡口的蟹妖越來越多！', spawns: [['riverCrab', -10, 40], ['riverCrab', 10, 34], ['taoist', -12, 24], ['taoist', 12, 22], ['fairyMaid', 0, 28]] }, { at: 'clear', text: '侍女們召來更多援軍！', spawns: [['riverCrab', -10, 40], ['taoist', 10, 34], ['taoist', -12, 24], ['fairyMaid', 12, 22], ['riverCrab', 0, 28]] },
+        { at: 'enter', text: '黃河裡爬出蟹妖！', spawns: [['riverCrab', -10, 40], ['riverCrab', 10, 34], ['taoist', -12, 24], ['taoist', 12, 22], ['fairyMaid', 0, 28]] }, { at: 'clear', text: '妖兵大軍再次湧上！', spawns: [['riverCrab', -10, 40], ['riverCrab', 10, 34], ['taoist', -12, 24], ['taoist', 12, 22], ['fairyMaid', 0, 28], ['riverCrab', -7.5, 40], ['fairyMaid', -2.5, 28]] }, { at: 'clear', text: '渡口的蟹妖越來越多！', spawns: [['riverCrab', -10, 40], ['riverCrab', 10, 34], ['taoist', -12, 24], ['taoist', 12, 22], ['fairyMaid', 0, 28]] }, { at: 'clear', text: '侍女們召來更多援軍！', spawns: [['riverCrab', -10, 40], ['taoist', 10, 34], ['taoist', -12, 24], ['fairyMaid', 12, 22], ['riverCrab', 0, 28]] },
         { at: 'clear', text: '三霄的侍女們來了！', spawns: [['fairyMaid', -6, 4], ['fairyMaid', 6, 4], ['taoistElite', 0, 0]] },
       ] },
-    { id: 'desert', name: '黃沙古道', type: 'survive', objective: '在沙暴中撐住', zone: [-62, -8], barrierZ: -62, respawn: [0, -10], duration: 75, every: 5,
+    { id: 'desert', name: '黃沙古道', type: 'survive', objective: '在沙暴中撐住', zone: [-62, -8], barrierZ: -62, respawn: [0, -10], duration: 90, every: 5,
       gates: [[0, -58], [-26, -46], [26, -46], [-26, -18], [26, -18]], pool: ['taoist', 'taoist', 'fairyMaid', 'sandGolem', 'riverCrab'], perWave: 3, max: 14, hazard: { every: 3.2, radius: 2.4, atk: 20, delay: 1.2, kind: 'sand' },
-      waves: [ { at: 'enter', text: '沙暴來了——撐到風停！', spawns: [['taoist', -6, -40], ['taoist', 6, -40], ['sandGolem', 0, -50]] }, { at: 'clear', text: '沙暴未停，妖兵源源不絕！', spawns: [['taoist', -6, -40], ['sandGolem', 6, -40], ['taoist', 0, -50]] }, { at: 'clear', text: '黃沙力士從沙丘下站起！', spawns: [['sandGolem', -8, -46], ['sandGolem', 8, -46]] } ] },
+      waves: [ { at: 'enter', text: '沙暴來了——撐到風停！', spawns: [['taoist', -6, -40], ['taoist', 6, -40], ['sandGolem', 0, -50]] }, { at: 'clear', text: '妖兵大軍再次湧上！', spawns: [['taoist', -6, -40], ['taoist', 6, -40], ['sandGolem', 0, -50], ['taoist', -3.5, -40], ['sandGolem', -2.5, -50]] }, { at: 'clear', text: '沙暴未停，妖兵源源不絕！', spawns: [['taoist', -6, -40], ['sandGolem', 6, -40], ['taoist', 0, -50]] }, { at: 'clear', text: '黃沙力士從沙丘下站起！', spawns: [['sandGolem', -8, -46], ['sandGolem', 8, -46]] } ] },
     { id: 'lamps', name: '九曲燈陣', type: 'destroy', objective: '熄滅九曲燈台', zone: [-120, -62], barrierZ: -120, respawn: [0, -64],
-      steles: [[-12, -76], [12, -84], [-12, -98], [12, -106]], steleType: 'lamp', rise: { every: 4.5, max: 9, pool: ['fairyMaid', 'taoist', 'taoistMage'], points: [[-20, -72], [20, -80], [-20, -102], [20, -110]] },
-      waves: [ { at: 'enter', text: '燈台一亮，陣法就源源不絕！', spawns: [['taoistMage', -6, -80], ['taoistMage', 6, -90], ['taoist', 0, -100]] }, { at: 'clear', text: '燈火搖曳，術士們拚死護燈！', spawns: [['taoistMage', -6, -80], ['taoist', 6, -90], ['taoistMage', 0, -100]] }, { at: 'clear', text: '燈滅了，陣中的侍女全衝出來！', spawns: [['fairyMaid', -6, -110], ['fairyMaid', 6, -110], ['taoistElite', 0, -114]] } ] },
+      steles: [[-12, -76], [12, -84], [-12, -98], [12, -106]], steleType: 'lamp', rise: { every: 4.5, max: 10, pool: ['fairyMaid', 'taoist', 'taoistMage'], points: [[-20, -72], [20, -80], [-20, -102], [20, -110]] },
+      waves: [ { at: 'enter', text: '燈台一亮，陣法就源源不絕！', spawns: [['taoistMage', -6, -80], ['taoistMage', 6, -90], ['taoist', 0, -100]] }, { at: 'clear', text: '妖兵大軍再次湧上！', spawns: [['taoistMage', -6, -80], ['taoistMage', 6, -90], ['taoist', 0, -100], ['taoistMage', -3.5, -80], ['taoist', -2.5, -100]] }, { at: 'clear', text: '燈火搖曳，術士們拚死護燈！', spawns: [['taoistMage', -6, -80], ['taoist', 6, -90], ['taoistMage', 0, -100]] }, { at: 'clear', text: '燈滅了，陣中的侍女全衝出來！', spawns: [['fairyMaid', -6, -110], ['fairyMaid', 6, -110], ['taoistElite', 0, -114]] } ] },
   ],
   boss: { kind: ['yunxiao', 'qiongxiao', 'bixiao'], pos: [0, -150], trigger: -124, checkpoint: [0, -116] },
 };
@@ -534,37 +534,41 @@ export const FS_STAGE9 = {
   areas: [
     { id: 'zhumen', name: '誅仙門', objective: '穿過劍雨', zone: [-8, 52], barrierZ: -8, respawn: [0, 52], hazard: { every: 1.8, radius: 1.8, atk: 22, delay: 1.0, kind: 'sword' },
       waves: [
-        { at: 'enter', text: '劍氣從天而降！', spawns: [['swordSpirit', -10, 40], ['swordSpirit', 10, 36], ['taoist', -12, 24], ['taoist', 12, 22], ['taoistMage', 0, 28]] }, { at: 'clear', text: '劍雨更密了！', spawns: [['swordSpirit', -10, 40], ['swordSpirit', 10, 36], ['taoist', -12, 24], ['taoist', 12, 22], ['taoistMage', 0, 28]] }, { at: 'clear', text: '截教弟子駕劍殺來！', spawns: [['swordSpirit', -10, 40], ['taoist', 10, 36], ['taoist', -12, 24], ['taoistMage', 12, 22], ['swordSpirit', 0, 28]] },
+        { at: 'enter', text: '劍氣從天而降！', spawns: [['swordSpirit', -10, 40], ['swordSpirit', 10, 36], ['taoist', -12, 24], ['taoist', 12, 22], ['taoistMage', 0, 28]] }, { at: 'clear', text: '妖兵大軍再次湧上！', spawns: [['swordSpirit', -10, 40], ['swordSpirit', 10, 36], ['taoist', -12, 24], ['taoist', 12, 22], ['taoistMage', 0, 28], ['swordSpirit', -7.5, 40], ['taoistMage', -2.5, 28]] }, { at: 'clear', text: '劍雨更密了！', spawns: [['swordSpirit', -10, 40], ['swordSpirit', 10, 36], ['taoist', -12, 24], ['taoist', 12, 22], ['taoistMage', 0, 28]] }, { at: 'clear', text: '截教弟子駕劍殺來！', spawns: [['swordSpirit', -10, 40], ['taoist', 10, 36], ['taoist', -12, 24], ['taoistMage', 12, 22], ['swordSpirit', 0, 28]] },
         { at: 'clear', text: '誅仙劍魄成形！', spawns: [['swordSpiritElite', 0, 4], ['swordSpirit', -8, 0], ['swordSpirit', 8, 0]] },
       ] },
     { id: 'lumen', name: '戮仙門', type: 'miniboss', objective: '擊破戮仙門守軍', zone: [-62, -8], barrierZ: -62, respawn: [0, -10],
       miniboss: { kind: 'duobao', name: '多寶道人', pos: [0, -46] },
-      waves: [ { at: 'enter', text: '截教弟子擋在戮仙門前！', spawns: [['taoist', -8, -20], ['taoist', 8, -24], ['taoistMage', -14, -40], ['taoistMage', 14, -44], ['swordSpirit', 0, -30]] }, { at: 'clear', text: '戮仙門後殺聲震天！', spawns: [['taoist', -8, -20], ['taoistMage', 8, -24], ['taoistMage', -14, -40], ['swordSpirit', 14, -44], ['taoist', 0, -30]] }, { at: 'clear', text: '殘兵退守！', spawns: [['taoistElite', -6, -52], ['swordSpiritElite', 6, -52]] } ] },
+      waves: [ { at: 'enter', text: '截教弟子擋在戮仙門前！', spawns: [['taoist', -8, -20], ['taoist', 8, -24], ['taoistMage', -14, -40], ['taoistMage', 14, -44], ['swordSpirit', 0, -30]] }, { at: 'clear', text: '妖兵大軍再次湧上！', spawns: [['taoist', -8, -20], ['taoist', 8, -24], ['taoistMage', -14, -40], ['taoistMage', 14, -44], ['swordSpirit', 0, -30], ['taoist', -5.5, -20], ['swordSpirit', -2.5, -30]] }, { at: 'clear', text: '戮仙門後殺聲震天！', spawns: [['taoist', -8, -20], ['taoistMage', 8, -24], ['taoistMage', -14, -40], ['swordSpirit', 14, -44], ['taoist', 0, -30]] }, { at: 'clear', text: '殘兵退守！', spawns: [['taoistElite', -6, -52], ['swordSpiritElite', 6, -52]] } ] },
     { id: 'xianmen', name: '陷仙門', type: 'destroy', objective: '擊碎劍陣陣眼', zone: [-120, -62], barrierZ: -120, respawn: [0, -64], hazard: { every: 2.6, radius: 1.8, atk: 22, delay: 1.0, kind: 'sword' },
-      steles: [[-12, -78], [12, -86], [0, -104]], steleType: 'eye', rise: { every: 4, max: 9, pool: ['swordSpirit', 'swordSpirit', 'taoist'], points: [[-20, -72], [20, -80], [-20, -100], [20, -108]] },
-      waves: [ { at: 'enter', text: '陣眼在驅動劍陣——打碎它們！', spawns: [['swordSpirit', -6, -80], ['swordSpirit', 6, -90], ['taoistElite', 0, -96]] }, { at: 'clear', text: '陣眼裂開，劍魄四散！', spawns: [['swordSpirit', -6, -80], ['taoistElite', 6, -90], ['swordSpirit', 0, -96]] }, { at: 'clear', text: '劍陣失控，劍魄暴走！', spawns: [['swordSpiritElite', -6, -110], ['swordSpiritElite', 6, -110]] } ] },
+      steles: [[-12, -78], [12, -86], [0, -104]], steleType: 'eye', rise: { every: 4, max: 10, pool: ['swordSpirit', 'swordSpirit', 'taoist'], points: [[-20, -72], [20, -80], [-20, -100], [20, -108]] },
+      waves: [ { at: 'enter', text: '陣眼在驅動劍陣——打碎它們！', spawns: [['swordSpirit', -6, -80], ['swordSpirit', 6, -90], ['taoistElite', 0, -96]] }, { at: 'clear', text: '妖兵大軍再次湧上！', spawns: [['swordSpirit', -6, -80], ['swordSpirit', 6, -90], ['taoistElite', 0, -96], ['swordSpirit', -3.5, -80], ['taoistElite', -2.5, -96]] }, { at: 'clear', text: '陣眼裂開，劍魄四散！', spawns: [['swordSpirit', -6, -80], ['taoistElite', 6, -90], ['swordSpirit', 0, -96]] }, { at: 'clear', text: '劍陣失控，劍魄暴走！', spawns: [['swordSpiritElite', -6, -110], ['swordSpiritElite', 6, -110]] } ] },
   ],
   boss: { kind: ['zhuxian', 'luxian', 'xianxian', 'juexian'], pos: [0, -152], trigger: -124, checkpoint: [0, -116], spots: [[-12, -140], [12, -140], [-12, -164], [12, -164]] },
 };
-// 第十關「封神台・通天教主」（第二部最終章）：南天門 → 雲海天橋（守住 90 秒）→ 封神台前（中頭目 金靈聖母）→ 封神台頂 最終 Boss 通天教主（三階段）
+// 第十關「封神台・通天教主」（第二部最終章）：南天門 → 雲海天橋（守住 105 秒）→ 封神台前（中頭目 金靈聖母）→ 封神台頂 最終 Boss 通天教主（三階段）
 export const FS_STAGE10 = {
   roamers: [['taoistElite', 0, 30], ['swordSpirit', -6, 20], ['swordSpirit', 6, 20], ['taoistMage', -8, 6], ['heavenGolem', 0, -20], ['taoist', -6, -84], ['taoist', 6, -100]],
   areas: [
     { id: 'nantian', name: '南天門', objective: '奪回南天門', zone: [-8, 52], barrierZ: -8, respawn: [0, 52],
       waves: [
-        { at: 'enter', text: '截教大軍佔領了南天門！', spawns: [['taoist', -10, 40], ['taoist', 10, 36], ['taoistMage', -12, 24], ['taoistMage', 12, 22], ['swordSpirit', -4, 28], ['swordSpirit', 4, 28]] }, { at: 'clear', text: '天兵叛將從雲端殺出！', spawns: [['taoist', -10, 40], ['taoist', 10, 36], ['taoistMage', -12, 24], ['taoistMage', 12, 22], ['swordSpirit', -4, 28], ['swordSpirit', 4, 28]] }, { at: 'clear', text: '劍魄在南天門前聚集！', spawns: [['taoist', -10, 40], ['taoistMage', 10, 36], ['taoistMage', -12, 24], ['swordSpirit', 12, 22], ['swordSpirit', -4, 28], ['taoist', 4, 28]] },
+        { at: 'enter', text: '截教大軍佔領了南天門！', spawns: [['taoist', -10, 40], ['taoist', 10, 36], ['taoistMage', -12, 24], ['taoistMage', 12, 22], ['swordSpirit', -4, 28], ['swordSpirit', 4, 28]] }, { at: 'clear', text: '妖兵大軍再次湧上！', spawns: [['taoist', -10, 40], ['taoist', 10, 36], ['taoistMage', -12, 24], ['taoistMage', 12, 22], ['swordSpirit', -4, 28], ['swordSpirit', 4, 28], ['taoist', -7.5, 40], ['swordSpirit', 1.5, 28]] }, { at: 'clear', text: '天兵叛將從雲端殺出！', spawns: [['taoist', -10, 40], ['taoist', 10, 36], ['taoistMage', -12, 24], ['taoistMage', 12, 22], ['swordSpirit', -4, 28], ['swordSpirit', 4, 28]] }, { at: 'clear', text: '劍魄在南天門前聚集！', spawns: [['taoist', -10, 40], ['taoistMage', 10, 36], ['taoistMage', -12, 24], ['swordSpirit', 12, 22], ['swordSpirit', -4, 28], ['taoist', 4, 28]] },
         { at: 'clear', text: '金甲力士壓陣！', spawns: [['heavenGolem', -6, 4], ['heavenGolem', 6, 4], ['taoistElite', 0, 0]] },
       ] },
-    { id: 'bridge', name: '雲海天橋', type: 'survive', objective: '守住天橋', zone: [-62, -8], barrierZ: -62, respawn: [0, -10], duration: 90, every: 4.5,
+    { id: 'bridge', name: '雲海天橋', type: 'survive', objective: '守住天橋', zone: [-62, -8], barrierZ: -62, respawn: [0, -10], duration: 105, every: 4.5,
       gates: [[0, -58], [-20, -46], [20, -46], [-20, -18], [20, -18]], pool: ['taoist', 'taoistMage', 'swordSpirit', 'swordSpirit', 'heavenGolem', 'taoistElite'], perWave: 3, max: 15, hazard: { every: 3, radius: 2.2, atk: 24, delay: 1.1, kind: 'light' },
-      waves: [ { at: 'enter', text: '萬仙陣的殘部從雲海湧來！撐住一分半！', spawns: [['swordSpirit', -6, -40], ['swordSpirit', 6, -40], ['taoistElite', 0, -50]] }, { at: 'clear', text: '雲海翻湧，援軍不斷！', spawns: [['swordSpirit', -6, -40], ['taoistElite', 6, -40], ['swordSpirit', 0, -50]] }, { at: 'clear', text: '最後一波！', spawns: [['heavenGolem', -8, -46], ['heavenGolem', 8, -46], ['swordSpiritElite', 0, -52]] } ] },
+      waves: [ { at: 'enter', text: '萬仙陣的殘部從雲海湧來！撐住一分四十五秒！', spawns: [['swordSpirit', -6, -40], ['swordSpirit', 6, -40], ['taoistElite', 0, -50]] }, { at: 'clear', text: '妖兵大軍再次湧上！', spawns: [['swordSpirit', -6, -40], ['swordSpirit', 6, -40], ['taoistElite', 0, -50], ['swordSpirit', -3.5, -40], ['taoistElite', -2.5, -50]] }, { at: 'clear', text: '雲海翻湧，援軍不斷！', spawns: [['swordSpirit', -6, -40], ['taoistElite', 6, -40], ['swordSpirit', 0, -50]] }, { at: 'clear', text: '最後一波！', spawns: [['heavenGolem', -8, -46], ['heavenGolem', 8, -46], ['swordSpiritElite', 0, -52]] } ] },
     { id: 'altar', name: '封神台前', type: 'miniboss', objective: '擊破封神台守軍', zone: [-120, -62], barrierZ: -120, respawn: [0, -64],
       miniboss: { kind: 'jinling', name: '金靈聖母', pos: [0, -98] },
-      waves: [ { at: 'enter', text: '封神台前，截教精銳列陣以待！', spawns: [['taoistElite', -8, -78], ['taoistElite', 8, -78], ['taoistMage', -12, -94], ['taoistMage', 12, -94], ['swordSpiritElite', 0, -104]] }, { at: 'clear', text: '金靈聖母的弟子列陣以待！', spawns: [['taoistElite', -8, -78], ['taoistMage', 8, -78], ['taoistMage', -12, -94], ['swordSpiritElite', 12, -94], ['taoistElite', 0, -104]] }, { at: 'clear', text: '封神台的結界開始崩解！', spawns: [['heavenGolem', -6, -110], ['swordSpiritElite', 6, -110]] } ] },
+      waves: [ { at: 'enter', text: '封神台前，截教精銳列陣以待！', spawns: [['taoistElite', -8, -78], ['taoistElite', 8, -78], ['taoistMage', -12, -94], ['taoistMage', 12, -94], ['swordSpiritElite', 0, -104]] }, { at: 'clear', text: '妖兵大軍再次湧上！', spawns: [['taoistElite', -8, -78], ['taoistElite', 8, -78], ['taoistMage', -12, -94], ['taoistMage', 12, -94], ['swordSpiritElite', 0, -104], ['taoistElite', -5.5, -78], ['swordSpiritElite', -2.5, -104]] }, { at: 'clear', text: '金靈聖母的弟子列陣以待！', spawns: [['taoistElite', -8, -78], ['taoistMage', 8, -78], ['taoistMage', -12, -94], ['swordSpiritElite', 12, -94], ['taoistElite', 0, -104]] }, { at: 'clear', text: '封神台的結界開始崩解！', spawns: [['heavenGolem', -6, -110], ['swordSpiritElite', 6, -110]] } ] },
   ],
   boss: { kind: 'tongtian', pos: [0, -150], trigger: -124, checkpoint: [0, -116] },
 };
 // ---- 測試開關（GM 編輯器可改）----
+// 神魂規則（GM 編輯器「神魂規則」可調）：神魂像金錢，跨關累積。
+// unit＝1 單位（＝1 顆回魂丹）；神化扣 1 單位、獸神化扣 superMul 單位、死亡扣 deathMul 單位；死亡時神魂不足 1 單位＝真正陣亡（神魂耗盡）。
+// 獸神化冷卻＝神化冷卻 × superCdMul。gain：擊殺小妖／精英／中頭目／Boss、過關獎勵。retryMin：神魂耗盡後重新挑戰至少給幾點（避免卡關）。
+export const FS_RULES = { unit: 40, start: 120, superMul: 2, deathMul: 1, superCdMul: 1.75, retryMin: 40, gain: { kill: 1, elite: 3, miniboss: 40, boss: 80, clear: 60 } };
 export const FS_TEST = { unlockAll: false, awakenAll: true }; // awakenAll：全解鎖時是否也全部覺醒獸神化 // true：角色選擇顯示全部角色（哪吒、雷震子測試用）；正式版改 false，依關卡解鎖
 export const hex = (c) => (typeof c === 'number' ? c : parseInt(String(c).replace('#', ''), 16) || 0xffffff);
 

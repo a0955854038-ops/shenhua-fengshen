@@ -18,7 +18,8 @@ import { ArtPanel } from './render/ArtPanel.js';
 loadManifest(); // Poly Haven 素材清單（有放素材才會用到）
 import { Companion } from './entities/Companion.js';
 import { Coop } from './net/Coop.js';
-import { Hero, POWER_GAIN } from './entities/Hero.js';
+import { Hero } from './entities/Hero.js';
+import { ShenHun } from './transformation/ShenHun.js';
 import { SOULS, PLAYABLE } from './souls/SoulCatalog.js';
 import { preloadModels, makeView, MODELS, loadModel } from './entities/CharacterModels.js';
 import { saveSettings, load, KEYS } from './storage.js';
@@ -30,7 +31,7 @@ import { applyAdmin, watchAdmin } from './admin.js';
 import { Bgm } from './audio/Bgm.js';
 import { Demon } from './entities/Demon.js';
 import { Combat, CombatFx } from './combat/Combat.js';
-import { FS_SPAWNS, FS_STAGE1, FS_STAGE2, FS_STAGE3, FS_STAGE4, FS_STAGE5, FS_STAGE6, FS_STAGE7, FS_STAGE8, FS_STAGE9, FS_STAGE10, FS_BOSS, FS_FX, FS_PLAYER, FS_ANIM, FS_TEST, hex } from './config.js';
+import { FS_RULES, FS_SPAWNS, FS_STAGE1, FS_STAGE2, FS_STAGE3, FS_STAGE4, FS_STAGE5, FS_STAGE6, FS_STAGE7, FS_STAGE8, FS_STAGE9, FS_STAGE10, FS_BOSS, FS_FX, FS_PLAYER, FS_ANIM, FS_TEST, hex } from './config.js';
 // 關卡：地圖、劇情、關卡資料、解鎖條件（通過前一關）
 const STAGES = {
   stage1: { name: '第一關・妖亂村口', World: AncientVillage, loadStory: () => import('./story/Stage1.js').then((m) => m.Stage1), cfg: FS_STAGE1, clear: '九尾天狐的妖氣散去，村子恢復了平靜。', next: 'stage2' },
@@ -127,11 +128,10 @@ class FsGame {
     const jobs = [], ok = {}; let done = 0;
     const bar = $('bootBar'), txt = $('bootTxt');
     // 主題曲《封神一念》最先開始：串流播放（邊下載邊播），等它開始緩衝（最多 3 秒）再讀其他資料
-    if (txt) txt.textContent = '讀取主題曲…';
+    if (txt) txt.textContent = '讀取中 0%'; const stopLore = startLore($('bootLore')); // 小知識一開始就輪播
     const played = Bgm.playStream('menu'); played.then((ok) => { if (!ok) this.showTapForTheme(); });
     if (Bgm.stream) await Promise.race([new Promise((r) => { Bgm.stream.el.addEventListener('canplay', r, { once: true }); Bgm.stream.el.addEventListener('error', r, { once: true }); }), new Promise((r) => setTimeout(r, 3000))]);
     const add = (label, p) => jobs.push(p.then(() => true, (e) => { console.warn('預先載入失敗', label, e && e.message); return false; }).then((r) => { done++; const pc = Math.round(done / jobs.length * 100); if (bar) bar.style.width = pc + '%'; if (txt) txt.textContent = `讀取中 ${pc}%`; return r; })); // 只顯示百分比，不顯示讀的是什麼
-    const stopLore = startLore($('bootLore'));
     for (const id of charIds) add(MODELS[id].name || id, loadModel(id).then(() => { ok[id] = true; }, (e) => { ok[id] = false; throw e; }));
     const stF = Bgm.sceneFile(key);
     if (stF) add(cur.name.split('・')[0] + '音樂', Bgm.fileBuf(stF));
@@ -143,11 +143,10 @@ class FsGame {
     if (navigator.webdriver || !boot) enter(); else if (go) { go.style.display = ''; go.onclick = enter; }
     return ok;
   }
-  // 瀏覽器擋自動播放時：顯示「點一下畫面」提示，點一下就開始播主題曲
+  // 瀏覽器擋自動播放時：不顯示任何提示，玩家第一次點畫面或按鍵就自動開始播主題曲
   showTapForTheme() {
-    const tap = $('bootTap'), boot = $('boot'); if (!tap || !boot || boot.style.display === 'none') return; tap.style.display = '';
-    const f = () => Bgm.resumeStream().then((ok) => { if (ok) { tap.style.display = 'none'; removeEventListener('pointerdown', f); removeEventListener('keydown', f); } });
-    addEventListener('pointerdown', f); addEventListener('keydown', f);
+    const f = () => Bgm.resumeStream().then((ok) => { if (ok) { removeEventListener('pointerdown', f); removeEventListener('keydown', f); removeEventListener('touchstart', f); } });
+    addEventListener('pointerdown', f); addEventListener('keydown', f); addEventListener('touchstart', f, { passive: true });
   }
   // 背景預先下載某一關（地圖／劇情程式、Boss 與 NPC 模型、音樂）；一個接一個，不搶目前這關的頻寬
   prefetchStageBg(key) {
@@ -199,7 +198,7 @@ class FsGame {
     if (tok !== this._resetTok) return;
     this.spawnEnemies(); this.combat.clear(); this.hero.spawn.copy(this.world.spawn); this.hero.reset(); this.hero.tf.count = 0; if (this.beast) this.beast.reset(); this.loadBeastView(this.hero); this.hero.tf.awakened = this.isAwakened(this.soul.id); this.refreshSkillNames(); this.lock = null; this.cam.target.copy(this.world.spawn); this.cam.yaw = 0; this.setPaused(false);
     this.restoreCam();
-    $('scRetry').style.display = '';
+    $('scRetry').style.display = ''; this.clearGameOver(); if (this.mode === 'story') this.stageSouls = ShenHun.value; // 進關時的神魂（神魂耗盡重新挑戰時還原）
     if (this.mode === 'story') { const S = STAGES[this.stageId]; this.prefetchStage(S); this.story = this.coop.active ? this.coop.makeStory(this.stageId, S.Story, S.cfg) : new S.Story(this); this.story.start(); }
   }
   // ---- 角色選擇 ----
@@ -315,6 +314,7 @@ class FsGame {
     this.useWorld(id).then(() => { if (this.stageId !== id || this.mode !== 'select') return; this.spawnEnemies(); this.combat.clear(); this.hero.spawn.copy(this.world.spawn); this.hero.reset(); this.hero.yaw = 0; this.cam.target.copy(this.world.spawn); });
   }
   onStageClear(key) {
+    { const n = FS_RULES.gain.clear || 0; if (n) ShenHun.add(n); $('scSoul').textContent = `神魂 +${n}　（共 ${ShenHun.value}・回魂丹 ×${ShenHun.pills}）`; this.flashSouls(); }
     const S = STAGES[key]; $('scTitle').textContent = S.name.split('・')[0] + ' 完成！'; $('scDesc').textContent = S.clear;
     const nx = S.next && STAGES[S.next]; $('scNext').style.display = nx ? '' : 'none'; if (nx) $('scNext').textContent = '下一關：' + nx.name.split('・')[1];
   }
@@ -338,7 +338,7 @@ class FsGame {
   }
   openSelect() {
     if (this.story) { this.story.dispose(); this.story = null; }
-    this.mode = 'select'; this.setPaused(false); this.spawnEnemies(); this.combat.clear(); this.hero.reset(); this.hero.yaw = 0; this.restoreCam();
+    this.mode = 'select'; this.setPaused(false); this.clearGameOver(); this.spawnEnemies(); this.combat.clear(); this.hero.reset(); this.hero.yaw = 0; this.restoreCam();
     this.useWorld(this.stageId).then(() => { if (this.mode !== 'select') return; this.spawnEnemies(); this.hero.spawn.copy(this.world.spawn); this.hero.reset(); this.cam.target.copy(this.world.spawn); });
     document.body.classList.add('menu'); $('select').style.display = 'flex'; this.buildSelect();
   }
@@ -357,7 +357,7 @@ class FsGame {
   }
 
   // ---- 遊戲事件（Hero／Demon／Combat 回呼）----
-  onHeroHit(e, r) { const CF = FS_FX.camera; this.hitstop = r.crit ? CF.hitstopCrit : CF.hitstop; this.comboN++; this.comboT = 1.6; addTrauma(this.cam, (r.crit ? 0.18 : 0.08) * CF.shake); this.hero.gainPower(POWER_GAIN.hit + (r.crit ? POWER_GAIN.crit : 0));
+  onHeroHit(e, r) { const CF = FS_FX.camera; this.hitstop = r.crit ? CF.hitstopCrit : CF.hitstop; this.comboN++; this.comboT = 1.6; addTrauma(this.cam, (r.crit ? 0.18 : 0.08) * CF.shake);
     const F = FS_FX.souls[this.soul.id]; if (F && F.element) this.fx.vfx.element(F.element, e.pos, hex(F.elemColor), (this.hero.divine ? 1.3 : 0.7) * (r.crit ? 1.4 : 1)); }
   onTransformStart(h) { this.fx.sound('transform'); this.fx.pillar(h.pos, hex(FS_FX.human.transformPillar)); { const F = FS_FX.souls[this.soul.id]; if (F) { this.fx.vfx.transform(h.pos, hex(F.elemColor || F.slash), F.element); this.fx.pfx.play({ light: 'holyPillar', fox: 'foxCircle', fire: 'flamePillar', thunder: 'thunderStrike', water: 'geyser', earth: 'slam' }[F.element] || 'holyPillar', h.pos, { speed: 1.2 }); } } addTrauma(this.cam, 0.4); if (h.tf.super) this.onSuperStart(h); else this.banner('神化覺醒・' + this.soul.displayName, 1.6); }
   onSuperStart(h) { const F = FS_FX.souls[this.soul.id] || {}, c = hex(F.elemColor || '#ffe6a0'); this.fx.shock(h.pos, 12, c); this.fx.pillar(h.pos, 0xfff0c0); this.fx.pfx.play('sunburst', h.pos, { size: 2.2 }); this.fx.pfx.play('bigBoom', h.pos, { size: 1.4 }); this.shake(0.8); addTrauma(this.cam, 0.7); this.banner('獸神化・' + this.soul.displayName, 2.4); const P = this.soul.beast && this.soul.beast.passive; if (P) setTimeout(() => this.fx.number(h.pos, '被動：' + P.name, 'skillname'), 1600); }
@@ -372,13 +372,39 @@ class FsGame {
   refreshSkillNames() { const sk = this.hero.skills; sk.forEach((S, i) => { for (const el of document.querySelectorAll(`[data-skill="${i}"]`)) { const n = el.querySelector('.sn'); if (n) n.textContent = this.hero.skillLocked(i) ? '🔒' + S.name : (el.classList.contains('tb') ? S.name.slice(0, 2) : S.name); } }); if (document.body.classList.contains('divine') !== this.hero.divine) for (const el of document.querySelectorAll('[data-skill]')) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } document.body.classList.toggle('divine', this.hero.divine); }
   onEnemyKilled(e) {
     this.fx.vfx.death(e.pos, null, e.isBoss); this.fx.pfx.play(e.isBoss ? 'bigBoom' : 'poof', { x: e.pos.x, y: 0, z: e.pos.z }, { size: e.isBoss ? 1.3 : Math.min(1.6, 0.7 + (e.radius || 0.5) * 0.6), speed: e.isBoss ? 1.2 : 1.4 });
-    this.kills++; if (this.lock === e) this.lock = null; this.hero.gainPower(POWER_GAIN.kill * (e.isBoss ? 0 : 1));
+    this.kills++; if (this.lock === e) this.lock = null; this.soulReward(e);
     if (this.story) this.story.onKill(e);
     if (this.mode === 'sandbox' && !this.cleared && this.enemies.every((x) => !x.alive)) { this.cleared = true; $('clear').style.display = 'block'; }
   }
   onHeroDamaged(dmg, blocked) { this.fx.number(this.hero.pos, (blocked ? '格擋 ' : '-') + dmg, blocked ? 'block' : 'hurt'); this.fx.sound(blocked ? 'block' : 'hurt'); addTrauma(this.cam, blocked ? 0.1 : 0.3); if (!blocked) $('flash').classList.add('on'); setTimeout(() => $('flash').classList.remove('on'), 90); }
   onDodged() { if (this.time - (this.lastDodgeMsg || 0) > 0.4) { this.lastDodgeMsg = this.time; this.fx.number(this.hero.pos, '閃避', 'dodge'); } }
-  onHeroDead() { $('dead').style.display = 'flex'; this.lock = null; }
+  // ---- 神魂（生命次數＝回魂丹）----
+  get shenhun() { return ShenHun; }
+  soulReward(e) {
+    if (this.mode !== 'story') return; const G = FS_RULES.gain, mini = e.isBoss && this.story && this.story.miniboss === e;
+    const n = e.isBoss ? (mini ? G.miniboss : G.boss) : (/Elite$/.test(e.type || '') || (e.T && e.T.hp >= 400) ? G.elite : G.kill);
+    if (!n) return; ShenHun.add(n); if (n >= 3) this.fx.number(e.pos, `神魂 +${n}`, 'skillname'); this.flashSouls();
+  }
+  flashSouls() { const r = $('shRow'); if (!r) return; r.classList.remove('gain'); void r.offsetWidth; r.classList.add('gain'); }
+  onTransformDenied(sup) {
+    const tf = this.hero.tf; if (tf.state !== 'human' || tf.cooldown > 0 || this.time - (this._denyT || -9) < 1.2) return; this._denyT = this.time;
+    if (sup && !tf.canSuper) this.banner(this.soul.awakenStage ? `通過第 ${this.soul.awakenStage} 關才能獸神化` : '此角色沒有獸神化', 1.4);
+    else this.banner(`神魂不足（${sup ? '獸神化' : '神化'}需要 ${tf.cost(sup)}）`, 1.4);
+  }
+  onHeroDead() {
+    this.lock = null; const c = ShenHun.deathCost, inStory = this.mode === 'story';
+    if (!inStory) { $('deadMsg').textContent = '3 秒後重生'; $('dead').style.display = 'flex'; return; }
+    if (ShenHun.value >= c || this.coop.active) { // 連線中不會整隊陣亡：神魂不夠就扣到 0
+      ShenHun.add(-c); $('deadMsg').textContent = `失去 ${c} 神魂（回魂丹 -1，剩 ${ShenHun.pills}）\n3 秒後回魂重生`; $('dead').style.display = 'flex'; return;
+    }
+    // 神魂耗盡：真正陣亡
+    this.gameOver = true; ShenHun.set(0);
+    const back = Math.max(this.stageSouls || 0, FS_RULES.retryMin || 0);
+    $('goMsg').textContent = `神魂已用盡，無法再回魂。\n重新挑戰會回到進入本關時的神魂（${back}）。`;
+    setTimeout(() => { if (this.gameOver) { $('gameOver').style.display = 'flex'; if (document.pointerLockElement) document.exitPointerLock(); } }, 1200);
+  }
+  clearGameOver() { this.gameOver = false; $('gameOver').style.display = 'none'; $('dead').style.display = 'none'; }
+  retryAfterGameOver() { ShenHun.set(Math.max(this.stageSouls || 0, FS_RULES.retryMin || 0)); this.clearGameOver(); this.resetScene(); }
   onHeroRespawn() { $('dead').style.display = 'none'; this.cam.target.copy(this.hero.spawn); }
   shake(k) { addTrauma(this.cam, k * FS_FX.camera.shake); }
 
@@ -410,7 +436,7 @@ class FsGame {
       jump: e.has('Space') || e.has('btn:jump'),
       block: I.mouse.right || k.has('KeyK') || k.has('btn:block'),
       skill, lock: e.has('Tab') || e.has('KeyL') || e.has('btn:lock'),
-      transform: e.has('KeyG') || e.has('btn:transform'),
+      transform: e.has('KeyG') || e.has('btn:transform'), superT: e.has('KeyH') || e.has('btn:super'),
       reset: e.has('KeyR') || e.has('btn:reset'), pause: e.has('Escape') || e.has('KeyP'),
     };
   }
@@ -509,18 +535,16 @@ class FsGame {
     $('combo').textContent = this.comboN >= 2 ? `${this.comboN} 連擊` : ''; $('combo').classList.toggle('show', this.comboN >= 2);
     $('move').textContent = h.state === 'attack' ? h.combo[h.comboIdx].name : h.state === 'skill' ? h.skill.name : h.state === 'transform' ? '神化中…' : h.blocking ? '格擋中' : '';
     h.skills.forEach((S, i) => { const cd = h.cds[i]; for (const el of document.querySelectorAll(`[data-skill="${i}"]`)) { el.style.setProperty('--cd', String(cd / S.cd)); el.querySelector('i').textContent = cd > 0 ? Math.ceil(cd) : ''; } });
-    // 神力／神化
-    const tf = h.tf, T = tf.T, sup = tf.super, nx = tf.superNext, three = tf.canSuper, NB = tf.powerMax / this.soul.transform.power; // 覺醒後：神化條集滿就進獸神化條一格，NB（2）格全滿可獸神化
-    const unit = this.soul.transform.power, part = three ? (tf.bars >= NB ? 0 : tf.power - tf.bars * unit) : tf.power; // 神化條：集滿就歸零、獸神化條進一格
-    $('pwFill').style.width = (tf.state === 'transformed' ? tf.remaining / T.duration * 100 : tf.state === 'cooldown' ? (1 - tf.cooldown / T.cooldown) * 100 : part / unit * 100) + '%';
-    { const bg = $('beastG'); bg.style.display = three ? '' : 'none'; if (three) { const nb = sup ? NB : Math.min(NB, tf.bars); bg.querySelectorAll('i').forEach((el, i) => { el.firstChild.style.width = (i < nb ? 100 : 0) + '%'; }); bg.classList.toggle('full', nx || sup); bg.lastChild.textContent = sup ? '獸神化中' : `獸神化 ${Math.min(NB, tf.bars)}/${NB}`; } }
-    $('pwText').textContent = tf.state === 'transformed' ? `${sup ? '獸神化' : '神化'} ${tf.remaining.toFixed(1)} 秒` : tf.state === 'cooldown' ? `冷卻 ${Math.ceil(tf.cooldown)} 秒` : tf.state === 'start' || tf.state === 'end' ? '…'
-      : nx ? '獸神化條已滿！按 G 獸神化' : three ? (tf.ready ? `按 G 神化（獸神化 ${tf.bars}/${NB}）` : `神力 ${Math.floor(part)} / ${unit}`) : tf.ready ? '神力已滿！按 G 神化' : `神力 ${Math.floor(tf.power)} / ${unit}`;
-    if (nx && !this._superSaid) { this._superSaid = true; this.fx.sound('ready'); this.banner('獸神化條已滿！按 G 獸神化', 1.8); } else if (!nx) this._superSaid = false;
-    $('pw').className = 'pw ' + tf.state + (tf.ready ? ' ready' : '') + (sup || nx ? ' super' : '');
-    for (const el of document.querySelectorAll('[data-btn="transform"]')) { el.classList.toggle('ready', tf.ready); el.classList.toggle('show', tf.ready); } // 神力滿才浮出
+    // 神魂／神化（不再有神力條：神化、獸神化都扣神魂）
+    const tf = h.tf, T = tf.T, sup = tf.super, sv = ShenHun.value, U = ShenHun.unit;
+    $('shVal').textContent = `神魂 ${sv}`; $('shPill').textContent = `回魂丹 ×${ShenHun.pills}`; $('shRow').classList.toggle('low', sv < U);
+    $('pwText').textContent = tf.state === 'transformed' ? `${sup ? '獸神化' : '神化'} ${tf.remaining.toFixed(1)} 秒` : tf.state === 'cooldown' ? `${sup ? '獸神化' : '神化'}冷卻 ${Math.ceil(tf.cooldown)} 秒` : tf.state === 'start' || tf.state === 'end' ? '…'
+      : tf.ready ? `G 神化 -${tf.cost(false)}` + (tf.canSuper ? (tf.superReady ? `　H 獸神化 -${tf.cost(true)}` : `　獸神化需 ${tf.cost(true)}`) : '') : `神魂不足（神化需 ${tf.cost(false)}）`;
+    $('pw').className = 'pw ' + tf.state + (tf.ready ? ' ready' : '') + (sup || tf.superReady ? ' super' : '');
+    for (const el of document.querySelectorAll('[data-btn="transform"]')) { el.classList.toggle('ready', tf.ready); el.classList.toggle('show', tf.ready); }
+    for (const el of document.querySelectorAll('[data-btn="super"]')) { el.classList.toggle('ready', tf.superReady); el.classList.toggle('show', tf.superReady); }
     $('formName').textContent = (this.soul.formNames || ['楊戩・人形', '機械楊戩・神化'])[h.super ? 2 : h.divine ? 1 : 0];
-    if (tf.ready && !this._readySaid) { this._readySaid = true; this.fx.sound('ready'); if (!nx) this.banner('神力已滿！可以神化', 1.2); } else if (!tf.ready) this._readySaid = false;
+    if (tf.ready && !this._readySaid) { this._readySaid = true; if (this.time > 1) this.fx.sound('ready'); } else if (!tf.ready) this._readySaid = false; // 冷卻結束提示音
     for (const el of document.querySelectorAll('[data-dodge]')) el.style.setProperty('--cd', String(h.dodgeCd > 0 ? h.dodgeCd / 0.89 : 0));
     const L = this.lock; $('target').style.display = L ? 'block' : 'none';
     if (L) { $('tName').textContent = L.name; $('tFill').style.width = (L.hp / L.hpMax * 100) + '%'; }
@@ -557,6 +581,7 @@ class FsGame {
     $('selStart').onclick = () => this.startStory();
     $('scRetry').onclick = () => this.resetScene();
     $('scSelect').onclick = () => this.openSelect();
+    $('goRetry').onclick = () => this.retryAfterGameOver(); $('goSelect').onclick = () => { ShenHun.set(Math.max(this.stageSouls || 0, FS_RULES.retryMin || 0)); this.openSelect(); };
     $('scNext').onclick = () => this.nextStage();
     // 多人連線大廳
     setupSaveBackup(); $('sbCode').onkeydown = (e) => e.stopPropagation(); // 存檔備份／還原（選角畫面＋暫停選單）
