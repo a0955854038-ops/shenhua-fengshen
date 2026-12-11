@@ -53,7 +53,7 @@ with sync_playwright() as p:
     pg.evaluate(f"(()=>{{const h={G}.hero; h.state='idle'; h.skillCd[0]=0;}})()"); pg.keyboard.press('Digit1'); pg.wait_for_timeout(100); check('技能 1 裂步突刺：突進', pg.evaluate(f"{G}.hero.state==='skill' && {G}.hero.skill.id==='thrust'"))
     pg.wait_for_timeout(600)
     # 閃避無敵幀
-    pg.evaluate(f"(()=>{{const g={G}; g.hero.hp=300; g.hero.state='idle';}})()")
+    pg.evaluate(f"(()=>{{const g={G}; g.hero.hp=150; g.hero.state='idle';}})()")
     pg.keyboard.press('ShiftLeft'); pg.wait_for_timeout(60)
     dmg = pg.evaluate(f"(()=>{{const g={G}; return g.hero.receiveHit(50, {{x:g.hero.pos.x, z:g.hero.pos.z+2}}, g)}})()")
     check(f'閃避期間無敵（傷害 {dmg}）', dmg == 0)
@@ -65,21 +65,21 @@ with sync_playwright() as p:
     d_open = pg.evaluate(f"(()=>{{const g={G}, h=g.hero; h.state='idle'; h.blocking=false; return h.receiveHit(50, {{x:h.pos.x, z:h.pos.z+2}}, g)}})()")
     check(f'格擋減傷（{d_block} < {d_open}）', 0 < d_block < d_open)
     # 跳躍
-    pg.evaluate(f"(()=>{{const g={G}; g.hero.state='idle'; g.hero.hp=300;}})()"); pg.wait_for_timeout(400)
+    pg.evaluate(f"(()=>{{const g={G}; g.hero.state='idle'; g.hero.hp=150;}})()"); pg.wait_for_timeout(400)
     pg.keyboard.press('Space'); pg.wait_for_timeout(150); check('跳躍', pg.evaluate(f"{G}.hero.pos.y") > 0.3)
     pg.wait_for_timeout(900)
     # 敵人 AI：追擊 → 前搖 → 攻擊玩家
-    pg.evaluate(f"""(()=>{{const g={G}, h=g.hero; h.pos.set(-12,0,-60); h.hp=300; h.iframe=0; h.state='idle';
+    pg.evaluate(f"""(()=>{{const g={G}, h=g.hero; h.pos.set(-12,0,-60); h.hp=150; h.iframe=0; h.state='idle';
       const e=g.enemies.find(e=>e.type==='imp'&&e!==window.__t); e.home.set(-12,0,-54); e.pos.set(-12,0,-54); e.setState('patrol'); e.cd=0; window.__a=e; window.__hp0=h.hp; }})()""")
     check('敵人 AI：發現玩家後追擊', waitfor(pg, "window.__a.state==='chase'||window.__a.state==='windup'", 4000))
     check('敵人 AI：前搖後攻擊命中玩家', waitfor(pg, f"{G}.hero.hp < window.__hp0", 8000))
     # 返回出生點
-    pg.evaluate(f"(()=>{{const g={G}; g.hero.pos.set(-50,0,-80); g.hero.hp=300;}})()")
+    pg.evaluate(f"(()=>{{const g={G}; g.hero.pos.set(-50,0,-80); g.hero.hp=150;}})()")
     check('敵人 AI：玩家離開後返回出生點並回滿血', waitfor(pg, "window.__a.state==='patrol' && window.__a.hp===window.__a.hpMax", 15000))
     # 鬼火遠程、石甲妖範圍
-    pg.evaluate(f"""(()=>{{const g={G}, h=g.hero; h.pos.set(-30,0,0); h.hp=300; h.state='idle'; const w=g.enemies.find(e=>e.type==='wisp'); w.home.set(-30,0,9); w.pos.set(-30,0,9); w.setState('chase'); w.cd=0; window.__w=w; }})()""")
+    pg.evaluate(f"""(()=>{{const g={G}, h=g.hero; h.pos.set(-30,0,0); h.hp=150; h.state='idle'; const w=g.enemies.find(e=>e.type==='wisp'); w.home.set(-30,0,9); w.pos.set(-30,0,9); w.setState('chase'); w.cd=0; window.__w=w; }})()""")
     check('幽冥鬼火：保持距離並發射火球', waitfor(pg, f"{G}.combat.list.some(b=>b.team===1)", 6000))
-    pg.evaluate(f"""(()=>{{const g={G}, h=g.hero; window.__w.pos.set(500,0,500); window.__w.home.set(500,0,500); h.pos.set(30,0,-60); h.hp=300; h.state='idle'; h.iframe=0; const r=g.enemies.find(e=>e.type==='brute'); r.home.set(30,0,-57.5); r.pos.set(30,0,-57.5); r.yaw=Math.PI; r.setState('chase'); r.cd=0; window.__r=r; window.__hp1=h.hp; }})()""")
+    pg.evaluate(f"""(()=>{{const g={G}, h=g.hero; window.__w.pos.set(500,0,500); window.__w.home.set(500,0,500); h.pos.set(30,0,-60); h.hp=150; h.state='idle'; h.iframe=0; const r=g.enemies.find(e=>e.type==='brute'); r.home.set(30,0,-57.5); r.pos.set(30,0,-57.5); r.yaw=Math.PI; r.setState('chase'); r.cd=0; window.__r=r; window.__hp1=h.hp; }})()""")
     check('石甲妖：前搖預警圈出現', waitfor(pg, "window.__r.state==='windup' && window.__r.v.ring.material.opacity>0.2", 6000))
     pg.screenshot(path=str(out / 'fs_p3_brute.png'))
     check('石甲妖：重擊命中', waitfor(pg, f"{G}.hero.hp < window.__hp1", 6000))
@@ -94,7 +94,7 @@ with sync_playwright() as p:
     # 死亡與重生
     pg.evaluate(f"(()=>{{const g={G}, h=g.hero; h.iframe=0; h.receiveHit(99999,{{x:h.pos.x,z:h.pos.z+1}},g);}})()")
     check('死亡畫面', pg.evaluate("document.getElementById('dead').style.display==='flex'"))
-    check('3 秒後重生、體力全滿', waitfor(pg, f"{G}.hero.alive && {G}.hero.hp===300", 12000))  # 軟體繪圖較慢，遊戲時間會變慢
+    check('3 秒後重生、體力全滿', waitfor(pg, f"{G}.hero.alive && {G}.hero.hp===150", 12000))  # 軟體繪圖較慢，遊戲時間會變慢
     # 暫停
     pg.keyboard.press('Escape'); pg.wait_for_timeout(150); check('Esc 暫停', pg.evaluate(f"{G}.paused && document.getElementById('pause').style.display==='flex'"))
     pg.click('#pResume'); pg.wait_for_timeout(100)
@@ -114,11 +114,11 @@ with sync_playwright() as p:
     pg.keyboard.press('KeyG'); pg.wait_for_timeout(100); check('神魂不足不能神化', not pg.evaluate(f"{G}.hero.divine"))
     for i in range(6): pg.keyboard.press('KeyJ'); pg.wait_for_timeout(120)
     pg.wait_for_timeout(400); check('HUD 神魂數字顯示', pg.evaluate("document.getElementById('shVal').textContent==='神魂 0' && document.getElementById('shPill').textContent==='回魂丹 ×0'"))
-    pg.evaluate(f"(()=>{{const h={G}.hero; {G}.shenhun.set(1000); h.hp=150;}})()")
+    pg.evaluate(f"(()=>{{const h={G}.hero; {G}.shenhun.set(1000); h.hp=75;}})()")
     check('神魂足夠：神魂下方神化鍵亮起', waitfor(pg, "document.getElementById('bTf').classList.contains('ready')", 2000))
     pg.keyboard.press('KeyG'); pg.wait_for_timeout(150)
     check('G 進入神化、扣 40 神魂（變身中無敵）', pg.evaluate(f"{G}.hero.tf.state==='start' && {G}.hero.state==='transform' && {G}.hero.iframe>0 && {G}.shenhun.value===960"))
-    check('神化保留血量比例（150/300 → 225/450）', abs(pg.evaluate(f"{G}.hero.hp") - 225) < 1 and pg.evaluate(f"{G}.hero.hpMax") == 450)
+    check('神化保留血量比例（75/150 → 112.5/225）', abs(pg.evaluate(f"{G}.hero.hp") - 112.5) < 1 and pg.evaluate(f"{G}.hero.hpMax") == 225)
     check('神化時外觀切換成機械神將', waitfor(pg, f"{G}.hero.view==={G}.hero.views.divine && {G}.hero.tf.state==='transformed'", 4000))
     check('神化技能欄替換（天眼標記／裂空突刺／神光斬）', pg.evaluate("[...document.querySelectorAll('#skillbar .sn')].map(e=>e.textContent).join(',')").startswith('天眼標記,裂空突刺,神光斬'))
     check('神化攻擊倍率 1.3', abs(pg.evaluate(f"{G}.hero.atk") - 39) < 0.01)
@@ -137,7 +137,7 @@ with sync_playwright() as p:
     check('裂空突刺：突進命中', waitfor(pg, "window.__t.hp < 9999", 1500))
     check('楊戩神化時間 60 秒', pg.evaluate(f"{G}.soul.transform.duration") == 60 and pg.evaluate(f"{G}.hero.tf.remaining") > 50)
     pg.evaluate(f"{G}.hero.tf.t = 59.9"); 
-    check('60 秒後自動解除 → 冷卻', waitfor(pg, f"{G}.hero.tf.state==='cooldown' && !{G}.hero.divine && {G}.hero.hpMax===300", 3000))
+    check('60 秒後自動解除 → 冷卻', waitfor(pg, f"{G}.hero.tf.state==='cooldown' && !{G}.hero.divine && {G}.hero.hpMax===150", 3000))
     pg.keyboard.press('KeyG'); pg.wait_for_timeout(100)
     check('冷卻中不能再神化', pg.evaluate(f"{G}.hero.tf.state") == 'cooldown')
     check('冷卻 18 秒', 16 < pg.evaluate(f"{G}.hero.tf.cooldown") <= 18)
@@ -147,7 +147,7 @@ with sync_playwright() as p:
     waitfor(pg, f"{G}.hero.tf.state==='transformed'", 4000)
     pg.evaluate(f"(()=>{{const g={G}, h=g.hero; h.iframe=0; h.receiveHit(99999,{{x:h.pos.x,z:h.pos.z+1}},g);}})()")
     check('神化中死亡 → 安全解除（外觀與技能欄還原）', waitfor(pg, f"!{G}.hero.divine && {G}.hero.tf.state==='cooldown'", 2000))
-    check('死亡重生後恢復人形', waitfor(pg, f"{G}.hero.alive && {G}.hero.view==={G}.hero.views.human && {G}.hero.hpMax===300", 6000))
+    check('死亡重生後恢復人形', waitfor(pg, f"{G}.hero.alive && {G}.hero.view==={G}.hero.views.human && {G}.hero.hpMax===150", 6000))
     # 延伸地圖
     check('延伸地圖：竹林、荷花池、山道、天壇祭壇有妖獸', pg.evaluate(f"(()=>{{const e={G}.enemies; return e.some(x=>x.home.x<-40) && e.some(x=>x.home.x>40) && e.some(x=>x.home.z<-125); }})()"))
     pg.evaluate(f"(()=>{{const g={G}; g.hero.pos.set(0,0,-118); g.cam.yaw=0; g.paused=false;}})()"); pg.wait_for_timeout(900); pg.screenshot(path=str(out / 'fs_p4_altar.png'))
@@ -321,7 +321,7 @@ with sync_playwright() as p:
     gm.click('text=楊戩大招光刃'); gm.wait_for_timeout(200)
     gm.screenshot(path=str(out / 'fs_gm.png'))
     gm.on('dialog', lambda d: d.accept()); gm.click('#bResetAll'); gm.click('#bSave')
-    check('GM：全部恢復預設', waitfor(game, "window.__fengshen.cfg.FS_PLAYER.hp===300 && !window.__fengshen.cfg.FS_ANIM.yangjian_h.idle && window.__fengshen.cfg.FS_FX.human.slash==='#d8f0ff'", 5000))
+    check('GM：全部恢復預設', waitfor(game, "window.__fengshen.cfg.FS_PLAYER.hp===150 && !window.__fengshen.cfg.FS_ANIM.yangjian_h.idle && window.__fengshen.cfg.FS_FX.human.slash==='#d8f0ff'", 5000))
     ctx.close()
     b.close()
 results['errors'] = errors; print('errors:', errors[:6]); fails = [k for k, v in results.items() if v is False]; print('FAILS:', fails); sys.exit(1 if fails or errors else 0)

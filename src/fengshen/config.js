@@ -2,7 +2,7 @@
 // 注意：不可 import《機甲前線》的 core/config.js（那邊會套用 mechfront.admin 覆寫）。
 
 export const FS_PLAYER = {
-  hp: 300, atk: 30, def: 5, crit: 0.1, critMul: 1.5,
+  hp: 150, atk: 30, def: 5, crit: 0.1, critMul: 1.5,
   walk: 4.6, run: 7.6, runAfter: 0.9,      // 持續移動 0.9 秒後自動奔跑（手機搖桿推到底立即奔跑）
   turn: 12, radius: 0.5, height: 1.8,
   jumpV: 8.5, gravity: 24,
