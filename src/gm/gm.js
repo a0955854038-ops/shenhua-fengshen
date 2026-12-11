@@ -33,7 +33,7 @@ const L = {
   jumpV: '跳躍力', gravity: '重力', dodge: '閃避', dist: '距離', dur: '持續(秒)', iframes: '無敵時間(秒)', cd: '冷卻(秒)', block: '格擋', reduce: '減傷比例', arcDeg: '角度(°)', moveMul: '移動倍率',
   hurtStun: '受擊硬直(秒)', respawn: '重生點 / 秒數', name: '名稱', hitStart: '判定開始(秒)', hitEnd: '判定結束(秒)', range: '範圍', mul: '傷害倍率', lunge: '前衝', knock: '擊退', stun: '硬直(秒)', buffer: '連段緩衝(秒)',
   heavy: '重擊', id: '代號', key: '按鍵', dash: '突進距離', multiHit: '段數', castAt: '施放時間(秒)', projectile: '投射物', speed: '速度', pierce: '穿透', mark: '標記', time: '持續(秒)', nova: '範圍光刃', unlockLevel: '解鎖等級',
-  transform: '神化', power: '（已停用）', startDur: '變身時間(秒)', duration: '神化時間(秒)', endDur: '解除時間(秒)', cooldown: '冷卻(秒)', atkMul: '攻擊倍率', defAdd: '防禦加成', speedMul: '速度倍率', hpMul: '血量倍率',
+  transform: '神化', power: '（已停用）', startDur: '變身時間(秒)', duration: '神化時間(秒)', endDur: '解除時間(秒)', cooldown: '冷卻(秒)', dr: '受傷減免(0~1)', atkMul: '攻擊倍率', defAdd: '防禦加成', speedMul: '速度倍率', hpMul: '血量倍率',
   transformed: '神化體型', combo: '神化三段普攻', skillTree: '神化技能', humanSkillNames: '人形技能名稱', windup: '前搖(秒)', recover: '收招(秒)', aggro: '發現距離', leash: '追擊上限', poise: '霸體 / 破防值', reward: '神力獎勵',
   color: '顏色', keep: '保持距離', fly: '飛行高度', orb: '火球', life: '存在(秒)', aoe: '範圍攻擊半徑', scale: '放大倍率', base: '基本型', stagger: '破防時間(秒)', phase2: '第二階段', at: '時機', windupMul: '前搖倍率',
   summon: '召喚', moves: '招式', claw: '狐爪', foxfire: '狐火彈幕', storm: '九尾旋風', blink: '魅影瞬移', count: '發數', count2: '二階段發數', spread: '散射角(°)', daji: '神化妲己',

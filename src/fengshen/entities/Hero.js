@@ -263,6 +263,7 @@ export class Hero {
     const dir = Math.atan2(from.x - this.pos.x, from.z - this.pos.z);
     const blocked = this.blocking && Math.abs(angDiff(dir, this.yaw)) < (P.block.arcDeg * Math.PI / 360);
     if (blocked) dmg = Math.max(1, Math.round(dmg * (1 - P.block.reduce)));
+    { const tr = this.divine ? (this.tf.T.dr || 0) : 0; if (tr) dmg = Math.max(1, Math.round(dmg * (1 - tr))); } // 神化／獸神化：受傷減免百分比（取代原本的固定加防禦，避免小怪只扣 1 滴）
     { const dr = g.beast ? g.beast.dr(this) : 0; if (dr) dmg = Math.max(1, Math.round(dmg * (1 - dr))); } // 獸神化被動減傷
     this.hp -= dmg; this.flashT = 0.12; this.gainPower(dmg * POWER_GAIN.hurtMul); g.onHeroDamaged(dmg, blocked);
     if (this.hp <= 0) { this.hp = 0; this.alive = false; this.state = 'dead'; this.deadT = 0; this.tf.forceEnd(); g.onHeroDead(); return dmg; }

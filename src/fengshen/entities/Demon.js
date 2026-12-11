@@ -4,6 +4,7 @@
 // AI：patrol 巡邏 → chase 追擊 → windup 前搖（地面預警圈）→ recover 收招；hurt 受擊硬直；return 離家太遠返回並回血；dead 死亡
 import * as THREE from 'three';
 import { FS_ENEMIES, FS_ACTIVE_RANGE, FS_FX, hex } from '../config.js';
+import { updateFrozen } from './Freeze.js';
 
 const lam = (c, e) => new THREE.MeshLambertMaterial({ color: c, emissive: e || 0x000000 });
 const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -275,6 +276,7 @@ export class Demon {
       v.g.visible = true; if (this.state !== 'windup') v.ring.material.opacity = 0; this.sync(dt); return;
     }
     if (T.static) { v.g.visible = true; this.sync(dt); return; } // 封印碑：不動、不攻擊
+    if (updateFrozen(this, dt, v.g)) { v.g.visible = true; v.ring.material.opacity = 0; v.g.position.x = this.pos.x; v.g.position.z = this.pos.z; v.g.rotation.y = this.yaw; return; } // 結凍：完全不動（不更新動作＝姿勢定格）
     const dx = h.pos.x - this.pos.x, dz = h.pos.z - this.pos.z, d = Math.hypot(dx, dz), toHero = Math.atan2(dx, dz);
     const active = d < FS_ACTIVE_RANGE || this.state === 'chase' || this.state === 'return'; v.g.visible = active; if (!active) { v.ring.material.opacity = 0; return; }
     const dh = Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z);

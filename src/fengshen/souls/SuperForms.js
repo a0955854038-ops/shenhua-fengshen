@@ -20,7 +20,7 @@ const SUPER = {
 };
 // 最終型態數值（GM 編輯器可調：各角色 superTransform）
 // 血量＝神化的 2 倍；攻擊 1.55（原 1.9）、防禦 +15、速度 1.25（巨大、較沉重）、75 秒、冷卻 30 秒
-const SUPER_TF = { power: 100, startDur: 1.6, duration: 75, endDur: 0.8, cooldown: 30, atkMul: 1.55, defAdd: 15, speedMul: 1.25, hpMul: 2.2 };
+const SUPER_TF = { power: 100, startDur: 1.6, duration: 75, endDur: 0.8, cooldown: 30, atkMul: 1.55, defAdd: 0, dr: 0.3, speedMul: 1.25, hpMul: 2.2 };
 
 for (const [id, D] of Object.entries(SUPER)) {
   const S = SOULS[id]; if (!S) continue;

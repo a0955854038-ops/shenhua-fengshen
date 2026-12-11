@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { FS_FX, hex } from '../config.js';
 import { FR } from '../combat/Vfx.js';
+import { freezeEnemy } from '../entities/Freeze.js';
 
 // type：breath 吐息（持續錐形）、rings 多發乾坤圈、chain 連鎖閃電、strikes 天雷連擊、beam 直線光束、slam 震地暈眩、orbs 追蹤狐火
 // 其餘沿用原本的 dash（突進＋終點爆發）、nova（大範圍）、projectile（飛行波）
@@ -22,7 +23,7 @@ export const BEAST = {
     passive: { name: '水流護體', desc: '受到傷害減少 15%，身旁 3 公尺內的敵人移動變慢', kind: 'slowAura', radius: 3, every: 0.6, mul: 0.1, slow: 0.6, dr: 0.15 },
     trail: 'water', fly: { h: 1.8, serpent: true }, // 飛龍：不走路
     skills: [
-      { name: '寒冰吐息', cd: 8, dur: 1.3, castAt: 0.15, beast: { type: 'breath', range: 8, arcDeg: 70, every: 0.15, mul: 0.34, slow: 0.4, freeze: { stacks: 4, time: 1.8 }, el: 'water' } }, // 吐冰：敵人變慢，連續吹到 4 下就結凍 1.8 秒
+      { name: '寒冰吐息', cd: 8, dur: 1.3, castAt: 0.15, beast: { type: 'breath', range: 8, arcDeg: 70, every: 0.15, mul: 0.62, slow: 0.4, freeze: { stacks: 3, time: 2.2 }, el: 'water' } }, // 吐冰：敵人變慢，連續吹到 3 下就結凍 2.2 秒（冰塊包住、不能動不能出招；Boss 約 1 秒）
       { name: '龍尾・橫掃千軍', cd: 7, dur: 1.0, castAt: 0.2, hitStart: 0.25, hitEnd: 0.8, range: 6.5, arcDeg: 360, mul: 1.15, multiHit: 3, knock: 8, stun: 0.6, heavy: true, noSpin: true, beast: { type: 'tailWhip', el: 'water', slow: 0.5 } }, // 甩尾（取代原本的氣功水波）
       { name: '鎖龍・四方龍捲', cd: 14, dur: 1.3, castAt: 0.45, act: 'transform', mul: 1.3, knock: 4, stun: 0.9, heavy: true, beast: { type: 'tornadoes', chains: 8, chainRange: 10, n: 6, speed: 7, life: 2.6, radius: 2.3, every: 0.2, tick: 0.42 } }, // 大招：冰鎖鏈四散纏住敵人，再放出 6 道龍捲風往四方狂掃（取代原本的瀑布）
     ],
@@ -191,6 +192,6 @@ export class BeastRuntime {
     for (let i = 0; i < 2; i++) { const a = h.yaw + V.rnd(half), sp = 9 + Math.random() * 4; V.emit({ fr: R.el === 'water' ? FR.glow : FR.fire, p: { x: h.pos.x + Math.sin(h.yaw) * 1.2, y: h.pos.y + 1.6, z: h.pos.z + Math.cos(h.yaw) * 1.2 }, v: { x: Math.sin(a) * sp, y: -0.6, z: Math.cos(a) * sp }, life: R.range / sp, s0: 0.5, s1: 2.0, col, a: 0.85, flicker: R.el === 'water' ? 0 : 0.3 }); }
     if (B.tick < R.every) return; B.tick = 0;
     for (const e of this.g.enemies) { if (!e.alive) continue; const dx = e.pos.x - h.pos.x, dz = e.pos.z - h.pos.z, d = Math.hypot(dx, dz); if (d > R.range + (e.radius || 0.5) || Math.abs(angDiff(Math.atan2(dx, dz), h.yaw)) > half) continue; this.hit(h, e, R.mul, { knock: 0.5, stun: 0.1 }); if (R.burn) this.burn(e, R.burn, h); if (R.slow) this.slow(e, R.slow, 2.5);
-      if (R.freeze && !(e.frozenT > 0)) { e.chill = (e.chill || 0) + 1; if (e.chill >= R.freeze.stacks) { e.chill = 0; e.frozenT = R.freeze.time; this.hit(h, e, 0.2, { knock: 0, stun: R.freeze.time, heavy: true }); this.fx.vfx.emit({ fr: FR.burst, p: { x: e.pos.x, y: 1, z: e.pos.z }, life: 0.5, s0: 1.2, s1: 2.4, col: 0xcff4ff }); this.fx.number(e.pos, '結凍', 'skillname'); } } } // 吐冰：連續吹到就結凍
+      if (R.freeze && !(e.frozenT > 0)) { e.chill = (e.chill || 0) + 1; if (e.chill >= R.freeze.stacks) { e.chill = 0; this.hit(h, e, 0.2, { knock: 0, stun: R.freeze.time, heavy: true }); freezeEnemy(e, R.freeze.time); this.fx.vfx.emit({ fr: FR.burst, p: { x: e.pos.x, y: 1, z: e.pos.z }, life: 0.5, s0: 1.2, s1: 2.4, col: 0xcff4ff }); this.fx.number(e.pos, '結凍', 'skillname'); } } } // 吐冰：連續吹到就結凍
   }
 }

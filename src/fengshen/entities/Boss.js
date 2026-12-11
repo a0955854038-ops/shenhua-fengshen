@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { FS_BOSS, FS_FX, hex } from '../config.js';
 import { GlbView, loadModel } from './CharacterModels.js';
+import { updateFrozen } from './Freeze.js';
 import { DragonView, KuiView, PheasantView, PipaView, JiuweiView } from './BossModels.js';
 import { KongxuanView, WenzhongView, SisterView, SwordView, TongtianView } from './BossModels2.js';
 const PROC = { aobing: DragonView, kui: KuiView, pheasant: PheasantView, pipa: PipaView, jiuwei: JiuweiView, kongxuan: KongxuanView, wenzhong: WenzhongView, sister: SisterView, sword: SwordView, tongtian: TongtianView };
@@ -81,6 +82,7 @@ export class Boss {
       const n = this.net; if (n) { const k = Math.min(1, dt * 10); this.pos.x += (n.x - this.pos.x) * k; this.pos.z += (n.z - this.pos.z) * k; this.yaw += angDiff(n.yaw, this.yaw) * k; }
       if (this.state !== 'windup') { this.hideWarn(); this.play(this.state === 'dash' ? 'run' : this.state === 'chase' && n && Math.hypot(n.x - this.pos.x, n.z - this.pos.z) > 0.15 ? 'walk' : 'idle'); this.sync(dt); return; }
     }
+    if (updateFrozen(this, dt, this.g)) { this.hideWarn && this.hideWarn(); this.g.position.copy(this.pos); return; } // 結凍：Boss 時間較短
     if (T.shield) { this.shT = (this.shT ?? T.shield.every) - dt; if (!this.shielded && this.shT <= 0) { this.shielded = true; this.shT = T.shield.dur; g.fx.sound('transform'); g.fx.pfx.play('sunburst', this.pos, { size: 0.8, speed: 1.4 }); } else if (this.shielded && this.shT <= 0) { this.shielded = false; this.shT = T.shield.every * (this.phase >= 2 ? 0.75 : 1); } }
     const dx = h.pos.x - this.pos.x, dz = h.pos.z - this.pos.z, d = Math.hypot(dx, dz), toHero = Math.atan2(dx, dz);
     const face = (a, k = 6) => { this.yaw += angDiff(a, this.yaw) * Math.min(1, dt * k); };
