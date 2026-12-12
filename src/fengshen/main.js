@@ -163,7 +163,7 @@ class FsGame {
   players() { return this.coop && this.coop.active ? this.coop.players() : [this.hero]; }
   targetOf(e) { return this.coop && this.coop.inRun && this.coop.isHost ? this.coop.targetOf(e) : this.hero; }
   stageName() { return STAGES[this.stageId].name; }
-  startCoopStage(stage, host) { if (!STAGES[stage]) return; this.stageId = stage; $('coop').style.display = 'none'; $('stageClear').style.display = 'none'; $('select').style.display = 'none'; document.body.classList.remove('menu'); this.setPaused(false); this.clearGameOver(); this.mode = 'story'; this.resetScene(); if (!host) this.banner('連線：' + STAGES[stage].name, 2); }
+  startCoopStage(stage, host) { if (!STAGES[stage]) return; this.coopCarried = !host && !this.stageUnlocked(stage); this.stageId = stage; $('coop').style.display = 'none'; $('stageClear').style.display = 'none'; $('select').style.display = 'none'; document.body.classList.remove('menu'); this.setPaused(false); this.clearGameOver(); this.mode = 'story'; this.resetScene(); if (!host) this.banner('連線：' + STAGES[stage].name, 2); }
   coopCleared(key) { if (this.story && this.story.finish) { this.story.key = key; this.story.finish(); } const nx = STAGES[key] && STAGES[key].next; $('scNext').style.display = nx ? '' : 'none'; if (nx) $('scNext').textContent = '下一關（和房主一起）'; $('scRetry').style.display = 'none'; } // 一般玩家也能按下一關：請房主開下一關／房主已開就直接跟進
   spawnEnemies() {
     for (const e of this.enemies) e.dispose();
@@ -343,6 +343,7 @@ class FsGame {
     document.body.classList.add('menu'); $('select').style.display = 'flex'; this.buildSelect();
   }
   startStory() {
+    this.coopCarried = false;
     if (this.coop.active) { if (this.coop.isHost) this.coop.hostStart(this.stageId); return; } // 連線：房主開始，大家一起進關
     $('select').style.display = 'none'; document.body.classList.remove('menu'); this.mode = 'story'; this.resetScene();
   }
@@ -396,11 +397,12 @@ class FsGame {
   updateTutorial() {
     const S = this.story, h = this.hero, tf = h.tf; if (this.tutHold || this._tutOpen) return;
     if (this.mode !== 'story' || this.stageId !== 'stage1' || !S || this.tutDone('tf')) return;
-    if (S.cutscene || S.freeze || this.paused || this.gameOver || !['defend', 'travel', 'boss'].includes(S.phase) || S.time < 2 || $('dlg').classList.contains('show')) return;
+    // 延後到 Boss 戰才教：前面的小怪讓玩家用凡身打個過癮
+    if (S.cutscene || S.freeze || this.paused || this.gameOver || S.phase !== 'boss' || $('dlg').classList.contains('show')) return;
+    const B = S.boss; if (!B || !B.alive || B.state === 'intro' || Math.hypot(B.pos.x - h.pos.x, B.pos.z - h.pos.z) > 22) return;
     if (!h.alive || h.busy || !tf.ready) return;
-    if (!this.enemies.some((e) => e.alive && Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z) < 14)) return;
     this.setTutDone('tf'); this._tutOpen = true; this.tutHold = !this.coop.active; // 連線時不暫停（不能讓大家停住）
-    $('tutTfText').textContent = `神魂已經有 ${ShenHun.value} 點，可以神化了！\n點上面發亮的「神化」鍵（或按 G），攻擊、防禦、體力、速度全面提升 ${this.soul.transform.duration} 秒。\n每次神化消耗 ${tf.cost(false)} 神魂，攻擊敵人會慢慢補回來。`;
+    $('tutTfText').textContent = `強敵當前！神魂已經有 ${ShenHun.value} 點，可以神化了！\n點上面發亮的「神化」鍵（或按 G），攻擊、防禦、體力、速度全面提升 ${this.soul.transform.duration} 秒。\n每次神化消耗 ${tf.cost(false)} 神魂，攻擊敵人會慢慢補回來。`;
     $('tutTf').classList.add('show'); $('bTf').classList.add('tut'); if (document.pointerLockElement) document.exitPointerLock();
     if (this.coop.active) this._tutT = setTimeout(() => this.closeTutTf(false), 9000);
   }
@@ -554,6 +556,8 @@ class FsGame {
   }
   hud(dt) {
     this.hudT = (this.hudT || 0) + dt; if (this.hudT < 0.08) return; this.hudT = 0; this.updateTutorial();
+    { const sb = $('stat').getBoundingClientRect().bottom, y = Math.round(sb + 10) + 'px'; // 任務目標框、教學框一律排在左上角面板（含神化／獸神化鍵）下方，不會擋到按鍵
+      if ($('obj').style.top !== y) $('obj').style.top = y; const oy = $('obj').style.display === 'block' ? $('obj').getBoundingClientRect().bottom : sb, ty = Math.round(oy + 16) + 'px'; if ($('tutTf').style.top !== ty) $('tutTf').style.top = ty; }
     const h = this.hero;
     $('hpFill').style.width = (h.hp / h.hpMax * 100) + '%'; $('hpText').textContent = `${Math.ceil(h.hp)} / ${h.hpMax}`;
     const alive = this.enemies.filter((e) => e.alive).length; $('foes').textContent = `妖獸 ${alive} / ${this.enemies.length}`;
