@@ -26,7 +26,7 @@ class RoomTransport {
 class WsTransport {
   static open(code, url) {
     return new Promise((res) => {
-      let ws; try { ws = new WebSocket(url); } catch (e) { res(null); return; }
+      let ws; try { const endpoint = new URL(url); if (endpoint.hostname === 'shenhua-coop.a0955854038.workers.dev') endpoint.searchParams.set('room', code); ws = new WebSocket(endpoint.toString()); } catch (e) { res(null); return; }
       const t = new WsTransport(ws, code); let done = false;
       const fail = () => { if (!done) { done = true; res(null); } };
       ws.onerror = fail; setTimeout(fail, 6000);
@@ -53,6 +53,7 @@ class WsTransport {
 // 自架伺服器的位址：?server=wss://… 指定；否則（不在 claude.ai 裡時）用目前網站的 /coop
 export function wsUrl() {
   const q = new URLSearchParams(location.search).get('server'); if (q) return q;
+  if (location.hostname === 'shenhua-fengshen-game.pages.dev') return 'wss://shenhua-coop.a0955854038.workers.dev/coop';
   if (location.protocol === 'http:' || location.protocol === 'https:') return location.origin.replace(/^http/, 'ws') + '/coop';
   return null;
 }
