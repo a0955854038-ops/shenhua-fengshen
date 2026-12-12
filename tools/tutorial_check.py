@@ -15,9 +15,12 @@ with sync_playwright() as p:
             if pg.evaluate(f"{G}.story && !{G}.story.cutscene && {G}.story.phase!=='intro'"): break
         pg.wait_for_timeout(2500)
         pg.evaluate(f"(()=>{{const g={G}; const e=g.enemies.find(e=>e.alive&&!e.isBoss); e.pos.set(g.hero.pos.x+3,0,g.hero.pos.z+3); g.hero.state='idle';}})()")
+        pg.wait_for_timeout(3500)
+        check(f'{tag}：打小怪時不跳神化教學（留到 Boss 戰）', not pg.evaluate("document.getElementById('tutTf').classList.contains('show')") and pg.evaluate(f"{G}.hero.tf.ready"))
+        pg.evaluate(f"(()=>{{const g={G},S=g.story,h=g.hero; S.phase='boss'; S.boss=S.spawnBoss('daji','神化妲己・九尾天狐',h.pos.x,h.pos.z-10); S.boss.setState('chase'); h.state='idle';}})()")
         try: pg.wait_for_function("document.getElementById('tutTf').classList.contains('show')", timeout=10000); ok = True
         except Exception: ok = False; print(pg.evaluate(f"[{G}.story.phase,{G}.story.cutscene,{G}.story.freeze,{G}.story.time,{G}.hero.tf.ready,{G}.hero.state]"))
-        check(f'{tag}：神魂夠＋妖怪靠近 → 跳出神化教學、神化鍵發亮', ok and pg.evaluate("document.getElementById('bTf').classList.contains('tut')"))
+        check(f'{tag}：Boss 戰開始 → 跳出神化教學、神化鍵發亮', ok and pg.evaluate("document.getElementById('bTf').classList.contains('tut')"))
         pg.screenshot(path=f'/tmp/tut_{tag}.png')
         t0 = pg.evaluate(f"{G}.story.time"); pg.wait_for_timeout(1000)
         check(f'{tag}：教學時遊戲暫停', pg.evaluate(f"{G}.tutHold") and abs(pg.evaluate(f"{G}.story.time") - t0) < 0.05)

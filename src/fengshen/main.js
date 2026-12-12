@@ -396,12 +396,12 @@ class FsGame {
   setTutDone(k) { const t = load(KEYS.tut, {}); t[k] = 1; save(KEYS.tut, t); }
   updateTutorial() {
     const S = this.story, h = this.hero, tf = h.tf; if (this.tutHold || this._tutOpen) return;
-    if (this.mode !== 'story' || this.stageId !== 'stage1' || !S || this.tutDone('tf')) return;
+    if (this.mode !== 'story' || this.stageId !== 'stage1' || !S || this.tutDone('tfBossV2')) return;
     // 延後到 Boss 戰才教：前面的小怪讓玩家用凡身打個過癮
     if (S.cutscene || S.freeze || this.paused || this.gameOver || S.phase !== 'boss' || $('dlg').classList.contains('show')) return;
     const B = S.boss; if (!B || !B.alive || B.state === 'intro' || Math.hypot(B.pos.x - h.pos.x, B.pos.z - h.pos.z) > 22) return;
     if (!h.alive || h.busy || !tf.ready) return;
-    this.setTutDone('tf'); this._tutOpen = true; this.tutHold = !this.coop.active; // 連線時不暫停（不能讓大家停住）
+    this.setTutDone('tf'); this.setTutDone('tfBossV2'); this._tutOpen = true; this.tutHold = !this.coop.active; // 連線時不暫停（不能讓大家停住）
     $('tutTfText').textContent = `強敵當前！神魂已經有 ${ShenHun.value} 點，可以神化了！\n點上面發亮的「神化」鍵（或按 G），攻擊、防禦、體力、速度全面提升 ${this.soul.transform.duration} 秒。\n每次神化消耗 ${tf.cost(false)} 神魂，攻擊敵人會慢慢補回來。`;
     $('tutTf').classList.add('show'); $('bTf').classList.add('tut'); if (document.pointerLockElement) document.exitPointerLock();
     if (this.coop.active) this._tutT = setTimeout(() => this.closeTutTf(false), 9000);
