@@ -397,3 +397,4 @@ PORT=8765 node server/server.mjs &   python3 tools/mp_test.py; python3 tools/por
 - 測試：tools/boss_models_check.py（28 項）、tools/stages_6_10_check.py 全過。
 - 2026-12-13 下午：G:\神話封神Boss\新設計與重新設計 —— 新增瓊霄 qiongxiao_boss（Golden_Phoenix_Empress，金蛟剪）、碧霄 bixiao_boss（Jade_Tempest_Empress，綠綾帶），第八關三霄全部換成正式模型；多寶道人、通天教主、金靈聖母換成重新設計版。手上兵器／法寶沒有綁在手骨上的模型（瓊霄、通天、金靈、多寶）改用「全身轉身踏步」出招、施法時旋身騰空，兵器跟身體一起動；手臂偵測改成找有手指的手骨（沒有鎖骨的骨架也能正確抓到上臂）。主畫面（選角）加「⚙ 設定」按鈕。測試 tools/boss_models_check.py 36 項。
 - 2026-12-13：修正金靈聖母、通天教主（與瓊霄、多寶道人）出招後沒轉回正面——施法動作原本有 360° 旋身，Boss 的出招常在動作播完前就切到下一段，身體停在轉一半的角度。拿掉旋身，改成原地搖身騰空；測試加「出招後身體轉回正面」（tools/boss_models_check.py 44 項）。
+- 2026-12-13：離開關卡——遊戲畫面左上角（☰ 下方）新增「⇤」鍵、暫停選單新增「⇤ 離開關卡（神魂不會減少）」，先跳確認視窗（顯示目前神魂、連線時提醒會退出房間），確認後回主畫面；神魂不扣、已得到的保留。讀取小知識加一條。測試 tools/leave_check.py（電腦＋手機 14 項）。
