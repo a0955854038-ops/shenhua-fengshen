@@ -16,6 +16,9 @@ export const MODELS = {
   // 獸神化（第三型態，使用者提供 G:\獸神化）：四足獸形，動作含 TailWhip／Cast／Howl
   yangjian_s: { name: '獸神化楊戩' }, nezha_s: { name: '獸神化哪吒' }, aobing_s: { name: '獸神化敖丙' }, huangtianhua_s: { name: '獸神化黃天化' }, leizhenzi_s: { name: '獸神化雷震子' }, daji_s: { name: '獸神化妲己' },
   nezha_h: { name: '凡身哪吒' }, nezha_d: { name: '神化哪吒' }, xiaotian: { name: '嘯天犬' }, huangtianhua_h: { name: '凡身黃天化', weapon: 'Bone_035' }, huangtianhua_d: { name: '神化黃天化', weapon: 'Bone_027' }, kui_boss: { name: '雷獸夔' }, leizhenzi_h: { name: '凡身雷震子', weapon: 'Bone_019' }, leizhenzi_d: { name: '神化雷震子', weapon: 'Bone_017' }, pheasant_boss: { name: '九頭雉雞精' },
+  // 第 6～10 關 Boss（使用者提供 G:\神話封神Boss，Meshy 綁骨；動作由 tools/boss-anim.mjs 產生）
+  kongxuan_boss: { name: '孔宣' }, kongxuan_s2: { name: '孔宣・五色神雀' }, wenzhong_boss: { name: '聞太師・聞仲' }, wenzhong_s2: { name: '聞太師・騎墨麒麟' },
+  yunxiao_boss: { name: '雲霄娘娘' }, qiongxiao_boss: { name: '瓊霄娘娘' }, bixiao_boss: { name: '碧霄娘娘' }, jinling_boss: { name: '金靈聖母' }, duobao_boss: { name: '多寶道人' }, tongtian_boss: { name: '通天教主' }, tongtian_s2: { name: '通天教主・紫黑劍龍' },
   villager_m: { name: '村男' },
   villager_f: { name: '村女' },
 };
