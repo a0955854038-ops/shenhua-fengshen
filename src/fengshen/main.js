@@ -113,6 +113,7 @@ class FsGame {
   stageModels(key) {
     const S = STAGES[key], n = +key.slice(5), ids = new Set(['villager_m', 'villager_f']), B = S.cfg && S.cfg.boss;
     for (const k of [].concat(B && B.kind || [])) { const T = FS_BOSS[k]; if (T && T.model) ids.add(T.model); }
+    { const txt = JSON.stringify(S.cfg || {}); for (const [k, T] of Object.entries(FS_BOSS)) if (T.model && txt.includes(`'${k}'`.replace(/'/g, '"'))) { ids.add(T.model); for (const m of Object.values(T.phaseModels || {})) ids.add(m); } } // 第 6～10 關 Boss／中頭目與第二階段模型
     for (const id of ({ stage1: ['daji_h', 'daji_d'], stage2: ['aobing_d'], stage5: ['daji_h'] })[key] || []) ids.add(id);
     if (n > 1) for (const id of PLAYABLE) if (id !== this.soul.id && (SOULS[id].unlockStage || 0) < n) ids.add(id + '_h');
     return [...ids].filter((id) => MODELS[id]);
@@ -429,6 +430,8 @@ class FsGame {
     $('goMsg').textContent = `神魂已用盡，無法再回魂。\n重新挑戰會回到進入本關時的神魂（${back}）。`;
     setTimeout(() => { if (this.gameOver) { $('gameOver').style.display = 'flex'; if (document.pointerLockElement) document.exitPointerLock(); } }, 1200);
   }
+  openMenuSettings() { const P = $('pause'); P.classList.add('fromMenu'); $('pTitle').textContent = '設定'; $('pResume').textContent = '關閉'; P.style.display = 'flex'; }
+  closeMenuSettings() { const P = $('pause'); P.classList.remove('fromMenu'); $('pTitle').textContent = '暫停'; $('pResume').textContent = '繼續'; P.style.display = 'none'; }
   clearGameOver() { if (this._tutOpen) this.closeTutTf(false); $('tutSk').classList.remove('show'); this.gameOver = false; $('gameOver').style.display = 'none'; $('dead').style.display = 'none'; }
   retryAfterGameOver() { ShenHun.set(Math.max(this.stageSouls || 0, FS_RULES.retryMin || 0)); this.clearGameOver(); this.resetScene(); }
   onHeroRespawn() { $('dead').style.display = 'none'; this.cam.target.copy(this.hero.spawn); }
@@ -443,7 +446,7 @@ class FsGame {
     }
     this.lock = best;
   }
-  setPaused(v) { this.paused = v; $('pause').style.display = v ? 'flex' : 'none'; if (v && document.pointerLockElement) document.exitPointerLock(); }
+  setPaused(v) { if ($('pause').classList.contains('fromMenu')) this.closeMenuSettings(); this.paused = v; $('pause').style.display = v ? 'flex' : 'none'; if (v && document.pointerLockElement) document.exitPointerLock(); }
 
   buildCmd() {
     const I = this.input, k = I.keys, e = I.edges;
@@ -594,7 +597,8 @@ class FsGame {
     }
     $('btnPause').onclick = () => this.setPaused(true);
     $('fps').addEventListener('click', () => { this.diagOn = !this.diagOn; });
-    $('pResume').onclick = () => this.setPaused(false);
+    $('pResume').onclick = () => { if ($('pause').classList.contains('fromMenu')) this.closeMenuSettings(); else this.setPaused(false); };
+    $('setOpen').onclick = () => this.openMenuSettings(); // 主畫面（選角）也能開設定
     $('pReset').onclick = () => this.resetScene();
     $('pSafe').onclick = () => this.setSafeMode(!this.safeMode);
     { const QN = { high: '電腦高畫質', medium: '手機中畫質', low: '低階手機效能模式' }, order = ['high', 'medium', 'low'], lab = () => { $('pQuality').textContent = '畫質：' + QN[this.qName] + '（點擊切換）'; }; lab();

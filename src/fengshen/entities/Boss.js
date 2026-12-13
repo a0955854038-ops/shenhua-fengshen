@@ -5,7 +5,7 @@
 //   charge 直線衝鋒（地面長條預警）             spouts 在主角腳下延遲爆發（水柱／落雷，多個預警圈）
 // 霸體：只有累積傷害達破防值才踉蹌；體力 phase2.at 以下進入第二階段（加速、召喚）。介面與 Demon 相同，放進 game.enemies 即可。
 import * as THREE from 'three';
-import { FS_BOSS, FS_FX, hex } from '../config.js';
+import { FS_BOSS, FS_FX, FS_ANIM, hex } from '../config.js';
 import { GlbView, loadModel } from './CharacterModels.js';
 import { updateFrozen } from './Freeze.js';
 import { DragonView, KuiView, PheasantView, PipaView, JiuweiView } from './BossModels.js';
@@ -24,7 +24,9 @@ export class Boss {
     this.g = new THREE.Group(); scene.add(this.g);
     const H = this.T.height;
     const VC = asset ? null : PROC[this.T.view || kind]; this.view = VC ? new VC(H, this.T) : asset ? new GlbView(this.T.model || 'daji_d', asset, { height: H }) : null; // 有 GLB（神化妲己、神化敖丙）就用模型，否則程序化
-    if (this.view) this.g.add(this.view.root); else this.g.add(new THREE.Mesh(new THREE.ConeGeometry(1, H, 8).translate(0, H / 2, 0), new THREE.MeshLambertMaterial({ color: 0xc0405a })));
+    if (this.view) this.g.add(this.view.root); else this.g.add(this.cone = new THREE.Mesh(new THREE.ConeGeometry(1, H, 8).translate(0, H / 2, 0), new THREE.MeshLambertMaterial({ color: 0xc0405a })));
+    this._want = asset ? this.T.model || 'daji_d' : null; // 第 6～10 關：有 GLB 模型的 Boss 先用程序化模型，下載完自動換成正式模型（第二階段換真身）
+    if (!asset) this.wantModel();
     const warn = (geo) => { const m = new THREE.Mesh(geo, warnMat()); m.rotation.x = -Math.PI / 2; m.position.y = 0.08; scene.add(m); return m; };
     this.ringCircle = warn(new THREE.RingGeometry(0.15, 1, 48)); this.ringFan = warn(new THREE.CircleGeometry(1, 32, Math.PI / 2 - 1.13, 2.27));
     this.ringLine = warn(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0)); // 衝鋒：沿前方的長條
@@ -33,6 +35,18 @@ export class Boss {
     this.aura.rotation.x = -Math.PI / 2; this.aura.position.y = 0.06; this.aura.scale.setScalar(this.T.radius / 1.1); this.g.add(this.aura);
     this.sync(0);
   }
+  wantModel() {
+    const PM = this.T.phaseModels || {}; let id = this.T.model || null; for (let p = 2; p <= this.phase; p++) if (PM[p]) id = PM[p];
+    if (!id || id === this._want) return; this._want = id;
+    loadModel(id).then((a) => { if (this._want !== id || !this.g.parent) return; this.setView(new GlbView(id, a, { height: this.T.height }), id); }).catch(() => { /* 下載失敗：保留程序化模型 */ });
+  }
+  setView(v, id) {
+    const first = !!this.view && !this.view.asset; if (this.view) this.g.remove(this.view.root); if (this.cone) { this.g.remove(this.cone); this.cone = null; }
+    this.view = v; this.g.add(v.root); this.modelId = id; this.play(this.alive ? 'idle' : 'death', this.alive ? undefined : { loop: false });
+    if (this.phase >= 2 && this.T.phaseModels && this.T.phaseModels[this.phase] === id && this.fxPillar) this.fxPillar(); // 換成真身時的光柱
+  }
+  // 招式動作：模型有 mv_<招式> 對應就用專屬動作，否則用一般攻擊
+  mvAct(id) { const m = this.view && this.view.asset && FS_ANIM[this.modelId]; return m && m['mv_' + id] ? 'mv_' + id : 'attack'; }
   static async create(scene, x, z, opts = {}) { let a = null; const kind = opts.kind || 'daji'; if (kind === 'daji') { try { a = await loadModel(FS_BOSS.daji.model || 'daji_d'); } catch (e) { /* 占位 */ } } return new Boss(scene, x, z, a, opts); }
   get name() { return this.T.name; }
   get speedMul() { return (this.phase >= 2 ? this.PT.speedMul : 1) * (this.slowT > 0 ? Math.max(0.75, this.slowMul || 0.75) : 1); } // Boss 抗緩速（最多慢 25%）
@@ -76,6 +90,7 @@ export class Boss {
   update(dt, g) {
     const T = this.T, h = g.targetOf ? g.targetOf(this) : g.hero; this.t += dt; this.cd -= dt * this.speedMul; this.blinkCd -= dt; this.markT = Math.max(0, this.markT - dt); this.flash = Math.max(0, (this.flash || 0) - dt);
     if (this.state === 'dead') { this.deadT += dt; if (this.deadT > 2.2) { const k = Math.max(0, 1 - (this.deadT - 2.2) / 1.2); this.g.scale.setScalar(Math.max(0.001, k)); this.aura.material.opacity = 0.4 * k; if (k <= 0) this.g.visible = false; } this.sync(dt); return; }
+    this.wantModel(); this.updateSwords(dt); // 第二階段換真身／飛劍
     if (this.roarT > 0) this.roarT -= dt; if (this.slowT > 0) this.slowT -= dt;
     if (this.state === 'intro') { this.play('idle'); this.sync(dt); return; }
     if (this.netPuppet) { // 連線一般玩家：位置跟著房主，預警圈照畫，不自己出招
@@ -129,7 +144,7 @@ export class Boss {
     const M = this.move = this.T.moves[id]; if (!M) { this.cd = 0.5; return; }
     this.setState('windup');
     const W = this.phase >= 2 ? this.PT.windupMul : 1;
-    this.play('attack', { loop: false, ts: 0.75 / (M.windup * W + 0.15), key: id + Math.random(), fade: 0.1 });
+    this.play(this.mvAct(id), { loop: false, ts: 0.75 / (M.windup * W + 0.15), key: id + Math.random(), fade: 0.1 });
     if (id === 'spouts') { // 預警圈：主角腳下＋周圍
       const n = this.cnt(M), h = g.targetOf ? g.targetOf(this) : g.hero; this.spoutPts = [];
       for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, r = i === 0 ? 0 : 2.5 + Math.random() * 4; this.spoutPts.push({ x: h.pos.x + Math.cos(a) * r, z: h.pos.z + Math.sin(a) * r }); }
@@ -140,7 +155,7 @@ export class Boss {
   strike(g) {
     const M = this.move, atk = this.T.atk * M.mul, id = this.moveId, col = this.mainColor(); this.hideWarn(); this.setState('recover'); this.cd = M.cd || 1.4;
     const P = this.netPuppet ? [] : g.players ? g.players() : [g.hero]; if (g.coop) g.coop.onBossStrike(this); // 連線：招式特效同步給其他玩家；範圍內所有玩家都會被打
-    this.play('attack', { loop: false, ts: 1.4, key: 'strike' + Math.random(), at: 0.45, fade: 0.05 });
+    this.play(this.mvAct(id), { loop: false, ts: 1.4, key: 'strike' + Math.random(), at: 0.45, fade: 0.05 });
     if (id === 'orbs') {
       if (this.netPuppet) { g.fx.sound('orb'); return; } // 連線：彈幕由房主送來
       const n = this.cnt(M), sp = M.spread * Math.PI / 180;
@@ -163,6 +178,19 @@ export class Boss {
     g.fx.slash(this.pos, this.yaw, M.range + 0.5, M.arcDeg, col, 1.4); if (M.range > 6) g.fx.cone(this.pos, this.yaw, M.range, M.arcDeg, col); g.fx.sound('swing');
     for (const h of P) { const dx = h.pos.x - this.pos.x, dz = h.pos.z - this.pos.z;
       if (h.alive && Math.hypot(dx, dz) <= M.range + h.radius && Math.abs(angDiff(Math.atan2(dx, dz), this.yaw)) < M.arcDeg * Math.PI / 360 && h.pos.y < 1.5) h.receiveHit(atk, this.pos, g); }
+  }
+  // 通天教主第二階段（紫黑劍龍）：身後懸浮四把飛劍
+  updateSwords(dt) {
+    const on = this.T.phaseSwords && this.phase >= this.T.phaseSwords && this.alive;
+    if (!on) { if (this.swords) this.swords.visible = false; return; }
+    if (!this.swords) {
+      const g = this.swords = new THREE.Group(), H = this.T.height, blade = new THREE.BoxGeometry(0.12, 1, 0.03).translate(0, 0.5, 0), hilt = new THREE.BoxGeometry(0.32, 0.06, 0.08);
+      const cols = [0xb06aff, 0x6a3aff, 0xff4a8a, 0x3a1a6a];
+      for (let i = 0; i < 4; i++) { const m = new THREE.MeshStandardMaterial({ color: 0x1a1028, emissive: cols[i], emissiveIntensity: 1.6, metalness: 0.6, roughness: 0.3 }); const s = new THREE.Group(); const b = new THREE.Mesh(blade, m); b.scale.set(H * 0.12, H * 0.5, H * 0.12); const h = new THREE.Mesh(hilt, m); h.scale.setScalar(H * 0.25); s.add(b, h); s.rotation.x = Math.PI; g.add(s); }
+      this.g.add(g);
+    }
+    const g = this.swords, H = this.T.height, t = performance.now() / 1000; g.visible = true;
+    g.children.forEach((s, i) => { const a = (i - 1.5) * 0.55; s.position.set(Math.sin(a) * H * 0.55, H * (0.95 + 0.06 * Math.sin(t * 2 + i)), -H * 0.42 - Math.cos(a) * H * 0.1); s.rotation.z = a * 0.6; s.rotation.y = t * 0.6 + i; });
   }
   sync(dt) {
     this.g.position.set(this.pos.x, 0, this.pos.z); this.g.rotation.y = this.yaw;

@@ -56,3 +56,5 @@
 | music/stage9.mp3 | 剑起前夕.mp3 | 第九關（使用者提供，G:\配樂） |
 | music/stage10.mp3 | 破晓征途.mp3 | 第十關（使用者提供，G:\配樂） |
 | models/yangjian_s、nezha_s、aobing_s、leizhenzi_s、huangtianhua_s.glb | 獸神化*_anim.glb（敖丙用 獸神化敖炳_飛行_anim.glb，含 Fly 動作） | 獸神化獸形（使用者提供，G:\獸神化；tools/optimize-models.mjs 由約 65MB 壓到約 3MB） |
+- G:\神話封神Boss（使用者提供 Meshy 綁骨模型，2026-12-13；動作由 tools/boss-anim.mjs 產生）：Peacock_Sovereign → kongxuan_boss（孔宣）、The_Jeweled_Phoenix_Majesty → kongxuan_s2（五色神雀）、Thunder_Sovereign_Concept_Art → wenzhong_boss（聞仲）、Thunder_Emperor_s_Celestial_Kirin → wenzhong_s2（騎墨麒麟）、Celestial_Empress_of_the_Azure_Veil → yunxiao_boss（雲霄）、Celestial_Pagoda_Guardian → duobao_boss（多寶道人）、Golden_Dragon_Empress → jinling_boss（金靈聖母）、Celestial_Sword_Sage → tongtian_boss（通天教主）、Amethyst_Celestial_Guardian → tongtian_s2（紫黑劍龍）。
+- G:\神話封神Boss\新設計與重新設計（2026-12-13）：Golden_Phoenix_Empress → qiongxiao_boss（瓊霄）、Jade_Tempest_Empress → bixiao_boss（碧霄）；Celestial_Pagoda_Guardian／Celestial_Sword_Sage／Golden_Dragon_Empress 重新設計版取代 duobao_boss／tongtian_boss／jinling_boss。

@@ -389,3 +389,11 @@ PORT=8765 node server/server.mjs &   python3 tools/mp_test.py; python3 tools/por
 ## 角色體力減半（2026-12-11）
 - FS_PLAYER.hp 300 → 150：六隻角色人形、神化、獸神化體力全部減半（倍率不變）。實測：楊戩／妲己／哪吒／雷震子／敖丙 150／225／450，黃天化 150／240／480。其他數值不變。測試期望值同步改為 150。
 - 2026-12-12：神化教學延後到第一關 Boss 戰（妲己出場、離 Boss 22 公尺內、神化可用時才跳），前面打小怪不再打斷；說明開頭加「強敵當前！」。玩家仍可隨時自己按 G 神化。
+
+## 第 6～10 關 Boss 正式模型（2026-12-13）
+- 來源：使用者 G:\神話封神Boss（Meshy 綁骨、沒有動作）。tools/boss-anim.mjs 依骨架自動判斷人形／四足／鳥，產生 Idle、Walk、Run、Attack、Attack2、Cast、Roar、Hit、Death；每隻 Boss 招式風格不同（孔宣羽扇橫掃、聞仲雙鞭齊砸、通天劍劈、金靈聖母揮杖、多寶道人高舉寶塔、雲霄捧混元金斗躬身施法）。tools/boss-optimize.mjs 的對照表記錄原始檔名。
+- 對應：孔宣 kongxuan_boss → 第二階段 五色神雀 kongxuan_s2；聞仲 wenzhong_boss → 第二階段 騎墨麒麟 wenzhong_s2；雲霄 yunxiao_boss；多寶道人 duobao_boss；金靈聖母 jinling_boss；通天教主 tongtian_boss → 第二階段 紫黑劍龍 tongtian_s2（身後懸浮四把飛劍，程序化）。瓊霄、碧霄、誅仙四劍沒有模型，維持程序化。
+- 機制：Boss 先用程序化模型，GLB 下載完自動換上；體力到第二階段自動換真身（房主、連線房客都會換）。招式動作 FS_ANIM.<id>.mv_<招式>。
+- 測試：tools/boss_models_check.py（28 項）、tools/stages_6_10_check.py 全過。
+- 2026-12-13 下午：G:\神話封神Boss\新設計與重新設計 —— 新增瓊霄 qiongxiao_boss（Golden_Phoenix_Empress，金蛟剪）、碧霄 bixiao_boss（Jade_Tempest_Empress，綠綾帶），第八關三霄全部換成正式模型；多寶道人、通天教主、金靈聖母換成重新設計版。手上兵器／法寶沒有綁在手骨上的模型（瓊霄、通天、金靈、多寶）改用「全身轉身踏步」出招、施法時旋身騰空，兵器跟身體一起動；手臂偵測改成找有手指的手骨（沒有鎖骨的骨架也能正確抓到上臂）。主畫面（選角）加「⚙ 設定」按鈕。測試 tools/boss_models_check.py 36 項。
+- 2026-12-13：修正金靈聖母、通天教主（與瓊霄、多寶道人）出招後沒轉回正面——施法動作原本有 360° 旋身，Boss 的出招常在動作播完前就切到下一段，身體停在轉一半的角度。拿掉旋身，改成原地搖身騰空；測試加「出招後身體轉回正面」（tools/boss_models_check.py 44 項）。

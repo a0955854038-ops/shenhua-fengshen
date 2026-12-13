@@ -181,7 +181,7 @@ export const FS_BOSS = {
   // ===== 第二部 =====
   // 第六關：孔宣（五色神光：每隔一段時間神光護體，正面攻擊大幅減傷，要繞到背後打）
   kongxuan: {
-    name: '孔宣・五色神光', view: 'kongxuan', hp: 13300, atk: 36, def: 13, speed: 4.0, radius: 1.3, height: 3.6, aggro: 50, keep: 3.4, color: '#ffd34a', warn: '#ff5a2a',
+    name: '孔宣・五色神光', model: 'kongxuan_boss', phaseModels: { 2: 'kongxuan_s2' }, view: 'kongxuan', hp: 13300, atk: 36, def: 13, speed: 4.0, radius: 1.3, height: 3.6, aggro: 50, keep: 3.4, color: '#ffd34a', warn: '#ff5a2a',
     poise: 0.06, stagger: 1.3, shield: { every: 9, dur: 3.5, reduce: 0.85 },
     phase2: { name: '五色神光・全開', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['soldier', -10, -146], ['soldier', 10, -146], ['peacockSpirit', -6, -138], ['peacockSpirit', 6, -138]] },
     moves: {
@@ -195,7 +195,7 @@ export const FS_BOSS = {
   },
   // 第七關：聞仲（騎墨麒麟、雌雄金鞭、天眼）。場上陣眼每多一座，傷害減免 20%
   wenzhong: {
-    name: '聞太師・聞仲', view: 'wenzhong', hp: 12700, atk: 35, def: 14, speed: 4.2, radius: 1.8, height: 4.2, aggro: 50, keep: 3.8, color: '#b06aff', warn: '#ff3a8a',
+    name: '聞太師・聞仲', model: 'wenzhong_boss', phaseModels: { 2: 'wenzhong_s2' }, view: 'wenzhong', hp: 12700, atk: 35, def: 14, speed: 4.2, radius: 1.8, height: 4.2, aggro: 50, keep: 3.8, color: '#b06aff', warn: '#ff3a8a',
     poise: 0.06, stagger: 1.3,
     phase2: { name: '天眼開・雷鳴九天', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['taoist', -10, -146], ['taoist', 10, -146], ['taoistMage', 0, -138]] },
     moves: {
@@ -209,7 +209,7 @@ export const FS_BOSS = {
   },
   // 第八關：三霄娘娘（同時三位，倒下一位其餘兩位暴怒）
   yunxiao: {
-    name: '雲霄娘娘', view: 'sister', vcol: '#7ab8ff', weapon: 'dou', hp: 7400, atk: 38, def: 14, speed: 3.89, radius: 1.0, height: 2.8, aggro: 50, keep: 7, color: '#7ab8ff', warn: '#3a6aff',
+    name: '雲霄娘娘', model: 'yunxiao_boss', view: 'sister', vcol: '#7ab8ff', weapon: 'dou', hp: 7400, atk: 38, def: 14, speed: 3.89, radius: 1.0, height: 2.8, aggro: 50, keep: 7, color: '#7ab8ff', warn: '#3a6aff',
     poise: 0.09, stagger: 1.2,
     phase2: { name: '混元金斗', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['fairyMaid', -8, -146]] },
     moves: {
@@ -220,7 +220,7 @@ export const FS_BOSS = {
     ai: { near: [['spouts', 5]], mid: [['orbs', 4], ['spouts', 4]], far: [['orbs', 5], ['spouts', 3]] },
   },
   qiongxiao: {
-    name: '瓊霄娘娘', view: 'sister', vcol: '#ffd34a', weapon: 'scissors', hp: 7400, atk: 40, def: 14, speed: 4.75, radius: 1.0, height: 2.8, aggro: 50, keep: 3.2, color: '#ffd34a', warn: '#ff8a2a',
+    name: '瓊霄娘娘', model: 'qiongxiao_boss', view: 'sister', vcol: '#ffd34a', weapon: 'scissors', hp: 7400, atk: 40, def: 14, speed: 4.75, radius: 1.0, height: 2.8, aggro: 50, keep: 3.2, color: '#ffd34a', warn: '#ff8a2a',
     poise: 0.09, stagger: 1.2,
     phase2: { name: '金蛟剪', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['fairyMaid', 8, -146]] },
     moves: {
@@ -230,7 +230,7 @@ export const FS_BOSS = {
     ai: { near: [['claw', 6]], mid: [['charge', 5], ['claw', 2]], far: [['charge', 6]] },
   },
   bixiao: {
-    name: '碧霄娘娘', view: 'sister', vcol: '#6aff9a', weapon: 'pearl', hp: 7400, atk: 38, def: 14, speed: 4.21, radius: 1.0, height: 2.8, aggro: 50, keep: 4, color: '#6aff9a', warn: '#2ac85a',
+    name: '碧霄娘娘', model: 'bixiao_boss', view: 'sister', vcol: '#6aff9a', weapon: 'pearl', hp: 7400, atk: 38, def: 14, speed: 4.21, radius: 1.0, height: 2.8, aggro: 50, keep: 4, color: '#6aff9a', warn: '#2ac85a',
     poise: 0.09, stagger: 1.2,
     phase2: { name: '九曲黃河', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['fairyMaid', 0, -140]] },
     moves: {
@@ -255,7 +255,7 @@ export const FS_BOSS = {
     moves: { charge: { dist: 18, width: 3.0, time: 0.45, windup: 0.85, recover: 1.0, mul: 1.5, cd: 1.6 }, claw: { range: 4.2, arcDeg: 110, windup: 0.6, recover: 0.6, mul: 1.1, cd: 1.1 } }, ai: { near: [['claw', 5]], mid: [['charge', 5]], far: [['charge', 5]] } },
   // 第九關中頭目：多寶道人
   duobao: {
-    name: '多寶道人', view: 'tongtian', vcol: '#3a8a6a', hp: 7800, atk: 34, def: 13, speed: 3.4, radius: 1.3, height: 3.4, aggro: 50, keep: 6, color: '#7affc8', warn: '#2ac88a',
+    name: '多寶道人', model: 'duobao_boss', view: 'tongtian', vcol: '#3a8a6a', hp: 7800, atk: 34, def: 13, speed: 3.4, radius: 1.3, height: 3.4, aggro: 50, keep: 6, color: '#7affc8', warn: '#2ac88a',
     poise: 0.08, stagger: 1.2,
     phase2: { name: '多寶塔', at: 0.5, speedMul: 1.25, windupMul: 0.8, summon: [['swordSpirit', -8, -96], ['swordSpirit', 8, -96]] },
     moves: {
@@ -268,7 +268,7 @@ export const FS_BOSS = {
   },
   // 第十關中頭目：金靈聖母
   jinling: {
-    name: '金靈聖母', view: 'sister', vcol: '#ffe08a', weapon: 'pearl', hp: 8800, atk: 37, def: 14, speed: 4.0, radius: 1.1, height: 3.0, aggro: 50, keep: 4.5, color: '#ffe08a', warn: '#ffb03a',
+    name: '金靈聖母', model: 'jinling_boss', view: 'sister', vcol: '#ffe08a', weapon: 'pearl', hp: 8800, atk: 37, def: 14, speed: 4.0, radius: 1.1, height: 3.0, aggro: 50, keep: 4.5, color: '#ffe08a', warn: '#ffb03a',
     poise: 0.08, stagger: 1.2,
     phase2: { name: '四象塔', at: 0.5, speedMul: 1.3, windupMul: 0.8, summon: [['taoistElite', 0, -94]] },
     moves: {
@@ -281,7 +281,7 @@ export const FS_BOSS = {
   },
   // 第十關最終 Boss：通天教主（三階段）
   tongtian: {
-    name: '通天教主', view: 'tongtian', vcol: '#4a3a8a', hp: 24600, atk: 45, def: 18, speed: 4.1, radius: 1.8, height: 5.0, aggro: 60, keep: 5, color: '#c8a0ff', warn: '#ff3a8a',
+    name: '通天教主', model: 'tongtian_boss', phaseModels: { 2: 'tongtian_s2' }, phaseSwords: 2, view: 'tongtian', vcol: '#4a3a8a', hp: 24600, atk: 45, def: 18, speed: 4.1, radius: 1.8, height: 5.0, aggro: 60, keep: 5, color: '#c8a0ff', warn: '#ff3a8a',
     poise: 0.05, stagger: 1.2,
     phase2: { name: '萬仙來朝', at: 0.6, speedMul: 1.25, windupMul: 0.85, summon: [['taoistElite', -10, -146], ['taoistElite', 10, -146], ['swordSpiritElite', 0, -140]] },
     phase3: { name: '誅仙四劍・天地同滅', at: 0.25, speedMul: 1.45, windupMul: 0.7, summon: [['swordSpiritElite', -9, -144], ['swordSpiritElite', 9, -144], ['heavenGolem', 0, -136]] },
@@ -583,6 +583,11 @@ export const FS_ANIM = {
     attack: { clip: 'Attack', speed: 1 }, skill: { clip: 'Attack', speed: 1 }, spin: { clip: 'Attack', speed: 1.6 }, dash: { clip: 'Walk', speed: 2.6 },
     dodge: { clip: 'Walk', speed: 2.4 }, hurt: { clip: 'Hit', speed: 1.4 }, death: { clip: 'Death', speed: 1 }, transform: { clip: 'Attack', speed: 0.9 },
   },
+  // 第 6～10 關 Boss（tools/boss-anim.mjs 產生的動作）：mv_<招式> 對應每個招式的動作
+  ...Object.fromEntries(['kongxuan_boss', 'kongxuan_s2', 'wenzhong_boss', 'wenzhong_s2', 'yunxiao_boss', 'qiongxiao_boss', 'bixiao_boss', 'jinling_boss', 'duobao_boss', 'tongtian_boss', 'tongtian_s2'].map((id) => [id, {
+    idle: { clip: 'Idle', speed: 1 }, walk: { clip: 'Walk', speed: 1 }, run: { clip: 'Run', speed: 1 }, dash: { clip: 'Run', speed: 1.6 }, attack: { clip: 'Attack', speed: 1 }, skill: { clip: 'Cast', speed: 1 },
+    hurt: { clip: 'Hit', speed: 1.2 }, death: { clip: 'Death', speed: 1 }, mv_claw: { clip: 'Attack', speed: 1 }, mv_charge: { clip: 'Run', speed: 1.4 }, mv_orbs: { clip: 'Cast', speed: 1 }, mv_storm: { clip: 'Cast', speed: 0.9 }, mv_spouts: { clip: 'Attack2', speed: 1 },
+  }])),
   // 獸神化獸形：施法 Cast、甩尾 TailWhip、變身吼叫 Howl
   yangjian_s: BEAST_ANIM, nezha_s: BEAST_ANIM, aobing_s: { hover: true, idle: { clip: 'Idle', speed: 1 }, walk: { clip: 'Idle', speed: 1 }, run: { clip: 'Idle', speed: 1 }, dash: { clip: 'Idle', speed: 1 }, dodge: { clip: 'Idle', speed: 1 }, jump: { clip: 'Idle', speed: 1 }, /* 使用者要求：移動時只播待機動作，不左右擺動 */ attack: { clip: 'Fly', speed: 1.7 }, hurt: { clip: 'Fly', speed: 1.5 }, skill: { clip: 'Fly', speed: 1.5 }, spin: { clip: 'TailWhip', speed: 1.3 }, transform: { clip: 'Fly', speed: 1.2 } }, // 獸神化敖丙：飛龍，除了甩尾以外全部用 Fly（Attack／Hit／Cast／Howl 都是四腳著地的姿勢，不用）
   huangtianhua_s: BEAST_ANIM, daji_s: BEAST_ANIM, // （修正：這行原本接在上面註解後面，被當成註解而沒生效）
