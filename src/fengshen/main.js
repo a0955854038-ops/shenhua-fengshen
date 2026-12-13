@@ -397,12 +397,12 @@ class FsGame {
   setTutDone(k) { const t = load(KEYS.tut, {}); t[k] = 1; save(KEYS.tut, t); }
   updateTutorial() {
     const S = this.story, h = this.hero, tf = h.tf; if (this.tutHold || this._tutOpen) return;
-    if (this.mode !== 'story' || this.stageId !== 'stage1' || !S || this.tutDone('tfBossV2')) return;
+    if (this.mode !== 'story' || this.stageId !== 'stage1' || !S || this.tutDone('tf')) return;
     // 延後到 Boss 戰才教：前面的小怪讓玩家用凡身打個過癮
-    const guest = this.coop && this.coop.isGuest; if (S.cutscene || S.freeze || this.paused || this.gameOver || (guest ? $('boss').style.display !== 'block' : S.phase !== 'boss') || $('dlg').classList.contains('show')) return;
-    const B = guest ? this.enemies.find((e) => e.isBoss && e.alive) : S.boss; if (!B || !B.alive || B.state === 'intro' || Math.hypot(B.pos.x - h.pos.x, B.pos.z - h.pos.z) > 22) return;
+    if (S.cutscene || S.freeze || this.paused || this.gameOver || S.phase !== 'boss' || $('dlg').classList.contains('show')) return;
+    const B = S.boss; if (!B || !B.alive || B.state === 'intro' || Math.hypot(B.pos.x - h.pos.x, B.pos.z - h.pos.z) > 22) return;
     if (!h.alive || h.busy || !tf.ready) return;
-    this.setTutDone('tf'); this.setTutDone('tfBossV2'); this._tutOpen = true; this.tutHold = !this.coop.active; // 連線時不暫停（不能讓大家停住）
+    this.setTutDone('tf'); this._tutOpen = true; this.tutHold = !this.coop.active; // 連線時不暫停（不能讓大家停住）
     $('tutTfText').textContent = `強敵當前！神魂已經有 ${ShenHun.value} 點，可以神化了！\n點上面發亮的「神化」鍵（或按 G），攻擊、防禦、體力、速度全面提升 ${this.soul.transform.duration} 秒。\n每次神化消耗 ${tf.cost(false)} 神魂，攻擊敵人會慢慢補回來。`;
     $('tutTf').classList.add('show'); $('bTf').classList.add('tut'); if (document.pointerLockElement) document.exitPointerLock();
     if (this.coop.active) this._tutT = setTimeout(() => this.closeTutTf(false), 9000);
@@ -430,6 +430,12 @@ class FsGame {
     $('goMsg').textContent = `神魂已用盡，無法再回魂。\n重新挑戰會回到進入本關時的神魂（${back}）。`;
     setTimeout(() => { if (this.gameOver) { $('gameOver').style.display = 'flex'; if (document.pointerLockElement) document.exitPointerLock(); } }, 1200);
   }
+  askLeave() {
+    if (this.mode === 'select') return; this._leavePaused = !this.paused; if (!this.paused) this.setPaused(true); $('pause').style.display = 'none';
+    $('leaveMsg').textContent = `回到主畫面（選角）。\n離開不會減少神魂，目前 ${ShenHun.value} 神魂都會保留。` + (this.coop.active ? '\n（會同時退出連線房間）' : '');
+    $('leaveAsk').style.display = 'flex'; if (document.pointerLockElement) document.exitPointerLock();
+  }
+  leaveStage() { $('leaveAsk').style.display = 'none'; this.setPaused(false); if (this.coop.active) this.coop.leave(); this.openSelect(); }
   openMenuSettings() { const P = $('pause'); P.classList.add('fromMenu'); $('pTitle').textContent = '設定'; $('pResume').textContent = '關閉'; P.style.display = 'flex'; }
   closeMenuSettings() { const P = $('pause'); P.classList.remove('fromMenu'); $('pTitle').textContent = '暫停'; $('pResume').textContent = '繼續'; P.style.display = 'none'; }
   clearGameOver() { if (this._tutOpen) this.closeTutTf(false); $('tutSk').classList.remove('show'); this.gameOver = false; $('gameOver').style.display = 'none'; $('dead').style.display = 'none'; }
@@ -608,6 +614,9 @@ class FsGame {
     $('pDiag').onclick = () => { this.diagOn = true; this.setPaused(false); };
     $('cReset').onclick = () => this.resetScene();
     $('pSelect').onclick = () => this.openSelect();
+    // 離開關卡：回主畫面，神魂不扣（已得到的保留）
+    $('btnLeave').onclick = () => this.askLeave(); $('pLeave').onclick = () => this.askLeave();
+    $('leaveYes').onclick = () => this.leaveStage(); $('leaveNo').onclick = () => { $('leaveAsk').style.display = 'none'; if (this._leavePaused) this.setPaused(false); };
     $('selStart').onclick = () => this.startStory();
     $('scRetry').onclick = () => this.resetScene();
     $('scSelect').onclick = () => this.openSelect();
