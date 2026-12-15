@@ -576,6 +576,8 @@ export const hex = (c) => (typeof c === 'number' ? c : parseInt(String(c).replac
 
 // ---- 角色動作對照（GM 編輯器可改）：遊戲動作 → GLB 動畫片段＋播放速度。default 套用到所有模型，個別模型可覆寫 ----
 // 奔跑／突進／閃避用加速的 Walk：模型內建 Run 是後仰屈膝的跳步，看起來不自然（GM 編輯器可改回 Run）
+// 主角三段普攻各自的動作（tools/boss-anim.mjs 產生的 Combo1～3）；hit＝動作中出手結束的秒數，用來對齊招式判定時間
+const COMBO_ANIM = { combo1: { clip: 'Combo1', speed: 1, hit: 0.23 }, combo2: { clip: 'Combo2', speed: 1, hit: 0.25 }, combo3: { clip: 'Combo3', speed: 1, hit: 0.32 } };
 const BEAST_ANIM = { run: { clip: 'Run', speed: 1 }, skill: { clip: 'Cast', speed: 1.2 }, spin: { clip: 'TailWhip', speed: 1.3 }, dash: { clip: 'Run', speed: 1.7 }, dodge: { clip: 'Run', speed: 1.8 }, transform: { clip: 'Howl', speed: 1 } };
 export const FS_ANIM = {
   default: {
@@ -589,8 +591,8 @@ export const FS_ANIM = {
     hurt: { clip: 'Hit', speed: 1.2 }, death: { clip: 'Death', speed: 1 }, mv_claw: { clip: 'Attack', speed: 1 }, mv_charge: { clip: 'Run', speed: 1.4 }, mv_orbs: { clip: 'Cast', speed: 1 }, mv_storm: { clip: 'Cast', speed: 0.9 }, mv_spouts: { clip: 'Attack2', speed: 1 },
   }])),
   // 獸神化獸形：施法 Cast、甩尾 TailWhip、變身吼叫 Howl
-  yangjian_s: BEAST_ANIM, nezha_s: BEAST_ANIM, aobing_s: { hover: true, idle: { clip: 'Idle', speed: 1 }, walk: { clip: 'Idle', speed: 1 }, run: { clip: 'Idle', speed: 1 }, dash: { clip: 'Idle', speed: 1 }, dodge: { clip: 'Idle', speed: 1 }, jump: { clip: 'Idle', speed: 1 }, /* 使用者要求：移動時只播待機動作，不左右擺動 */ attack: { clip: 'Fly', speed: 1.7 }, hurt: { clip: 'Fly', speed: 1.5 }, skill: { clip: 'Fly', speed: 1.5 }, spin: { clip: 'TailWhip', speed: 1.3 }, transform: { clip: 'Fly', speed: 1.2 } }, // 獸神化敖丙：飛龍，除了甩尾以外全部用 Fly（Attack／Hit／Cast／Howl 都是四腳著地的姿勢，不用）
+  yangjian_s: { ...BEAST_ANIM, ...COMBO_ANIM }, nezha_s: BEAST_ANIM, aobing_s: { hover: true, idle: { clip: 'Idle', speed: 1 }, walk: { clip: 'Idle', speed: 1 }, run: { clip: 'Idle', speed: 1 }, dash: { clip: 'Idle', speed: 1 }, dodge: { clip: 'Idle', speed: 1 }, jump: { clip: 'Idle', speed: 1 }, /* 使用者要求：移動時只播待機動作，不左右擺動 */ attack: { clip: 'Fly', speed: 1.7 }, hurt: { clip: 'Fly', speed: 1.5 }, skill: { clip: 'Fly', speed: 1.5 }, spin: { clip: 'TailWhip', speed: 1.3 }, transform: { clip: 'Fly', speed: 1.2 } }, // 獸神化敖丙：飛龍，除了甩尾以外全部用 Fly（Attack／Hit／Cast／Howl 都是四腳著地的姿勢，不用）
   huangtianhua_s: BEAST_ANIM, daji_s: BEAST_ANIM, // （修正：這行原本接在上面註解後面，被當成註解而沒生效）
   leizhenzi_s: { hover: true, idle: { clip: 'Fly', speed: 1 }, walk: { clip: 'Fly', speed: 1 }, run: { clip: 'Fly', speed: 1 }, dash: { clip: 'Fly', speed: 1 }, dodge: { clip: 'Fly', speed: 1 }, jump: { clip: 'Fly', speed: 1 }, /* 使用者要求：移動時也只播飛行待機動作，不走路、不擺動 */ skill: { clip: 'Thunder', speed: 1.4 }, spin: { clip: 'Attack', speed: 1.3 }, transform: { clip: 'Thunder', speed: 1 } }, // 獸神化雷震子：一直飛
-  yangjian_h: {}, yangjian_d: {}, daji_h: {}, daji_d: {}, nezha_h: {}, nezha_d: { ring: { clip: 'RingThrow', speed: 1.3 } }, xiaotian: {}, kui_boss: {}, pheasant_boss: {}, huangtianhua_h: {}, huangtianhua_d: {}, leizhenzi_h: { jump: { clip: 'Fly', speed: 1.2 } }, leizhenzi_d: { jump: { clip: 'Fly', speed: 1.2 } }, aobing_h: {}, aobing_d: { jump: { clip: 'Fly', speed: 1.2 } }, // 雷震子跳躍用雷翼飛行
+  yangjian_h: { ...COMBO_ANIM }, yangjian_d: { ...COMBO_ANIM }, daji_h: {}, daji_d: {}, nezha_h: {}, nezha_d: { ring: { clip: 'RingThrow', speed: 1.3 } }, xiaotian: {}, kui_boss: {}, pheasant_boss: {}, huangtianhua_h: {}, huangtianhua_d: {}, leizhenzi_h: { jump: { clip: 'Fly', speed: 1.2 } }, leizhenzi_d: { jump: { clip: 'Fly', speed: 1.2 } }, aobing_h: {}, aobing_d: { jump: { clip: 'Fly', speed: 1.2 } }, // 雷震子跳躍用雷翼飛行
 };

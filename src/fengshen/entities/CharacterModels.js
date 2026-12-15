@@ -9,16 +9,19 @@ import { FS_COMBO, FS_ANIM } from '../config.js';
 // 模型資料：id → 檔案、原始身高（公尺）、程序化骨架對照、武器骨頭
 export const MODELS = {
   yangjian_h: { name: '凡身楊戩', weapon: 'Bone_056' },
-  yangjian_d: { name: '神化楊戩' }, // 模型已綁定武器（長槍）
-  daji_h: { name: '凡身妲己', rig: { hips: 'Bone_000', spine: 'Bone_004', head: 'Bone_031', legL: 'Bone_024', legR: 'Bone_029', shinL: 'Bone_023', shinR: 'Bone_028', armL: 'Bone_043', armR: 'Bone_037', foreL: 'Bone_042', foreR: 'Bone_036' } },
-  daji_d: { name: '神化妲己' },
-  aobing_h: { name: '凡身敖丙' }, aobing_d: { name: '神化敖丙' },
+  yangjian_d: { name: '神化楊戩', weapon: 'Bone_049' }, // 原本自帶的長槍已移除，改拿三尖兩刃刀（左手的劍保留）
+  daji_h: { name: '凡身妲己', weapon: 'Bone_035', rig: { hips: 'Bone_000', spine: 'Bone_004', head: 'Bone_031', legL: 'Bone_024', legR: 'Bone_029', shinL: 'Bone_023', shinR: 'Bone_028', armL: 'Bone_043', armR: 'Bone_037', foreL: 'Bone_042', foreR: 'Bone_036' } },
+  daji_d: { name: '神化妲己', weapon: 'Bone_044' },
+  aobing_h: { name: '凡身敖丙', weapon: 'Bone_052' }, aobing_d: { name: '神化敖丙' },
   // 獸神化（第三型態，使用者提供 G:\獸神化）：四足獸形，動作含 TailWhip／Cast／Howl
   yangjian_s: { name: '獸神化楊戩' }, nezha_s: { name: '獸神化哪吒' }, aobing_s: { name: '獸神化敖丙' }, huangtianhua_s: { name: '獸神化黃天化' }, leizhenzi_s: { name: '獸神化雷震子' }, daji_s: { name: '獸神化妲己' },
-  nezha_h: { name: '凡身哪吒' }, nezha_d: { name: '神化哪吒' }, xiaotian: { name: '嘯天犬' }, huangtianhua_h: { name: '凡身黃天化', weapon: 'Bone_035' }, huangtianhua_d: { name: '神化黃天化', weapon: 'Bone_027' }, kui_boss: { name: '雷獸夔' }, leizhenzi_h: { name: '凡身雷震子', weapon: 'Bone_019' }, leizhenzi_d: { name: '神化雷震子', weapon: 'Bone_017' }, pheasant_boss: { name: '九頭雉雞精' },
+  nezha_h: { name: '凡身哪吒', weapon: 'Bone_024' }, nezha_d: { name: '神化哪吒', weapon: 'Bone_024' }, /* 人形保留自帶的小槍；神化的槍已移除，改拿火尖槍 */ xiaotian: { name: '嘯天犬' }, huangtianhua_h: { name: '凡身黃天化', weapon: 'Bone_035' }, huangtianhua_d: { name: '神化黃天化', weapon: 'Bone_027' }, kui_boss: { name: '雷獸夔' }, leizhenzi_h: { name: '凡身雷震子', weapon: 'Bone_019' }, leizhenzi_d: { name: '神化雷震子', weapon: 'Bone_017' }, pheasant_boss: { name: '九頭雉雞精' },
   // 第 6～10 關 Boss（使用者提供 G:\神話封神Boss，Meshy 綁骨；動作由 tools/boss-anim.mjs 產生）
   kongxuan_boss: { name: '孔宣' }, kongxuan_s2: { name: '孔宣・五色神雀' }, wenzhong_boss: { name: '聞太師・聞仲' }, wenzhong_s2: { name: '聞太師・騎墨麒麟' },
   yunxiao_boss: { name: '雲霄娘娘' }, qiongxiao_boss: { name: '瓊霄娘娘' }, bixiao_boss: { name: '碧霄娘娘' }, jinling_boss: { name: '金靈聖母' }, duobao_boss: { name: '多寶道人' }, tongtian_boss: { name: '通天教主' }, tongtian_s2: { name: '通天教主・紫黑劍龍' },
+  // 角色武器（使用者提供 武器.glb，tools/split-weapons.mjs 拆成六把；握把在原點、尖端朝 +Y，長度＝公尺）
+  wpn_yangjian: { name: '三尖兩刃刀', kind: 'spear' }, wpn_nezha: { name: '火尖槍', kind: 'spear' }, wpn_daji: { name: '九尾狐靈扇', kind: 'fan' },
+  wpn_aobing: { name: '冰龍戟', kind: 'spear' }, wpn_leizhenzi: { name: '雷神棍', kind: 'staff' }, wpn_huangtianhua: { name: '玉金錘', kind: 'hammer' },
   villager_m: { name: '村男' },
   villager_f: { name: '村女' },
 };
@@ -145,12 +148,13 @@ export class GlbView {
   playAct(act, o = {}) { const a = this.anim(act); return this.play(a.clip, { ...o, ts: (o.ts ?? 1) * (a.speed ?? 1), key: o.key ?? act }); }
   attachSpear(hand, glowy, kind = 'spear') {
     this.model.updateMatrixWorld(true);
-    const s = kind === 'staff' ? buildStaff() : kind === 'hammer' ? buildHammer() : buildSpear(glowy); const hw = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3();
+    const wa = typeof kind === 'string' && kind.startsWith('wpn_') && weaponAssets.get(kind); // 武器模型（已在 makeView 載好）
+    const s = wa ? (() => { const g = new THREE.Group(); g.add(wa.scene.clone()); return g; })() : kind === 'staff' ? buildStaff() : kind === 'hammer' ? buildHammer() : buildSpear(glowy); const hw = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3();
     hand.matrixWorld.decompose(hw, hq, hs);
     // 刀在世界中垂直：local = 手骨世界旋轉的反向；縮放抵銷模型縮放
     s.quaternion.copy(hq).invert(); s.scale.setScalar(this.scale * this.asset.height / 1.8 / hs.x);
-    s.position.set(0, 0, 0); if (kind !== 'staff') s.children.forEach((c) => { c.position.y -= 0.2; }); // 刀：握在刀桿下三分之一處；棍：握中段
-    hand.add(s); this.spear = s; this.weaponKind = kind;
+    s.position.set(0, 0, 0); if (!wa && kind !== 'staff') s.children.forEach((c) => { c.position.y -= 0.2; }); // 刀：握在刀桿下三分之一處；棍：握中段（武器模型本身握把就在原點）
+    hand.add(s); this.spear = s; this.weaponKind = wa ? (MODELS[kind].kind || 'spear') : kind;
   }
   // ---- 三尖兩刃刀方向：不跟手骨轉，依動作決定刀尖方向（攻擊時朝前方＝敵人方向）----
   aimSpear(h, dt) {
@@ -211,12 +215,15 @@ export class GlbView {
 
   // ---- 主角驅動（狀態 → 動畫片段）----
   animate(h, dt) {
-    if (this.rig) { this.rigPose(h, dt); return; }
+    if (this.rig) { this.rigPose(h, dt); this.aimSpear(h, dt); return; }
     const s = h.state; let lean = 0, spin = 0;
     if (s === 'dead') this.playAct('death', { loop: false, fade: 0.2 });
     else if (FS_ANIM[this.id] && FS_ANIM[this.id].hover && (s === 'move' || s === 'idle' || s === 'dodge' || h.grounded === false) && s !== 'skill' && s !== 'attack') this.playAct('idle', { key: 'hover' }); // 飛行獸形（敖丙）：移動、待機都是同一段飛行動作，不加速、不切換
     else if (h.grounded === false && s !== 'skill' && s !== 'attack') this.playAct('jump', { loop: false, at: 0.15 });
-    else if (s === 'attack') { const A = h.combo[h.comboIdx]; this.playAct('attack', { loop: false, ts: Math.max(1, 0.95 / A.dur), key: 'atk' + h.actionId, fade: 0.08 }); }
+    else if (s === 'attack') { // 三段普攻：模型有 Combo1～3 就每段播不同動作（對齊出手時間），沒有就用同一段 Attack
+      const A = h.combo[h.comboIdx], ck = 'combo' + (h.comboIdx + 1), c = (FS_ANIM[this.id] || {})[ck];
+      if (c && this.asset.clips[c.clip]) this.playAct(ck, { loop: false, ts: Math.min(1.6, Math.max(0.8, (c.hit || A.hitEnd) / A.hitEnd)), key: 'atk' + h.actionId, fade: 0.06 });
+      else this.playAct('attack', { loop: false, ts: Math.max(1, 0.95 / A.dur), key: 'atk' + h.actionId, fade: 0.08 }); }
     else if (s === 'skill') {
       const S = h.skill;
       if (S.act) this.playAct(S.act, { loop: false, key: 'sk' + h.actionId }); // 技能指定動作（例：獸神化大招用 Howl）
@@ -237,5 +244,10 @@ export class GlbView {
   }
 }
 // 建立一個 GlbView（需先 preload；失敗回傳 null）
-export async function makeView(id, opts) { try { const a = await loadModel(id); return new GlbView(id, a, opts); } catch (e) { return null; } }
+const weaponAssets = new Map(); // 已載入的武器模型（同步取用）
+// 之後才掛武器（武器模型還沒載入時用）：載好後掛到該模型的武器骨頭上
+export async function attachWeapon(view, w) { if (!view || !w || view.spear) return; if (typeof w === 'string' && w.startsWith('wpn_') && !weaponAssets.has(w)) { try { weaponAssets.set(w, await loadModel(w)); } catch (e) { w = MODELS[w].kind === 'fan' ? false : MODELS[w].kind; } } const b = view.bones[(MODELS[view.id] || {}).weapon]; if (w && b && !view.spear) view.attachSpear(b, false, w); }
+export async function makeView(id, opts) {
+  try { const w = opts && opts.weapon; if (typeof w === 'string' && w.startsWith('wpn_') && !weaponAssets.has(w)) { try { weaponAssets.set(w, await loadModel(w)); } catch (e) { opts = { ...opts, weapon: MODELS[w].kind === 'fan' ? false : MODELS[w].kind }; } } // 武器模型載入失敗：改用程序化武器
+    const a = await loadModel(id); return new GlbView(id, a, opts); } catch (e) { console.warn('[makeView] ' + id + ' 載入失敗：', e && e.message, e && e.stack); return null; } }
 export { angDiff };

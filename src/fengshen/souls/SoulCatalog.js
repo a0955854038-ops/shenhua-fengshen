@@ -7,7 +7,7 @@ export const SOULS = {
     lore: '額生天眼、手持三尖兩刃刀的司法天神。機械化詮釋：白金藍機械神將，背展機械光翼。',
     unlockRequirements: { shards: 0 },               // P4 測試：預設已解鎖；碎片收集見後續階段
     modelHumanRef: 'proc:hero', modelTransformed: 'proc:divine-yangjian',   // 備用：自製程序化模型（entities/Hero.js、DivineModel.js）
-    models: { human: 'yangjian_h', divine: 'yangjian_d', weapon: 'spear', weaponDivine: false, pet: 'xiaotian' }, // 神化模型自帶長槍；嘯天犬隨行
+    models: { human: 'yangjian_h', divine: 'yangjian_d', weapon: 'wpn_yangjian', pet: 'xiaotian' }, // 人形、神化都拿三尖兩刃刀；嘯天犬隨行
     formNames: ['楊戩・人形', '神化楊戩'], color: '#8fd0ff',
     transformed: { height: 1.8, radius: 0.55 },   // 神化後與人形同比例（1:1）
     animationSet: 'procedural',
@@ -33,7 +33,7 @@ export const SOULS = {
     id: 'daji', displayName: '妲己', title: '九尾天狐', rarity: 'SSR', version: 1, available: true,
     lore: '傾國傾城的狐妖。凡身是紅白仙裙的女子，神化後現出九尾天狐真身，以狐火與魅影作戰。',
     unlockRequirements: { shards: 0 },
-    models: { human: 'daji_h', divine: 'daji_d' },
+    models: { human: 'daji_h', divine: 'daji_d', weapon: 'wpn_daji' }, // 九尾狐靈扇
     formNames: ['妲己・人形', '神化妲己'], color: '#ff9ac0',
     transformed: { height: 1.8, radius: 0.55 },
     animationSet: 'glb',
@@ -58,7 +58,7 @@ export const SOULS = {
     id: 'nezha', displayName: '哪吒', title: '三壇海會大神', rarity: 'SSR', version: 1, available: true,
     lore: '腳踏風火輪的少年神將，火尖槍與乾坤圈、混天綾，速度與連擊見長。',
     unlockRequirements: { shards: 0 },
-    models: { human: 'nezha_h', divine: 'nezha_d' },
+    models: { human: 'nezha_h', divine: 'nezha_d', weapon: false, weaponDivine: 'wpn_nezha' }, // 人形用模型自帶的小槍；神化拿火尖槍
     formNames: ['哪吒・人形', '神化哪吒'], color: '#ff8a3a',
     transformed: { height: 1.8, radius: 0.55 },
     animationSet: 'glb',
@@ -86,7 +86,7 @@ export const SOULS = {
     id: 'leizhenzi', displayName: '雷震子', title: '雷部天將', rarity: 'SR', version: 1, available: true,
     lore: '食仙杏生雷翼的雷部天將，黃金棍與雷霆之力，重擊與範圍雷擊。',
     unlockRequirements: { shards: 0 },
-    models: { human: 'leizhenzi_h', divine: 'leizhenzi_d', weapon: 'staff' }, // 手持黃金棍
+    models: { human: 'leizhenzi_h', divine: 'leizhenzi_d', weapon: 'staff', weaponDivine: 'wpn_leizhenzi' }, // 人形用原本的黃金棍；神化拿雷神棍
     formNames: ['雷震子・人形', '神化雷震子'], color: '#ffe45a',
     transformed: { height: 1.8, radius: 0.55 },
     animationSet: 'glb',
@@ -111,7 +111,7 @@ export const SOULS = {
     id: 'aobing', displayName: '敖丙', title: '東海三太子', rarity: 'SR', version: 1, available: true,
     lore: '東海龍王三太子，龍族靈珠轉世。操控寒冰與海水，冰龍突進與大範圍冰封。',
     unlockRequirements: { shards: 0 },
-    models: { human: 'aobing_h', divine: 'aobing_d' },
+    models: { human: 'aobing_h', divine: 'aobing_d', weapon: 'wpn_aobing', weaponDivine: false }, // 冰龍戟（神化是龍形，不拿武器）
     formNames: ['敖丙・人形', '神化敖丙'], color: '#7ad8ff',
     transformed: { height: 1.8, radius: 0.55 },
     animationSet: 'glb',
@@ -136,7 +136,7 @@ export const SOULS = {
     id: 'huangtianhua', displayName: '黃天化', title: '三山正神炳靈公', rarity: 'SR', version: 1, available: true,
     lore: '武成王黃飛虎長子，青峰山紫陽洞清虛道德真君門下。手持八角玉銅錘、身披龍鱗甲，錘落如山崩。',
     unlockRequirements: { shards: 0 },
-    models: { human: 'huangtianhua_h', divine: 'huangtianhua_d', weapon: 'hammer' },
+    models: { human: 'huangtianhua_h', divine: 'huangtianhua_d', weapon: 'hammer', weaponDivine: 'wpn_huangtianhua' }, // 人形用原本的錘；神化拿玉金錘
     formNames: ['黃天化・人形', '神化黃天化'], color: '#7ab88a',
     transformed: { height: 1.8, radius: 0.55 },
     animationSet: 'glb',

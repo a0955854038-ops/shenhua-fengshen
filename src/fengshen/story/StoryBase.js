@@ -1,7 +1,7 @@
 // 劇情導演共用底層（第一～三關）：對話、過場鏡頭、NPC、同行夥伴 AI、區域推進（結界／伏兵／精英增援）、Boss 戰、結算存檔。
 // 每關繼承 StoryBase 並寫自己的 *script()。以 generator 撰寫腳本：每個 yield 回傳一個 (dt) => boolean 等待條件；過場期間鎖定玩家操作、凍結其他妖獸。
 import * as THREE from 'three';
-import { GlbView, loadModel } from '../entities/CharacterModels.js';
+import { GlbView, loadModel, attachWeapon } from '../entities/CharacterModels.js';
 import { Boss } from '../entities/Boss.js';
 import { save, load, KEYS } from '../storage.js';
 import { Demon } from '../entities/Demon.js';
@@ -39,7 +39,8 @@ export class Npc {
 export class Ally {
   constructor(g, id, asset, x, z, name, slot = 0) {
     this.g = g; this.id = id; this.name = name; this.slot = slot; this.pos = new THREE.Vector3(x, 0, z); this.yaw = Math.PI; this.cd = 0.5; this.active = false; this.n = 0; this.hitAt = -1; this.target = null;
-    this.view = asset ? new GlbView(id, asset, { height: 1.8, weapon: id === 'yangjian_h' ? 'spear' : id === 'leizhenzi_h' ? 'staff' : id === 'huangtianhua_h' ? 'hammer' : false }) : null;
+    this.view = asset ? new GlbView(id, asset, { height: 1.8 }) : null;
+    const S = PLAYABLE.map((k) => SOULS[k]).find((x) => x.models && x.models.human === id); if (this.view && S) attachWeapon(this.view, S.models.weapon); // 夥伴拿自己的武器（武器模型載好後掛上）
     this.obj = this.view ? this.view.root : new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 1.1, 4, 8).translate(0, 0.85, 0), new THREE.MeshLambertMaterial({ color: 0xffb070 }));
     g.scene.add(this.obj); this.fs = { state: 'idle', speedNow: 0, grounded: true, t: 0, comboIdx: 0, combo: FS_COMBO, actionId: 0 }; this.sync(0);
   }
