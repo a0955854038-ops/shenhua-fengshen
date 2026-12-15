@@ -118,6 +118,17 @@ export async function animate(inPath, outPath, style = {}) {
           legs.forEach((l) => add(l.chain[0], Q('x', (l.side === RS ? -22 : 12) * hit))); dy = (s.float ? 0.03 * H : 0) + 0.05 * H * wind - 0.03 * H * hit; }
         add(neck, Q('x', -6 * wind + 8 * hit));
       }
+      if (C.name.startsWith('Combo')) { // 主角三段普攻：一段橫掃（右→左）、二段回斬（左上→右下）、三段弓步突刺
+        const n = +C.name[5], tm = C.tm, w = K([[0, 0], [tm[0], 1], [tm[1], 1], [tm[2], 0], [C.dur, 0]], t), h = K([[0, 0], [tm[1], 0], [tm[2], 1], [tm[3], 1], [C.dur, 0]], t);
+        const relax = V(-0.32, -0.94, 0.08).normalize(); const dir = (yaw, pit) => { const a = yaw * Math.PI / 180, b = pit * Math.PI / 180; return V(Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)); };
+        const mix3 = (b0, wv, hv) => b0 + (wv - b0) * w + (hv - b0) * h; const ry = -76, rp = -70; // 放鬆手臂的方向（偏航／俯仰）
+        const armTo = (side, yw, pw, ys, ps, ew, es) => { const L = arms[side]; if (!L || !armBase[side] || s.dbg === 'noarm') return; const rl = V(side * 0.32, -0.94, 0.08).normalize(); const y = mix3(side * -ry, yw, ys), pt = mix3(rp, pw, ps); add(L[1], aim(rl, dir(y, pt))); if (L[2]) add(L[2], Q('x', -mix3(0, ew, es))); };
+        const legTo = (side, fw, fs, kw, ks) => (s.dbg === 'noleg' ? [] : legs).filter((l) => l.side === side).forEach((l) => { add(l.chain[0], Q('x', -mix3(0, fw, fs))); if (l.chain[1]) add(l.chain[1], Q('x', mix3(0, kw, ks))); });
+        if (n === 1) { armTo(RS, -110, 5, 55, -5, 35, 5); armTo(LS, 55, -45, 30, -55, 30, 20); bendSpine('y', -32 * w + 34 * h); bendSpine('x', 4 * w + 8 * h); legTo(RS, -10, 5, 10, 15); legTo(LS, 18, 10, 20, 15); dy = -0.025 * H * (w + h); }
+        if (n === 2) { armTo(RS, 70, 40, -85, -20, 80, 5); armTo(LS, -20, -40, 70, -35, 50, 10); bendSpine('y', 36 * w - 36 * h); bendSpine('x', -8 * w + 14 * h); legTo(RS, 5, 28, 10, 30); legTo(LS, -5, -12, 10, 5); dy = -0.02 * H * w - 0.035 * H * h; }
+        if (n === 3) { armTo(RS, -150, -45, 0, 2, 95, 0); armTo(LS, 15, 0, 95, -35, 15, 10); bendSpine('y', -40 * w + 18 * h); bendSpine('x', -6 * w + 20 * h); legTo(LS, 15, 50, 30, 60); legTo(RS, -8, -30, 25, 10); dy = -0.04 * H * w - 0.09 * H * h; }
+        add(neck, Q('y', -mix3(0, n === 2 ? 20 : -20, n === 1 ? 10 : 0)));
+      }
       if (C.name === 'Cast' && style.hold) { const k = K([[0, 0], [0.35, 1], [0.8, 1], [1, 0]], u); add(R, Q('y', 360 * K([[0, 0], [0.2, 0], [0.7, 1], [1, 1]], u) * (s.spin ? 1 : 0) + 20 * Math.sin(u * Math.PI * 2) * k)); bendSpine('x', -12 * k); add(neck, Q('x', -14 * k)); dy = (s.float ? 0.03 * H : 0) + 0.08 * H * k; }
       else if (C.name === 'Cast') { // 施法：雙手張開上舉、仰頭
         const k = K([[0, 0], [0.35, 1], [0.8, 1], [1, 0]], u); const pulse = 1 + 0.06 * Math.sin(u * Math.PI * 8) * k;
@@ -147,6 +158,17 @@ export async function animate(inPath, outPath, style = {}) {
         }
         tailSway(20);
       }
+      if (C.name.startsWith('Combo')) { // 獸形三段：左爪掃、右爪掃、人立撲咬
+        const n = +C.name[5], tm = C.tm, w = K([[0, 0], [tm[0], 1], [tm[1], 1], [tm[2], 0], [C.dur, 0]], t), h = K([[0, 0], [tm[1], 0], [tm[2], 1], [tm[3], 1], [C.dur, 0]], t);
+        if (n === 1 || n === 2) { const sd = n === 1 ? 1 : -1; // 出爪那一側（+x＝左）
+          frontLegs.filter((l) => l.side === sd).forEach((l) => { add(l.chain[0], mul(Q('z', sd * (35 * w - 30 * h)), Q('x', -75 * w - 35 * h))); if (l.chain[1]) add(l.chain[1], Q('x', -55 * w + 10 * h)); });
+          frontLegs.filter((l) => l.side !== sd).forEach((l) => add(l.chain[0], Q('x', 10 * h)));
+          add(R, mul(Q('y', sd * (22 * w - 28 * h)), Q('z', sd * (-8 * w + 6 * h)), Q('x', -10 * w + 6 * h))); headLook(-12 * w + 18 * h, sd * (-15 * w + 20 * h)); dy = 0.03 * H * w;
+        } else { // 人立而起、雙爪撲下咬擊
+          add(R, Q('x', -20 * w + 12 * h)); dy = 0.06 * H * w - 0.03 * H * h; frontLegs.forEach((l) => { add(l.chain[0], Q('x', -50 * w - 40 * h)); if (l.chain[1]) add(l.chain[1], Q('x', -45 * w + 20 * h)); }); hind.forEach((l) => add(l.chain[0], Q('x', 28 * w - 20 * h))); headLook(-25 * w + 35 * h);
+        }
+        tailSway(14 + 20 * h, 2);
+      }
       if (C.name === 'Cast') { const k = K([[0, 0], [0.35, 1], [0.8, 1], [1, 0]], u); headLook(-30 * k); add(R, Q('x', -10 * k)); if (kind === 'bird') { wing(-70 * k, -10 * k); tail.forEach((j) => add(j, Q('x', -30 * k / Math.max(1, tail.length) * 3))); } else { frontLegs.forEach((l) => add(l.chain[0], Q('x', -20 * k))); } dy = 0.04 * H * k; }
       if (C.name === 'Roar') { const k = K([[0, 0], [0.3, 1], [0.8, 1], [1, 0]], u); headLook(-35 * k + Math.sin(u * Math.PI * 20) * 3 * k); add(R, Q('x', -12 * k)); if (kind === 'bird') wing(-80 * k, -15 * k); tailSway(25, 3); }
       if (C.name === 'Hit') { const k = K([[0, 0], [0.18, 1], [1, 0]], u); add(R, Q('x', -10 * k)); headLook(-18 * k); dy = -0.02 * H * k; }
@@ -158,7 +180,10 @@ export async function animate(inPath, outPath, style = {}) {
   const clips = [
     { name: 'Idle', dur: 2.4, loop: true }, { name: 'Walk', dur: 1.1, loop: true }, { name: 'Run', dur: 0.66, loop: true },
     { name: 'Attack', dur: 1.2 }, { name: 'Attack2', dur: 1.2 }, { name: 'Cast', dur: 1.5 }, { name: 'Roar', dur: 1.6 }, { name: 'Hit', dur: 0.55 }, { name: 'Death', dur: 1.8 },
-  ];
+    // 主角三段普攻（tm＝蓄力完成、出手開始、出手結束、收招開始，單位秒；對照 FS_COMBO 的 hitStart／hitEnd）
+    { name: 'Combo1', dur: 0.62, tm: [0.08, 0.1, 0.23, 0.36] }, { name: 'Combo2', dur: 0.64, tm: [0.08, 0.1, 0.25, 0.38] }, { name: 'Combo3', dur: 0.85, tm: [0.15, 0.18, 0.32, 0.5] },
+  ].filter((c) => style.clips ? style.clips.includes(c.name) : !c.name.startsWith('Combo'));
+  for (const a of root.listAnimations()) if (clips.some((c) => c.name === a.getName())) a.dispose(); // 重做同名動作時先移除舊的
   const buf = root.listBuffers()[0] || doc.createBuffer();
   const PM = parent.get(R) ? W.get(parent.get(R)) : new THREE.Matrix4(); const PINV = new THREE.Matrix3().setFromMatrix4(PM).invert();
   const animated = J; const WQc = new Map(J.map((j) => [j, WQ(j)]));
