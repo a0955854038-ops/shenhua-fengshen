@@ -118,7 +118,7 @@ class FsGame {
     if (n > 1) for (const id of PLAYABLE) if (id !== this.soul.id && (SOULS[id].unlockStage || 0) < n) ids.add(id + '_h');
     return [...ids].filter((id) => MODELS[id]);
   }
-  heroModels(id) { const S = SOULS[id], M = S && S.models; return M ? [M.human, M.divine, this.isAwakened(id) && S.beastModel].filter((x) => typeof x === 'string' && MODELS[x]) : []; } // 已覺醒才下載獸形模型
+  heroModels(id) { const S = SOULS[id], M = S && S.models; return M ? [M.human, M.divine, this.isAwakened(id) && S.beastModel, M.weapon, M.weaponDivine].filter((x) => typeof x === 'string' && MODELS[x]) : []; } // 已覺醒才下載獸形模型
   // 獸神化獸形模型：已覺醒才在背景載入，不擋住進遊戲
   loadBeastView(h) { const S = this.soul, B = S.beastModel; if (!B || !MODELS[B] || h.views.beast || !this.isAwakened(S.id)) return; makeView(B, { height: S.beastH }).then((v) => { if (!v || h !== this.hero) return; h.views.beast = v; if (this.safeMode) this.toBasic(v.root); }); }
   // 開場讀取：只讀「已解鎖的角色＋片頭曲＋第 N+1 關（目前選的關卡）的地圖、Boss、音樂」；其他關卡等要玩時才下載，玩的時候先在背景下載下一關
@@ -212,13 +212,15 @@ class FsGame {
   }
   async applyHeroModels() {
     const h = this.hero, M = this.soul.models; if (!M) { h.hidden = false; h.obj.visible = true; return; }
+    // 保險：模型讀太久（網路慢或卡住）就先用替代模型顯示角色，讀好後再換上，角色不會一直隱形
+    const reveal = setTimeout(() => { if (h === this.hero && h.hidden) { console.warn('[hero] 模型讀取超過 12 秒，先顯示替代模型'); h.hidden = false; h.obj.visible = true; } }, 12000);
     try {
       const [hv, dv] = await Promise.all([makeView(M.human, { height: 1.8, weapon: M.weapon || false }), makeView(M.divine, { height: this.soul.transformed.height, weapon: (M.weaponDivine ?? M.weapon) || false })]);
       if (h !== this.hero) return; // 讀取期間換了角色
       h.useModels(hv, dv); if (this.safeMode) this.toBasic(h.obj);
       this.loadBeastView(h);
       await this.setupPet();
-    } finally { if (h === this.hero) { h.hidden = false; h.obj.visible = true; } } // 模型好了（或載入失敗改用替代模型）才顯示
+    } catch (e) { console.warn('[hero] 角色模型載入失敗，改用替代模型', e); } finally { clearTimeout(reveal); if (h === this.hero) { h.hidden = false; h.obj.visible = true; } } // 模型好了（或載入失敗改用替代模型）才顯示
   }
   // 角色解鎖：測試開關全部顯示，或已通過 unlockStage 關
   isUnlocked(id) { const S = SOULS[id]; if (!S || !S.available) return false; if (FS_TEST.unlockAll || !S.unlockStage) return true; const p = load(KEYS.progress, {}); return !!(p['stage' + S.unlockStage] && p['stage' + S.unlockStage].cleared); }
@@ -397,12 +399,12 @@ class FsGame {
   setTutDone(k) { const t = load(KEYS.tut, {}); t[k] = 1; save(KEYS.tut, t); }
   updateTutorial() {
     const S = this.story, h = this.hero, tf = h.tf; if (this.tutHold || this._tutOpen) return;
-    if (this.mode !== 'story' || this.stageId !== 'stage1' || !S || this.tutDone('tfBossV2')) return;
+    if (this.mode !== 'story' || this.stageId !== 'stage1' || !S || this.tutDone('tf')) return;
     // 延後到 Boss 戰才教：前面的小怪讓玩家用凡身打個過癮
-    const guest = this.coop && this.coop.isGuest; if (S.cutscene || S.freeze || this.paused || this.gameOver || (guest ? $('boss').style.display !== 'block' : S.phase !== 'boss') || $('dlg').classList.contains('show')) return;
-    const B = guest ? this.enemies.find((e) => e.isBoss && e.alive) : S.boss; if (!B || !B.alive || B.state === 'intro' || Math.hypot(B.pos.x - h.pos.x, B.pos.z - h.pos.z) > 22) return;
+    if (S.cutscene || S.freeze || this.paused || this.gameOver || S.phase !== 'boss' || $('dlg').classList.contains('show')) return;
+    const B = S.boss; if (!B || !B.alive || B.state === 'intro' || Math.hypot(B.pos.x - h.pos.x, B.pos.z - h.pos.z) > 22) return;
     if (!h.alive || h.busy || !tf.ready) return;
-    this.setTutDone('tf'); this.setTutDone('tfBossV2'); this._tutOpen = true; this.tutHold = !this.coop.active; // 連線時不暫停（不能讓大家停住）
+    this.setTutDone('tf'); this._tutOpen = true; this.tutHold = !this.coop.active; // 連線時不暫停（不能讓大家停住）
     $('tutTfText').textContent = `強敵當前！神魂已經有 ${ShenHun.value} 點，可以神化了！\n點上面發亮的「神化」鍵（或按 G），攻擊、防禦、體力、速度全面提升 ${this.soul.transform.duration} 秒。\n每次神化消耗 ${tf.cost(false)} 神魂，攻擊敵人會慢慢補回來。`;
     $('tutTf').classList.add('show'); $('bTf').classList.add('tut'); if (document.pointerLockElement) document.exitPointerLock();
     if (this.coop.active) this._tutT = setTimeout(() => this.closeTutTf(false), 9000);
@@ -616,7 +618,7 @@ class FsGame {
     $('pSelect').onclick = () => this.openSelect();
     // 離開關卡：回主畫面，神魂不扣（已得到的保留）
     $('btnLeave').onclick = () => this.askLeave(); $('pLeave').onclick = () => this.askLeave();
-    $('leaveYes').onclick = () => this.leaveStage(); $('leaveNo').onclick = () => { $('leaveAsk').style.display = 'none'; if (this._leavePaused) this.setPaused(false); else $('pause').style.display = 'flex'; };
+    $('leaveYes').onclick = () => this.leaveStage(); $('leaveNo').onclick = () => { $('leaveAsk').style.display = 'none'; if (this._leavePaused) this.setPaused(false); };
     $('selStart').onclick = () => this.startStory();
     $('scRetry').onclick = () => this.resetScene();
     $('scSelect').onclick = () => this.openSelect();
