@@ -63,3 +63,6 @@
 
 - 2026-12-15：public/models/wpn_yangjian、wpn_nezha、wpn_daji、wpn_aobing、wpn_leizhenzi、wpn_huangtianhua.glb ← 使用者提供 武器.glb（六把武器合成一個網格，tools/split-weapons.mjs 拆開、擺正、貼圖 4096→1024 WebP、量化，約 62MB → 每把約 0.9MB）。三尖兩刃刀、火尖槍、九尾狐靈扇、冰龍戟、雷神棍、玉金錘。
 - 同日：nezha_d 移除模型自帶的槍（nezha_h 使用者要求保留原本的小槍）、yangjian_d 移除自帶長槍節點（tools/remove-part.mjs），改拿上面的武器模型。
+
+- 2026-12-16：素材檔沒有更動；手機上載入時才縮小貼圖（src/shared/render/texBudget.js），原始檔不變。
+- 2026-12-16：wpn_*.glb 重新拆分（握把對齊柄的中心線）；yangjian_h.glb 手指改為握拳（tools/curl-fingers.mjs）並重新產生 Combo1～3。

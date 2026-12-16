@@ -4,18 +4,19 @@
 import * as THREE from 'three';
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { loadGLB } from '../../shared/assets/gltf.js';
+import { fitObjectTextures } from '../../shared/render/texBudget.js';
 import { FS_COMBO, FS_ANIM } from '../config.js';
 
 // 模型資料：id → 檔案、原始身高（公尺）、程序化骨架對照、武器骨頭
 export const MODELS = {
-  yangjian_h: { name: '凡身楊戩', weapon: 'Bone_056' },
+  yangjian_h: { name: '凡身楊戩', weapon: 'Bone_056', gripOffset: [0.0068, 0.0043, -0.0257] }, // 手指已彎成握拳（tools/curl-fingers.mjs）；gripOffset＝拳頭中心在掌心骨頭座標的位置，武器握把對齊這裡
   yangjian_d: { name: '神化楊戩', weapon: 'Bone_049' }, // 原本自帶的長槍已移除，改拿三尖兩刃刀（左手的劍保留）
   daji_h: { name: '凡身妲己', weapon: 'Bone_035', rig: { hips: 'Bone_000', spine: 'Bone_004', head: 'Bone_031', legL: 'Bone_024', legR: 'Bone_029', shinL: 'Bone_023', shinR: 'Bone_028', armL: 'Bone_043', armR: 'Bone_037', foreL: 'Bone_042', foreR: 'Bone_036' } },
   daji_d: { name: '神化妲己', weapon: 'Bone_044' },
   aobing_h: { name: '凡身敖丙', weapon: 'Bone_052' }, aobing_d: { name: '神化敖丙' },
   // 獸神化（第三型態，使用者提供 G:\獸神化）：四足獸形，動作含 TailWhip／Cast／Howl
   yangjian_s: { name: '獸神化楊戩' }, nezha_s: { name: '獸神化哪吒' }, aobing_s: { name: '獸神化敖丙' }, huangtianhua_s: { name: '獸神化黃天化' }, leizhenzi_s: { name: '獸神化雷震子' }, daji_s: { name: '獸神化妲己' },
-  nezha_h: { name: '凡身哪吒', weapon: 'Bone_024' }, nezha_d: { name: '神化哪吒', weapon: 'Bone_024' }, /* 人形保留自帶的小槍；神化的槍已移除，改拿火尖槍 */ xiaotian: { name: '嘯天犬' }, huangtianhua_h: { name: '凡身黃天化', weapon: 'Bone_035' }, huangtianhua_d: { name: '神化黃天化', weapon: 'Bone_027' }, kui_boss: { name: '雷獸夔' }, leizhenzi_h: { name: '凡身雷震子', weapon: 'Bone_019' }, leizhenzi_d: { name: '神化雷震子', weapon: 'Bone_017' }, pheasant_boss: { name: '九頭雉雞精' },
+  nezha_h: { name: '凡身哪吒', weapon: 'Bone_024', trail: { bone: 'Bone_025', from: [0.2001, 0.8688, -0.0635], to: [-0.3096, -0.7413, 0.107] } }, /* trail：模型自帶的小槍在 Bone_025 座標中的槍尾→槍頭（tools/_spearaxis.mjs 算的），攻擊殘影沿著槍身 */ nezha_d: { name: '神化哪吒', weapon: 'Bone_024' }, /* 人形保留自帶的小槍；神化的槍已移除，改拿火尖槍 */ xiaotian: { name: '嘯天犬' }, huangtianhua_h: { name: '凡身黃天化', weapon: 'Bone_035' }, huangtianhua_d: { name: '神化黃天化', weapon: 'Bone_027' }, kui_boss: { name: '雷獸夔' }, leizhenzi_h: { name: '凡身雷震子', weapon: 'Bone_019' }, leizhenzi_d: { name: '神化雷震子', weapon: 'Bone_017' }, pheasant_boss: { name: '九頭雉雞精' },
   // 第 6～10 關 Boss（使用者提供 G:\神話封神Boss，Meshy 綁骨；動作由 tools/boss-anim.mjs 產生）
   kongxuan_boss: { name: '孔宣' }, kongxuan_s2: { name: '孔宣・五色神雀' }, wenzhong_boss: { name: '聞太師・聞仲' }, wenzhong_s2: { name: '聞太師・騎墨麒麟' },
   yunxiao_boss: { name: '雲霄娘娘' }, qiongxiao_boss: { name: '瓊霄娘娘' }, bixiao_boss: { name: '碧霄娘娘' }, jinling_boss: { name: '金靈聖母' }, duobao_boss: { name: '多寶道人' }, tongtian_boss: { name: '通天教主' }, tongtian_s2: { name: '通天教主・紫黑劍龍' },
@@ -30,8 +31,10 @@ const cache = new Map();
 export const modelUrl = (id) => `./models/${id}${import.meta.env.VITE_MODEL_EXT || '.glb'}`;
 
 // 模型處理：材質不要全金屬（場景沒有環境貼圖會變黑）、蒙皮網格不做視錐剔除、動畫去掉水平根位移
-function prep(gltf) {
+function prep(gltf, id) {
   const scene = gltf.scene; let rootBone = null;
+  // 手機：角色顏色貼圖保留 1024、法線／粗糙度縮到 512；武器（畫面上很小）顏色 512、其他 256
+  if (String(id).startsWith('wpn_')) fitObjectTextures(scene, 512, 256); else fitObjectTextures(scene, 1024, 512);
   scene.traverse((o) => {
     if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; const m = o.material; if (m && m.isMeshStandardMaterial) { m.metalness = Math.min(m.metalness, 0.25); m.roughness = Math.max(m.roughness, 0.55); m.envMapIntensity = 0; } }
     if (o.isBone && !rootBone && !(o.parent && o.parent.isBone)) rootBone = o;
@@ -51,7 +54,7 @@ function prep(gltf) {
   return { scene, clips, attach, height, center, rootName: rootBone && rootBone.name };
 }
 export function loadModel(id) {
-  if (!cache.has(id)) cache.set(id, loadGLB(modelUrl(id)).then(prep));
+  if (!cache.has(id)) cache.set(id, loadGLB(modelUrl(id)).then((g) => prep(g, id)));
   return cache.get(id);
 }
 // 預先載入一批模型；回傳每個 id 的成功與否（失敗的會用程序化模型代替）
@@ -84,6 +87,7 @@ function buildStaff() {
 }
 
 // 黃天化的八角玉銅錘：青玉八角錘頭＋金邊、兩面金色龍首、紅纏柄、蓮花金箍、玉珠柄尾（依設定圖）
+// 黃天化人形：八面錘（第一版外型：八角玉柱錘頭橫向、兩端金色龍首，使用者指定改回）
 function buildHammer() {
   const g = new THREE.Group();
   const jade = new THREE.MeshLambertMaterial({ color: 0x5a8a6a, emissive: 0x0a1a10 }), gold = new THREE.MeshLambertMaterial({ color: 0xd8a83a, emissive: 0x3a2400 }), red = new THREE.MeshLambertMaterial({ color: 0x7a2418, emissive: 0x1a0402 }), jade2 = new THREE.MeshLambertMaterial({ color: 0x8ab89a, emissive: 0x102018 });
@@ -92,22 +96,15 @@ function buildHammer() {
   for (const y of [-0.18, 0.05, 0.3, 0.52]) M(new THREE.TorusGeometry(0.031, 0.007, 4, 12), gold, 0, y, 0).rotation.x = Math.PI / 2;
   M(new THREE.CylinderGeometry(0.045, 0.035, 0.08, 10), gold, 0, 0.66, 0); M(new THREE.CylinderGeometry(0.06, 0.04, 0.07, 8), gold, 0, 0.72, 0); // 蓮花金箍
   M(new THREE.SphereGeometry(0.05, 10, 8), jade2, 0, -0.38, 0); M(new THREE.CylinderGeometry(0.035, 0.03, 0.06, 8), gold, 0, -0.32, 0); // 柄尾玉珠
-  // 錘頭：直立的八角玉柱，柄從正下方插入（與柄同軸、不歪斜），四面金色龍首朝前後左右
-  const head = new THREE.Group(); head.position.y = 0.98; g.add(head);
-  const R = 0.24, H = 0.4, F = R * Math.cos(Math.PI / 8);
-  const core = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 8), jade); core.rotation.y = Math.PI / 8; head.add(core);
+  const head = new THREE.Group(); head.position.y = 0.95; g.add(head);
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.46, 8), jade); core.rotation.z = Math.PI / 2; core.rotation.x = Math.PI / 8; head.add(core);
   for (const s of [-1, 1]) {
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(s > 0 ? R * 0.62 : R, s > 0 ? R : R * 0.62, 0.09, 8), jade); cap.rotation.y = Math.PI / 8; cap.position.y = s * (H / 2 + 0.045); head.add(cap); // 上下斜角
-    const rim = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.012, R + 0.012, 0.03, 8), gold); rim.rotation.y = Math.PI / 8; rim.position.y = s * H / 2; head.add(rim);
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.255, 0.255, 0.04, 8), gold); rim.rotation.z = Math.PI / 2; rim.rotation.x = Math.PI / 8; rim.position.x = s * 0.21; head.add(rim);
+    const face = new THREE.Mesh(new THREE.CircleGeometry(0.13, 16), gold); face.position.x = s * 0.235; face.rotation.y = s * Math.PI / 2; head.add(face); // 龍首
+    for (const z of [-0.06, 0.06]) { const h = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.1, 5), gold); h.position.set(s * 0.25, 0.1, z); h.rotation.z = -s * 0.6; head.add(h); }
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 4, 10), gold); ring.position.set(s * 0.25, -0.07, 0); ring.rotation.y = Math.PI / 2; head.add(ring);
   }
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.64, R * 0.64, 0.02, 8), gold); top.rotation.y = Math.PI / 8; top.position.y = H / 2 + 0.09; head.add(top);
-  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + Math.PI / 8, e = new THREE.Mesh(new THREE.BoxGeometry(0.02, H, 0.02), gold); e.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); head.add(e); } // 八角金邊
-  for (let k = 0; k < 4; k++) { // 四面龍首
-    const a = k * Math.PI / 2, f = new THREE.Group(); f.rotation.y = a; head.add(f);
-    const plate = new THREE.Mesh(new THREE.CircleGeometry(0.11, 16), gold); plate.position.z = F + 0.004; f.add(plate);
-    for (const x of [-0.055, 0.055]) { const h = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.09, 5), gold); h.position.set(x, 0.12, F + 0.01); h.rotation.z = x > 0 ? -0.5 : 0.5; f.add(h); }
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.007, 4, 10), gold); ring.position.set(0, -0.11, F + 0.015); f.add(ring);
-  }
+  for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + Math.PI / 8, e = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.018, 0.018), gold); e.position.set(0, Math.cos(a) * 0.235, Math.sin(a) * 0.235); head.add(e); } // 八角金邊
   return g;
 }
 
@@ -118,6 +115,7 @@ export class GlbView {
   // opts：height 目標身高（公尺）、spear 是否掛武器、tint 顏色（可選）
   // weapon：'spear' 三尖兩刃刀、'staff' 黃金棍、false 不掛（模型自帶武器的不用掛）
   constructor(id, asset, { height = 1.8, weapon = false, glowSpear = false } = {}) {
+    this.trailDef = (MODELS[id] || {}).trail || null; // 模型自帶武器的殘影位置（沒有掛武器物件時用）
     this.id = id; this.isGlb = true; this.asset = asset; this.root = new THREE.Group();
     this.pivot = new THREE.Group(); this.root.add(this.pivot);
     this.model = skClone(asset.scene); this.scale = height / asset.height; this.model.scale.setScalar(this.scale);
@@ -153,8 +151,9 @@ export class GlbView {
     hand.matrixWorld.decompose(hw, hq, hs);
     // 刀在世界中垂直：local = 手骨世界旋轉的反向；縮放抵銷模型縮放
     s.quaternion.copy(hq).invert(); s.scale.setScalar(this.scale * this.asset.height / 1.8 / hs.x);
-    s.position.set(0, 0, 0); if (!wa && kind !== 'staff') s.children.forEach((c) => { c.position.y -= 0.2; }); // 刀：握在刀桿下三分之一處；棍：握中段（武器模型本身握把就在原點）
+    const go = (MODELS[this.id] || {}).gripOffset; if (go) s.position.fromArray(go); else s.position.set(0, 0, 0); if (!wa && kind !== 'staff') s.children.forEach((c) => { c.position.y -= 0.2; }); // 刀：握在刀桿下三分之一處；棍：握中段（武器模型本身握把就在原點）
     hand.add(s); this.spear = s; this.weaponKind = wa ? (MODELS[kind].kind || 'spear') : kind;
+    if (wa) { const bb = new THREE.Box3().setFromObject(wa.scene); s.userData.axis = 'y'; s.userData.lo = bb.min.y; s.userData.hi = bb.max.y; } // 武器模型都是沿 +Y：殘影固定沿長邊（扇子不會被當成橫的）
   }
   // ---- 三尖兩刃刀方向：不跟手骨轉，依動作決定刀尖方向（攻擊時朝前方＝敵人方向）----
   aimSpear(h, dt) {

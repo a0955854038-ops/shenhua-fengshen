@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { fitMaterial } from '../../../shared/render/texBudget.js';
 
 const loader = new GLTFLoader(), cache = {};
 export function loadPH(id) {
@@ -13,7 +14,7 @@ export function loadPH(id) {
         if (!o.isMesh) return; const g = o.geometry.clone().applyMatrix4(o.matrixWorld);
         for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
         if (!g.attributes.normal) g.computeVertexNormals();
-        const m = o.material; if (m.map) m.map.anisotropy = 4; if (m.transparent || m.alphaTest) { m.alphaTest = Math.max(m.alphaTest || 0, 0.4); m.transparent = false; m.side = THREE.DoubleSide; }
+        const m = o.material; fitMaterial(m, 512, 256); if (m.map) m.map.anisotropy = 4; // 手機：場景小擺設的貼圖縮小（顏色 512、法線／粗糙度 256） if (m.transparent || m.alphaTest) { m.alphaTest = Math.max(m.alphaTest || 0, 0.4); m.transparent = false; m.side = THREE.DoubleSide; }
         if (!groups.has(m)) groups.set(m, []); groups.get(m).push(g.index ? g.toNonIndexed() : g);
       });
       const parts = [...groups].map(([m, list]) => [mergeGeometries(list), m]);

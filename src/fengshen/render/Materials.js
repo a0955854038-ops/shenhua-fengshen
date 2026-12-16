@@ -2,6 +2,7 @@
 // 正式素材：Poly Haven（CC0）1K 貼圖，放在 public/assets/ph/textures/<id>/；清單在 public/assets/ph/manifest.json。
 // 還沒放素材時，自動改用瀏覽器內程序化生成的替代貼圖（同樣有法線與粗糙度），畫面不會壞掉。
 import * as THREE from 'three';
+import { fitTexture } from '../../shared/render/texBudget.js';
 import { painters } from '../world/Terrain.js';
 
 const BASE = 'assets/ph/';
@@ -53,7 +54,7 @@ export const hasPH = (id) => !!(manifest && manifest.textures && manifest.textur
 const loader = new THREE.TextureLoader(), cache = {};
 function phTex(id, map, srgb) {
   const k = id + map; if (cache[k]) return cache[k];
-  const t = loader.load(`${BASE}textures/${id}/${id}_${map}_1k.${phExt()}`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  const t = loader.load(`${BASE}textures/${id}/${id}_${map}_1k.${phExt()}`, (tt) => fitTexture(tt, 512)); // 手機：地面／牆面貼圖縮到 512 t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace; return (cache[k] = t);
 }
 // 替代貼圖：用程序化圖案產生 albedo（灰階細節）、法線（由亮度推算高度）、粗糙度
