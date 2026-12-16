@@ -37,7 +37,7 @@ export class Combat {
       mesh.visible = false; b.vel.multiplyScalar(4); b.life = P.range / (P.speed * 4); b.bolt = true;
       const from = new THREE.Vector3(hero.pos.x + dir.x * 0.8, 1.5, hero.pos.z + dir.z * 0.8), to = new THREE.Vector3(hero.pos.x + dir.x * P.range, 1.0, hero.pos.z + dir.z * P.range);
       this.fx.hd.lightning(from, to, hex(soulFx(hero).elemColor), { width: 0.22, branches: 4, life: 0.35 }); this.g.shake(0.15);
-    } else if (hd && hero.soul.id === 'yangjian') { // 楊戩：氣勁波＝打出一道掌氣，沿途揚起塵土
+    } else if (hd && ['yangjian', 'huangtianhua', 'daji'].includes(hero.soul.id)) { // 楊戩（黃天化、妲己同款）：氣勁波＝打出一道掌氣，沿途揚起塵土
       mesh.visible = false; b.qi = this.fx.hd.palmQi(0xe8f4ff); this.g.shake(0.12);
     }
     this.list.push(b);
