@@ -131,6 +131,8 @@ export class VfxHD {
       const s = v.spear; if (!s.userData.axis) { const bb = new THREE.Box3().setFromObject(s); const loc = s.worldToLocal(bb.min.clone()), loc2 = s.worldToLocal(bb.max.clone()); const size = loc2.clone().sub(loc); const ax = Math.abs(size.x) > Math.abs(size.y) ? (Math.abs(size.x) > Math.abs(size.z) ? 'x' : 'z') : (Math.abs(size.y) > Math.abs(size.z) ? 'y' : 'z'); s.userData.axis = ax; s.userData.lo = Math.min(loc[ax], loc2[ax]); s.userData.hi = Math.max(loc[ax], loc2[ax]); }
       const ax = s.userData.axis, lo = s.userData.lo, hi = s.userData.hi; _a.set(0, 0, 0); _a[ax] = lo + (hi - lo) * 0.45; _b.set(0, 0, 0); _b[ax] = hi; return [s.localToWorld(_a.clone()), s.localToWorld(_b.clone())];
     }
+    const T = v.trailDef; // 模型自帶的武器：用設定好的槍尾→槍頭，殘影從槍身中段到槍頭
+    if (T && v.bones[T.bone]) { const b = v.bones[T.bone]; _a.fromArray(T.from); _b.fromArray(T.to); const m = _a.clone().lerp(_b, 0.45); return [b.localToWorld(m), b.localToWorld(_b.clone())]; }
     const info = v.weaponBoneName && v.bones[v.weaponBoneName]; const hand = info || v.bones.mixamorigRightHand || v.bones.RightHand;
     if (!hand || !hand.parent) return null; hand.getWorldPosition(_a); hand.parent.getWorldPosition(_b); _v.subVectors(_a, _b).normalize(); return [_a.clone().addScaledVector(_v, 0.3), _a.clone().addScaledVector(_v, 1.7)];
   }
