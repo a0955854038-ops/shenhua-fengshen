@@ -1,9 +1,9 @@
-# 第 6～10 關 Boss 正式模型：載入 GLB、招式動作、第二階段換真身（孔宣→五色神雀、聞仲→騎墨麒麟、通天→紫黑劍龍＋四把飛劍）
+# 第 5 關中頭目琵琶精、第 6～10 關 Boss 正式模型：載入 GLB、招式動作、第二階段換真身（孔宣→五色神雀、聞仲→騎墨麒麟、通天→紫黑劍龍＋四把飛劍）
 import sys
 from playwright.sync_api import sync_playwright
 G = 'window.__fengshen.game'; out = sys.argv[1] if len(sys.argv) > 1 else '/tmp'; res = []
 def check(n, ok): res.append((n, bool(ok))); print(('PASS ' if ok else 'FAIL ') + n, flush=True)
-CASES = [(6, 'kongxuan', 'kongxuan_boss', 'kongxuan_s2'), (7, 'wenzhong', 'wenzhong_boss', 'wenzhong_s2'), (8, 'yunxiao', 'yunxiao_boss', None), (8, 'qiongxiao', 'qiongxiao_boss', None), (8, 'bixiao', 'bixiao_boss', None), (9, 'duobao', 'duobao_boss', None), (10, 'jinling', 'jinling_boss', None), (10, 'tongtian', 'tongtian_boss', 'tongtian_s2')]
+CASES = [(5, 'pipa', 'pipa_boss', None), (6, 'kongxuan', 'kongxuan_boss', 'kongxuan_s2'), (7, 'wenzhong', 'wenzhong_boss', 'wenzhong_s2'), (8, 'yunxiao', 'yunxiao_boss', None), (8, 'qiongxiao', 'qiongxiao_boss', None), (8, 'bixiao', 'bixiao_boss', None), (9, 'duobao', 'duobao_boss', None), (10, 'jinling', 'jinling_boss', None), (10, 'tongtian', 'tongtian_boss', 'tongtian_s2')]
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
     for st, kind, m1, m2 in CASES:

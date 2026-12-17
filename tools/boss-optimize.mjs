@@ -15,6 +15,7 @@ export const BOSS_FILES = {
   duobao_boss: ['Meshy_AI_Celestial_Pagoda_Guardian_20261212_animate.glb', '多寶道人'],
   tongtian_boss: ['Meshy_AI_Celestial_Sword_Sage_20261212_animate.glb', '通天教主'],
   tongtian_s2: ['Meshy_AI_Amethyst_Celestial_Guardian_20261212_animate.glb', '通天教主・紫黑劍龍（第二階段）'],
+  pipa_boss: ['琵琶精.glb', '玉石琵琶精（第五關中頭目；使用者上傳，抱琵琶的女子）'],
 };
 if (process.argv[1].endsWith('boss-optimize.mjs')) {
   const src = process.argv[2], out = process.argv[3]; const only = process.argv[4] ? process.argv[4].split(',') : null; fs.mkdirSync(out, { recursive: true });
