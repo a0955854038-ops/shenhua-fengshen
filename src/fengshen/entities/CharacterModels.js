@@ -19,10 +19,11 @@ export const MODELS = {
   nezha_h: { name: '凡身哪吒', weapon: 'Bone_024', trail: { bone: 'Bone_025', from: [0.2001, 0.8688, -0.0635], to: [-0.3096, -0.7413, 0.107] } }, /* trail：模型自帶的小槍在 Bone_025 座標中的槍尾→槍頭（tools/_spearaxis.mjs 算的），攻擊殘影沿著槍身 */ nezha_d: { name: '神化哪吒', weapon: 'Bone_024' }, /* 人形保留自帶的小槍；神化的槍已移除，改拿火尖槍 */ xiaotian: { name: '嘯天犬' }, huangtianhua_h: { name: '凡身黃天化', weapon: 'Bone_035' }, huangtianhua_d: { name: '神化黃天化', weapon: 'Bone_027' }, kui_boss: { name: '雷獸夔' }, leizhenzi_h: { name: '凡身雷震子', weapon: 'Bone_019' }, leizhenzi_d: { name: '神化雷震子', weapon: 'Bone_017' }, pheasant_boss: { name: '九頭雉雞精' },
   // 第 6～10 關 Boss（使用者提供 G:\神話封神Boss，Meshy 綁骨；動作由 tools/boss-anim.mjs 產生）
   kongxuan_boss: { name: '孔宣' }, kongxuan_s2: { name: '孔宣・五色神雀' }, wenzhong_boss: { name: '聞太師・聞仲' }, wenzhong_s2: { name: '聞太師・騎墨麒麟' },
+  pipa_boss: { name: '玉石琵琶精' }, // 第五關中頭目（使用者上傳 琵琶精.glb，tools/boss-anim.mjs 撥弦／舉琴動作）
   yunxiao_boss: { name: '雲霄娘娘' }, qiongxiao_boss: { name: '瓊霄娘娘' }, bixiao_boss: { name: '碧霄娘娘' }, jinling_boss: { name: '金靈聖母' }, duobao_boss: { name: '多寶道人' }, tongtian_boss: { name: '通天教主' }, tongtian_s2: { name: '通天教主・紫黑劍龍' },
   // 角色武器（使用者提供 武器.glb，tools/split-weapons.mjs 拆成六把；握把在原點、尖端朝 +Y，長度＝公尺）
   wpn_yangjian: { name: '三尖兩刃刀', kind: 'spear' }, wpn_nezha: { name: '火尖槍', kind: 'spear' }, wpn_daji: { name: '九尾狐靈扇', kind: 'fan' },
-  wpn_aobing: { name: '冰龍戟', kind: 'spear' }, wpn_leizhenzi: { name: '雷神棍', kind: 'staff' }, wpn_huangtianhua: { name: '玉金錘', kind: 'hammer' },
+  wpn_aobing: { name: '冰龍戟', kind: 'spear' }, wpn_leizhenzi: { name: '雷神棍', kind: 'staff' }, wpn_huangtianhua: { name: '玉金錘', kind: 'hammer', roll: Math.PI / 2 }, // roll：沿柄轉 90°，錘頭敲擊端朝正前方
   villager_m: { name: '村男' },
   villager_f: { name: '村女' },
 };
@@ -96,7 +97,7 @@ function buildHammer() {
   for (const y of [-0.18, 0.05, 0.3, 0.52]) M(new THREE.TorusGeometry(0.031, 0.007, 4, 12), gold, 0, y, 0).rotation.x = Math.PI / 2;
   M(new THREE.CylinderGeometry(0.045, 0.035, 0.08, 10), gold, 0, 0.66, 0); M(new THREE.CylinderGeometry(0.06, 0.04, 0.07, 8), gold, 0, 0.72, 0); // 蓮花金箍
   M(new THREE.SphereGeometry(0.05, 10, 8), jade2, 0, -0.38, 0); M(new THREE.CylinderGeometry(0.035, 0.03, 0.06, 8), gold, 0, -0.32, 0); // 柄尾玉珠
-  const head = new THREE.Group(); head.position.y = 0.95; g.add(head);
+  const head = new THREE.Group(); head.position.y = 0.97; head.rotation.z = Math.PI / 2; g.add(head); // 錘頭直立：八角面朝上（使用者指定）
   const core = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.46, 8), jade); core.rotation.z = Math.PI / 2; core.rotation.x = Math.PI / 8; head.add(core);
   for (const s of [-1, 1]) {
     const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.255, 0.255, 0.04, 8), gold); rim.rotation.z = Math.PI / 2; rim.rotation.x = Math.PI / 8; rim.position.x = s * 0.21; head.add(rim);
@@ -147,7 +148,7 @@ export class GlbView {
   attachSpear(hand, glowy, kind = 'spear') {
     this.model.updateMatrixWorld(true);
     const wa = typeof kind === 'string' && kind.startsWith('wpn_') && weaponAssets.get(kind); // 武器模型（已在 makeView 載好）
-    const s = wa ? (() => { const g = new THREE.Group(); g.add(wa.scene.clone()); return g; })() : kind === 'staff' ? buildStaff() : kind === 'hammer' ? buildHammer() : buildSpear(glowy); const hw = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3();
+    const s = wa ? (() => { const g = new THREE.Group(), m = wa.scene.clone(); m.rotation.y = MODELS[kind].roll || 0; g.add(m); return g; })() : kind === 'staff' ? buildStaff() : kind === 'hammer' ? buildHammer() : buildSpear(glowy); const hw = new THREE.Vector3(), hq = new THREE.Quaternion(), hs = new THREE.Vector3();
     hand.matrixWorld.decompose(hw, hq, hs);
     // 刀在世界中垂直：local = 手骨世界旋轉的反向；縮放抵銷模型縮放
     s.quaternion.copy(hq).invert(); s.scale.setScalar(this.scale * this.asset.height / 1.8 / hs.x);

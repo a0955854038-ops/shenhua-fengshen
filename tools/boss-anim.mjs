@@ -66,11 +66,13 @@ export async function animate(inPath, outPath, style = {}) {
   // 尾巴：往 -z 的中線鏈
   const tailRoot = kids(R).concat(spine.flatMap(kids)).find((c) => !spineSet.has(c) && Math.abs(P(c).x - cx) < 0.1 * H && P(c).z < r0.z - 0.08 * H && minY(c) > 0.1 * H);
   const tail = tailRoot ? sub(tailRoot).filter((j) => Math.abs(P(j).x - cx) < 0.15 * H) : [];
+  // style.legs：指定真正的腿（骨鏈第一節的名字）；其他被當成腿的骨鏈（長裙、飄帶）改成裙擺擺動
+  let skirtLegs = []; if (style.legs) { const keep = new Set(style.legs); for (let i = legs.length - 1; i >= 0; i--) if (!keep.has(legs[i].chain[0].getName())) { skirtLegs.push(legs[i].chain[0]); legs.splice(i, 1); } }
   let skirtExtra = []; if ((style.kind || 'biped') === 'biped' && legs.length === 1) { skirtExtra = [legs[0].chain[0]]; legs.length = 0; } // 長裙被綁成一條中間的「腿」：當成裙擺擺動
   const nLegs = legs.length, kind = style.kind || 'biped';
   // 長袍下擺（沒有腿骨的模型用下擺擺動代替步伐）
   const armSet = new Set(Object.values(arms).flat()); const legSet = new Set(legs.flatMap((l) => l.chain));
-  const skirt = [R, spine[1]].filter(Boolean).flatMap(kids).filter((c) => !spineSet.has(c) && !legSet.has(c) && !armSet.has(c) && P(c).y < r0.y + 0.02 * H && minY(c) > 0.12 * H && c !== tailRoot).concat(skirtExtra);
+  const skirt = [R, spine[1]].filter(Boolean).flatMap(kids).filter((c) => !spineSet.has(c) && !legSet.has(c) && !armSet.has(c) && P(c).y < r0.y + 0.02 * H && minY(c) > 0.12 * H && c !== tailRoot).concat(skirtExtra, skirtLegs);
   const rest = new Map(J.map((j) => [j, new THREE.Quaternion().fromArray(j.getRotation())]));
   const restT = R.getTranslation();
   const info = { kind, H: +H.toFixed(2), spine: spine.map((j) => j.getName()), head: head.getName(), legs: legs.map((l) => l.chain.map((j) => j.getName()).join('>') + (l.front ? '(前)' : '') + (l.side > 0 ? '+x' : '-x')), arms: Object.fromEntries(Object.entries(arms).map(([k, v]) => [k, v.map((j) => j.getName()).join('>')])), tail: tail.length, skirt: skirt.length };
@@ -110,6 +112,10 @@ export async function animate(inPath, outPath, style = {}) {
           for (const side of [-1, 1]) arm(side, mul(Q('x', -40 * wind - 55 * hit), Q('z', side * 10 * wind)), Q('x', -70 * wind + 60 * hit)); bendSpine('x', -10 * wind + 16 * hit);
         } else if (a === 'raise') { // 單手高舉法寶（左手）再前壓
           arm(LS, mul(Q('x', -170 * wind + 90 * hit), Q('z', LS * -10 * wind)), Q('x', -20 * wind)); arm(RS, Q('x', -30 * hit)); bendSpine('x', -10 * wind + 15 * hit);
+        } else if (a === 'strum') { // 琵琶撥弦：右手抱琴不動，左手先收到琴弦前、再往外一揮（音波）
+          arm(LS, mul(Q('y', LS * (-80 * wind + 75 * hit)), Q('x', -30 * wind - 60 * hit)), Q('x', -85 * wind + 60 * hit)); arm(RS, Q('x', -12 * wind)); bendSpine('y', LS * (-14 * wind + 20 * hit)); bendSpine('x', 8 * hit);
+        } else if (a === 'raiseR') { // 右手把法寶（琵琶）高舉過頭再往前壓
+          arm(RS, mul(Q('x', -165 * wind + 85 * hit), Q('z', RS * -12 * wind)), Q('x', -20 * wind)); arm(LS, mul(Q('x', -40 * hit), Q('z', LS * 25 * hit))); bendSpine('x', -12 * wind + 16 * hit);
         } else if (a === 'thrust') { // 劍指前刺
           arm(RS, Q('x', -60 * wind - 30 * hit), Q('x', -90 * wind + 85 * hit)); bendSpine('y', 20 * wind - 25 * hit); bendSpine('x', 18 * hit); legs.forEach((l) => add(l.chain[0], Q('x', (l.side === RS ? -28 : 14) * hit)));
         }

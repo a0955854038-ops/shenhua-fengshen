@@ -66,3 +66,4 @@
 
 - 2026-12-16：素材檔沒有更動；手機上載入時才縮小貼圖（src/shared/render/texBudget.js），原始檔不變。
 - 2026-12-16：wpn_*.glb 重新拆分（握把對齊柄的中心線）；yangjian_h.glb 手指改為握拳（tools/curl-fingers.mjs）並重新產生 Combo1～3。
+- 2026-12-18：public/models/pipa_boss.glb ← 使用者上傳 琵琶精.glb（第五關中頭目 玉石琵琶精；程序化動作、貼圖 1024 WebP）。

@@ -150,7 +150,7 @@ export const FS_BOSS = {
   },
   // 第五關中頭目：玉石琵琶精（飄浮的玉琵琶，音波攻擊）
   pipa: {
-    name: '玉石琵琶精', hp: 4900, atk: 26, def: 8, speed: 3.0, radius: 1.4, height: 3.4, aggro: 50, keep: 6, color: '#9affd8', warn: '#3affb0',
+    name: '玉石琵琶精', model: 'pipa_boss', hp: 4900, atk: 26, def: 8, speed: 3.0, radius: 1.4, height: 3.4, aggro: 50, keep: 6, color: '#9affd8', warn: '#3affb0',
     poise: 0.08, stagger: 1.3,
     phase2: { name: '十面埋伏', at: 0.5, speedMul: 1.25, windupMul: 0.8, summon: [['fox', -8, -94], ['fox', 8, -94]] },
     moves: {
@@ -586,7 +586,7 @@ export const FS_ANIM = {
     dodge: { clip: 'Walk', speed: 2.4 }, hurt: { clip: 'Hit', speed: 1.4 }, death: { clip: 'Death', speed: 1 }, transform: { clip: 'Attack', speed: 0.9 },
   },
   // 第 6～10 關 Boss（tools/boss-anim.mjs 產生的動作）：mv_<招式> 對應每個招式的動作
-  ...Object.fromEntries(['kongxuan_boss', 'kongxuan_s2', 'wenzhong_boss', 'wenzhong_s2', 'yunxiao_boss', 'qiongxiao_boss', 'bixiao_boss', 'jinling_boss', 'duobao_boss', 'tongtian_boss', 'tongtian_s2'].map((id) => [id, {
+  ...Object.fromEntries(['kongxuan_boss', 'kongxuan_s2', 'wenzhong_boss', 'wenzhong_s2', 'yunxiao_boss', 'qiongxiao_boss', 'bixiao_boss', 'jinling_boss', 'duobao_boss', 'tongtian_boss', 'tongtian_s2', 'pipa_boss'].map((id) => [id, {
     idle: { clip: 'Idle', speed: 1 }, walk: { clip: 'Walk', speed: 1 }, run: { clip: 'Run', speed: 1 }, dash: { clip: 'Run', speed: 1.6 }, attack: { clip: 'Attack', speed: 1 }, skill: { clip: 'Cast', speed: 1 },
     hurt: { clip: 'Hit', speed: 1.2 }, death: { clip: 'Death', speed: 1 }, mv_claw: { clip: 'Attack', speed: 1 }, mv_charge: { clip: 'Run', speed: 1.4 }, mv_orbs: { clip: 'Cast', speed: 1 }, mv_storm: { clip: 'Cast', speed: 0.9 }, mv_spouts: { clip: 'Attack2', speed: 1 },
   }])),
