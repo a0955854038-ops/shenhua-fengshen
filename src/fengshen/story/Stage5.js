@@ -83,7 +83,7 @@ export class Stage5 extends StoryBase {
     yield sleep(0.9);
     dj.dispose(); this.npcs = this.npcs.filter((n) => n !== dj);
     g.fx.shock(BP, 11, 0xff4a8a); g.fx.pfx.play('bigBoom', BP, { size: 2 }); g.shake(0.8);
-    const boss = this.spawnBoss(C.kind, this.bossName, BP.x, BP.z);
+    const boss = this.spawnBoss(C.kind, this.bossName, BP.x, BP.z); boss.roar(2.2); // 獸神化妲己模型：現身時仰天狐嘯（Howl）
     this.banner('FINAL BOSS　' + this.bossName, 2.6);
     yield sleep(1.4);
     yield this.say(this.bossName, '（震天的狐嘯）跪下吧——在九尾面前，神仙也不過是螻蟻！', 'r');
