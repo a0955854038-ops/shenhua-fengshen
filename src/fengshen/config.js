@@ -164,7 +164,7 @@ export const FS_BOSS = {
   },
   // 第五關最終 Boss：九尾妖狐・妲己真身（三階段）
   jiuwei: {
-    name: '九尾妖狐・妲己真身', hp: 13200, atk: 33, def: 13, speed: 4.0, radius: 2.4, height: 5.2, aggro: 60, keep: 4.6, color: '#ff4a8a', warn: '#ff2a5a',
+    name: '九尾妖狐・妲己真身', model: 'daji_s', hp: 13200, atk: 33, def: 13, speed: 4.0, radius: 2.4, height: 5.2, aggro: 60, keep: 4.6, color: '#ff4a8a', warn: '#ff2a5a',
     poise: 0.055, stagger: 1.3,
     phase2: { name: '九尾怒焰', at: 0.6, speedMul: 1.25, windupMul: 0.85, summon: [['fox', -10, -146], ['fox', 10, -146], ['foxElite', 0, -140]] },
     phase3: { name: '九尾天狐・狂', at: 0.25, speedMul: 1.45, windupMul: 0.7, summon: [['foxElite', -9, -144], ['foxElite', 9, -144], ['ghostElite', 0, -136]] },
@@ -592,7 +592,7 @@ export const FS_ANIM = {
   }])),
   // 獸神化獸形：施法 Cast、甩尾 TailWhip、變身吼叫 Howl
   yangjian_s: { ...BEAST_ANIM, ...COMBO_ANIM }, nezha_s: BEAST_ANIM, aobing_s: { hover: true, idle: { clip: 'Idle', speed: 1 }, walk: { clip: 'Idle', speed: 1 }, run: { clip: 'Idle', speed: 1 }, dash: { clip: 'Idle', speed: 1 }, dodge: { clip: 'Idle', speed: 1 }, jump: { clip: 'Idle', speed: 1 }, /* 使用者要求：移動時只播待機動作，不左右擺動 */ attack: { clip: 'Fly', speed: 1.7 }, hurt: { clip: 'Fly', speed: 1.5 }, skill: { clip: 'Fly', speed: 1.5 }, spin: { clip: 'TailWhip', speed: 1.3 }, transform: { clip: 'Fly', speed: 1.2 } }, // 獸神化敖丙：飛龍，除了甩尾以外全部用 Fly（Attack／Hit／Cast／Howl 都是四腳著地的姿勢，不用）
-  huangtianhua_s: BEAST_ANIM, daji_s: BEAST_ANIM, // （修正：這行原本接在上面註解後面，被當成註解而沒生效）
+  huangtianhua_s: BEAST_ANIM, daji_s: { ...BEAST_ANIM, mv_claw: { clip: 'Attack', speed: 1.1 }, mv_orbs: { clip: 'Cast', speed: 1.2 }, mv_storm: { clip: 'TailWhip', speed: 1 }, mv_spouts: { clip: 'Howl', speed: 1.3 }, mv_charge: { clip: 'Run', speed: 1.5 } }, /* 第五關 Boss 九尾妖狐也用 daji_s：mv_<招式> 只給 Boss 用 */ // （修正：這行原本接在上面註解後面，被當成註解而沒生效）
   leizhenzi_s: { hover: true, idle: { clip: 'Fly', speed: 1 }, walk: { clip: 'Fly', speed: 1 }, run: { clip: 'Fly', speed: 1 }, dash: { clip: 'Fly', speed: 1 }, dodge: { clip: 'Fly', speed: 1 }, jump: { clip: 'Fly', speed: 1 }, /* 使用者要求：移動時也只播飛行待機動作，不走路、不擺動 */ skill: { clip: 'Thunder', speed: 1.4 }, spin: { clip: 'Attack', speed: 1.3 }, transform: { clip: 'Thunder', speed: 1 } }, // 獸神化雷震子：一直飛
   yangjian_h: { ...COMBO_ANIM }, yangjian_d: { ...COMBO_ANIM }, daji_h: {}, daji_d: {}, nezha_h: {}, nezha_d: { ring: { clip: 'RingThrow', speed: 1.3 } }, xiaotian: {}, kui_boss: {}, pheasant_boss: {}, huangtianhua_h: {}, huangtianhua_d: {}, leizhenzi_h: { jump: { clip: 'Fly', speed: 1.2 } }, leizhenzi_d: { jump: { clip: 'Fly', speed: 1.2 } }, aobing_h: {}, aobing_d: { jump: { clip: 'Fly', speed: 1.2 } }, // 雷震子跳躍用雷翼飛行
 };
