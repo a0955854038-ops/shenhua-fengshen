@@ -46,6 +46,7 @@ const STAGES = {
   stage10: { name: '第十關・封神台', loadWorld: () => import('./world/FengshenAltar.js').then((m) => m.FengshenAltar), loadStory: () => import('./story/Stage10.js').then((m) => m.Stage10), cfg: FS_STAGE10, req: 'stage9', clear: '通天教主敗北，三百六十五位正神各歸其位，封神大劫終結。——《神話封神》第二部 完' },
 };
 import { BGM_CONFIG } from './audio/Bgm.js';
+import { Analytics } from './net/Analytics.js';
 
 // ---- 手機除錯面板：攔截錯誤訊息，畫面沒有東西時自動顯示（點右上 FPS 也可開關）----
 const DIAG = { errors: [] };
@@ -78,6 +79,7 @@ class FsGame {
     this.combat = new Combat(this.scene, this.fx, this);
     this.artPanel = new ArtPanel(this); // F9：美術參數調整、慢速戰鬥測試
     this.coop = new Coop(this); // 四人連線
+    this.stats = new Analytics(); // 匿名遊玩統計（在線人數、遊玩時間、每關停留）→ 後台 /stats.html
     const Q = new URLSearchParams(location.search);
     this.mode = Q.get('mode') === 'sandbox' ? 'sandbox' : 'select'; this.story = null;
     const ok = (id) => PLAYABLE.includes(id) && this.isUnlocked(id);
@@ -191,6 +193,7 @@ class FsGame {
   }
 
   async resetScene() {
+    if (this.mode === 'story') this.stats.stageStart(this.stageId, this.soul.id, this.coop.active); // 統計：進關（重新挑戰也算一次）
     if (this.story) { this.story.dispose(); this.story = null; }
     const tok = this._resetTok = (this._resetTok || 0) + 1, mode = this.mode;
     await this.useWorld(this.mode === 'sandbox' ? 'stage1' : this.stageId);
@@ -317,6 +320,7 @@ class FsGame {
     this.useWorld(id).then(() => { if (this.stageId !== id || this.mode !== 'select') return; this.spawnEnemies(); this.combat.clear(); this.hero.spawn.copy(this.world.spawn); this.hero.reset(); this.hero.yaw = 0; this.cam.target.copy(this.world.spawn); });
   }
   onStageClear(key) {
+    this.stats.stageEnd('clear');
     { const R = FS_RULES.gain, n = Math.round((R.clear || 0) + (R.clearPerStage || 0) * (this.stageNo() - 1)); if (n) ShenHun.add(n); $('scSoul').textContent = `神魂 +${n}　（共 ${ShenHun.value}・回魂丹 ×${ShenHun.pills}）`; this.flashSouls(); }
     const S = STAGES[key]; $('scTitle').textContent = S.name.split('・')[0] + ' 完成！'; $('scDesc').textContent = S.clear;
     const nx = S.next && STAGES[S.next]; $('scNext').style.display = nx ? '' : 'none'; if (nx) $('scNext').textContent = '下一關：' + nx.name.split('・')[1];
@@ -337,9 +341,10 @@ class FsGame {
     if (!SOULS[id] || id === this.soul.id || !this.isUnlocked(id)) return;
     this.hero.dispose(); this.soul = SOULS[id]; this.hero = new Hero(this.scene, this.world.spawn, this.soul); this.hero.tf.awakened = this.isAwakened(this.soul.id); this.hero.yaw = 0; this.hero.hidden = true; this.hero.obj.visible = false;
     this.applyHeroModels(); this.refreshSkillNames(); this.markSelected();
-    this.settings.lastSoul = id; saveSettings(this.settings);
+    this.settings.lastSoul = id; saveSettings(this.settings); this.stats.setSoul(id);
   }
   openSelect() {
+    this.stats.stageEnd('leave'); // 統計：沒過關就回選單＝中途離開（已過關／失敗的那筆已經結束，不會重複）
     if (this.story) { this.story.dispose(); this.story = null; }
     this.mode = 'select'; this.setPaused(false); this.clearGameOver(); this.spawnEnemies(); this.combat.clear(); this.hero.reset(); this.hero.yaw = 0; this.restoreCam();
     this.useWorld(this.stageId).then(() => { if (this.mode !== 'select') return; this.spawnEnemies(); this.hero.spawn.copy(this.world.spawn); this.hero.reset(); this.cam.target.copy(this.world.spawn); });
@@ -421,13 +426,13 @@ class FsGame {
     else this.banner(`神魂不足（${sup ? '獸神化' : '神化'}需要 ${tf.cost(sup)}）`, 1.4);
   }
   onHeroDead() {
-    this.lock = null; const c = ShenHun.deathCost, inStory = this.mode === 'story';
+    this.lock = null; const c = ShenHun.deathCost, inStory = this.mode === 'story'; if (inStory) this.stats.death();
     if (!inStory) { $('deadMsg').textContent = '3 秒後重生'; $('dead').style.display = 'flex'; return; }
     if (ShenHun.value >= c || this.coop.active) { // 連線中不會整隊陣亡：神魂不夠就扣到 0
       ShenHun.add(-c); this.showSoulCost(c); $('deadMsg').textContent = `失去 ${c} 神魂（回魂丹 -1，剩 ${ShenHun.pills}）\n3 秒後回魂重生`; $('dead').style.display = 'flex'; return;
     }
     // 神魂耗盡：真正陣亡
-    this.gameOver = true; ShenHun.set(0);
+    this.gameOver = true; ShenHun.set(0); this.stats.stageEnd('fail');
     const back = Math.max(this.stageSouls || 0, FS_RULES.retryMin || 0);
     $('goMsg').textContent = `神魂已用盡，無法再回魂。\n重新挑戰會回到進入本關時的神魂（${back}）。`;
     setTimeout(() => { if (this.gameOver) { $('gameOver').style.display = 'flex'; if (document.pointerLockElement) document.exitPointerLock(); } }, 1200);
