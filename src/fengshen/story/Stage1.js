@@ -69,6 +69,7 @@ export class Stage1 extends StoryBase {
     man.faceTo = wom.faceTo = null;
     man.walkTo(-9, 47, 2.2, 'Walking', (n) => n.dispose()); wom.walkTo(-10, 46, 2.0, 'Walking_Woman', (n) => n.dispose());
     this.setCutscene(false); this.freeze = false; g.cam.yaw = 0;
+    this.tutTfReady = true; // 救完村民、恢復操作：跳出神化教學（main.js updateTutorial）
     for (let i = 0; i < FS_STAGE1.areas.length; i++) yield* this.runArea(i);
     this.phase = 'travel'; h.spawn.copy(CHECKPOINT_BOSS);
     this.setObjective('前往後山天壇'); this.showBeacon(true);
