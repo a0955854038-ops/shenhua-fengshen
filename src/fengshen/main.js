@@ -202,7 +202,7 @@ class FsGame {
     if (this.mode === 'story') await this.loadStage(this.stageId);
     if (tok !== this._resetTok) return;
     if (this.food) { this.food.dispose(); this.food = null; } // 補血食物：依關卡設定擺放
-    if (this.mode === 'story') { const C = STAGES[this.stageId].cfg; this.food = new FoodField(this.scene, (C && C.food) || [], { dropRate: C && C.foodDrop != null ? C.foodDrop : 1 }); } /* 每一關的敵人都會隨機掉食物，機率看敵人強弱（見 Food.js maybeDrop） */
+    if (this.mode === 'story') { const C = STAGES[this.stageId].cfg; this.food = new FoodField(this.scene, (C && C.food) || [], { dropRate: (C && C.foodDrop) || 0 }); } /* 食物只擺在關卡角落，敵人不掉（要開掉落就在關卡設定加 foodDrop 倍率） */
     this.spawnEnemies(); this.combat.clear(); this.hero.spawn.copy(this.world.spawn); this.hero.reset(); this.hero.tf.count = 0; if (this.beast) this.beast.reset(); this.loadBeastView(this.hero); this.hero.tf.awakened = this.isAwakened(this.soul.id); this.refreshSkillNames(); this.lock = null; this.cam.target.copy(this.world.spawn); this.cam.yaw = 0; this.setPaused(false);
     this.restoreCam();
     $('scRetry').style.display = ''; this.clearGameOver(); if (this.mode === 'story') this.stageSouls = ShenHun.value; // 進關時的神魂（神魂耗盡重新挑戰時還原）
