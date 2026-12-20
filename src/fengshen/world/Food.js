@@ -77,21 +77,38 @@ function makeDrum() {
   return g;
 }
 
+// 每種食物的模型只建一次，之後都用 clone（共用幾何和材質）——吃掉／掉落時不會再建材質、不會重新編譯 shader
+const PROTO = {};
+function proto(type) {
+  const T = FOOD_TYPES[type]; if (!T) return null;
+  if (!PROTO[type]) {
+    const g = new THREE.Group(), m = T.make(); m.position.y = 0.6; g.add(m);
+    // 腳下的光圈：不用 PointLight（場景燈數一變，全部材質都要重新編譯，吃到食物時就會卡一下）
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.6, 32), new THREE.MeshBasicMaterial({ color: T.ring, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; g.add(ring);
+    const glow = new THREE.Mesh(new THREE.CircleGeometry(0.75, 24), new THREE.MeshBasicMaterial({ color: T.ring, transparent: true, opacity: 0.18, depthWrite: false, blending: THREE.AdditiveBlending }));
+    glow.rotation.x = -Math.PI / 2; glow.position.y = 0.03; g.add(glow);
+    PROTO[type] = g;
+  }
+  return PROTO[type];
+}
+
 export class FoodField {
   constructor(scene, list = [], { dropRate = 0 } = {}) {
     this.scene = scene; this.items = []; this.dropRate = dropRate; this.t = 0;
     for (const [type, x, z] of list) this.add(type, x, z);
+    // 預熱：三種食物各放一個在地底下（看不到、不會畫），讓載入關卡時就把材質編譯好，敵人第一次掉落時不卡
+    this.warm = new THREE.Group(); this.warm.position.y = -500;
+    for (const type of Object.keys(FOOD_TYPES)) this.warm.add(proto(type).clone());
+    scene.add(this.warm);
   }
   add(type, x, z) {
-    const T = FOOD_TYPES[type]; if (!T) return null;
-    const root = new THREE.Group(); root.position.set(x, 0, z); const m = T.make(); m.position.y = 0.6; root.add(m);
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.6, 32), new THREE.MeshBasicMaterial({ color: T.ring, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending }));
-    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; root.add(ring);
-    const glow = new THREE.PointLight(T.ring, 0.8, 3.5); glow.position.y = 0.8; root.add(glow);
+    const P = proto(type); if (!P) return null; const T = FOOD_TYPES[type];
+    const root = P.clone(); root.position.set(x, 0, z); const m = root.children[0], ring = root.children[1];
     this.scene.add(root);
     const it = { type, T, pos: root.position, root, mesh: m, ring, phase: Math.random() * 6, alive: true }; this.items.push(it); return it;
   }
-  // 妖獸倒下時有機率掉包子（Boss 不掉）
+  // 敵人倒下時有機率掉食物（Boss 不掉）
   maybeDrop(e) {
     // 敵人隨機掉食物：越強的敵人越容易掉、掉的越好。一般小妖幾乎不掉；頭目、精英才比較常掉。
     if (!(this.dropRate > 0) || e.isBoss || e.type === 'stele') return;
@@ -106,14 +123,15 @@ export class FoodField {
     for (const it of this.items) {
       if (!it.alive) continue;
       it.mesh.position.y = 0.6 + Math.sin(this.t * 2.2 + it.phase) * 0.08; it.mesh.rotation.y += dt * 1.2;
-      it.ring.material.opacity = 0.3 + 0.2 * Math.sin(this.t * 3 + it.phase);
+      it.ring.scale.setScalar(1 + 0.12 * Math.sin(this.t * 3 + it.phase)); // 光圈一縮一放（材質共用，所以改用縮放不用透明度）
       if (!hero || !hero.alive || hero.hp >= hero.hpMax) continue; // 滿血不吃
       if (Math.hypot(it.pos.x - hero.pos.x, it.pos.z - hero.pos.z) > PICK_R) continue;
       const heal = Math.max(1, Math.round(hero.hpMax * it.T.heal)), got = Math.min(heal, hero.hpMax - hero.hp);
       hero.hp = Math.min(hero.hpMax, hero.hp + heal); this.remove(it);
-      if (game) { game.fx.number(hero.pos, `${it.T.name} +${got}`, 'heal'); game.fx.sound('pickup'); game.fx.vfx && game.fx.vfx.dust && game.fx.vfx.dust(it.pos); if (game.onFoodEaten) game.onFoodEaten(it); }
+      if (game) { game.fx.number(hero.pos, `${it.T.name} +${got}`, 'heal'); game.fx.sound('pickup'); if (game.onFoodEaten) game.onFoodEaten(it); }
     }
+    if (this.items.length > 40) this.items = this.items.filter((i) => i.alive);
   }
-  remove(it) { it.alive = false; this.scene.remove(it.root); it.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
-  dispose() { for (const it of this.items) if (it.alive) this.remove(it); this.items = []; }
+  remove(it) { it.alive = false; this.scene.remove(it.root); } // 幾何和材質是共用的，不 dispose
+  dispose() { for (const it of this.items) if (it.alive) this.remove(it); this.items = []; if (this.warm) { this.scene.remove(this.warm); this.warm = null; } }
 }
