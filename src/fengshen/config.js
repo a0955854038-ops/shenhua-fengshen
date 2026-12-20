@@ -302,8 +302,8 @@ export const FS_BOSS = {
 // areas：依序推進的區域，每區有結界（barrierZ，清空前無法往北）、區域範圍 zone [北界 z, 南界 z]、
 //        waves：at 'enter' 進入區域時出現的伏兵；at 'clear' 區域清空後再出現的增援（精英）。
 export const FS_STAGE1 = {
-  // 補血食物（world/Food.js）：[種類, x, z]，藏在各區角落；共 5 個（關卡越難越多，5～10 個），其中 2 個在 Boss 場地。包子 30%、烤雞腿 45%、仙桃 60%
-  food: [['bun', -24, 49], ['drum', -24, -26], ['drum', -32, -77], ['peach', -7, -126], ['drum', 8, -127]],
+  // 補血食物（world/Food.js）：[種類, x, z]；共 5 個（關卡越難越多，5～10 個），集中在關卡前段、補得比較多（新手關比較難撐，多放雞腿和仙桃），其中 2 個在 Boss 場地進場那側。包子 30%、烤雞腿 45%、仙桃 60%
+  food: [['bun', -2, 32], ['drum', 4, 2], ['peach', -4, -26], ['peach', -6, -134], ['peach', 6, -134]],
   roamers: FS_SPAWNS.slice(0, FS_SPAWNS.length - 6),
   areas: [
     { id: 'village', name: '村落', objective: '清除村中妖獸', zone: [-15, 52], barrierZ: -15, respawn: [0, 50],
@@ -332,8 +332,8 @@ export const FS_STAGE1_SPAWNS = FS_STAGE1.roamers;
 
 // 第二關「東海龍威」（陳塘關・東海之濱）：城內出發 → 市集 → 沙灘 → 海上棧道 → 海上祭台 Boss 敖丙
 export const FS_STAGE2 = {
-  // 補血食物（world/Food.js）：[種類, x, z]，藏在各區角落；共 5 個（關卡越難越多，5～10 個），其中 2 個在 Boss 場地。包子 30%、烤雞腿 45%、仙桃 60%
-  food: [['bun', -6, 37], ['drum', -24, -4], ['drum', -1, -62], ['peach', -10, -138], ['drum', 11, -139]],
+  // 補血食物（world/Food.js）：[種類, x, z]；共 5 個（關卡越難越多，5～10 個），集中在關卡前段、補得比較多（新手關比較難撐，多放雞腿和仙桃），其中 2 個在 Boss 場地進場那側。包子 30%、烤雞腿 45%、仙桃 60%
+  food: [['bun', -4, 35], ['drum', 1, 11], ['peach', -4, -9], ['peach', -6, -144], ['peach', 6, -144]],
   roamers: [['shrimp', -5, 34], ['shrimp', 6, 28], ['shrimp', -7, 20], ['jelly', 0, 14], ['shrimp', 7, 8], ['crab', -14, -14], ['shrimp', 12, -20], ['jelly', -6, -30], ['shrimp', 18, -36], ['crab', 10, -46], ['shrimp', -20, -44], ['jelly', 0, -80], ['shrimp', 0, -96], ['shrimp', 0, -110]],
   areas: [
     { id: 'market', name: '陳塘關市集', objective: '擊退上岸的蝦兵', zone: [0, 45], barrierZ: 0, respawn: [0, 52],
@@ -361,8 +361,8 @@ export const FS_STAGE2 = {
 };
 // 第三關「燕山雷鳴」（燕山・雷雨）：山腳荒村 → 松林古道 → 雷鳴峽谷 → 石階 → 山頂雷壇 Boss 雷獸夔
 export const FS_STAGE3 = {
-  // 補血食物（world/Food.js）：[種類, x, z]，藏在各區角落；共 6 個（關卡越難越多，5～10 個），其中 2 個在 Boss 場地。包子 30%、烤雞腿 45%、仙桃 60%
-  food: [['bun', -22, 48], ['bun', -14, -14], ['drum', -9, -60], ['drum', 9, -114], ['peach', -10, -140], ['drum', 11, -141]],
+  // 補血食物（world/Food.js）：[種類, x, z]；共 6 個（關卡越難越多，5～10 個），集中在關卡前段、補得比較多（新手關比較難撐，多放雞腿和仙桃），其中 2 個在 Boss 場地進場那側。包子 30%、烤雞腿 45%、仙桃 60%
+  food: [['bun', -4, 33], ['drum', 4, 6], ['drum', -4, -17], ['peach', 3, -33], ['peach', -6, -146], ['peach', 6, -146]],
   roamers: [['wolf', -6, 30], ['wolf', 6, 26], ['thunderSpirit', 0, 18], ['wolf', -8, 6], ['wolf', 10, -4], ['rockGolem', 0, -16], ['thunderSpirit', -10, -28], ['wolf', 8, -36], ['wolf', -6, -60], ['thunderSpirit', 6, -70], ['rockGolem', 0, -84], ['wolf', 4, -104], ['wolf', -4, -110]],
   areas: [
     { id: 'ruins', name: '山腳荒村', objective: '擊退雷狼群', zone: [-10, 52], barrierZ: -10, respawn: [0, 52],
@@ -418,8 +418,8 @@ export const FS_FX = {
 // 第四關「軒轅墳・妖穴」（夜・濃霧）：荒墳林 → 封印碑林（摧毀三座鎮妖碑，碑在殭屍會不斷爬出）→ 墓道 → 墳前祭壇 Boss 九頭雉雞精
 // 區域 type：'destroy'＝摧毀 steles；rise＝每隔 every 秒從 GRAVES 爬出 pool 裡的妖（同時最多 max 隻）
 export const FS_STAGE4 = {
-  // 補血食物（world/Food.js）：[種類, x, z]，藏在各區角落；共 6 個（關卡越難越多，5～10 個），其中 2 個在 Boss 場地。包子 30%、烤雞腿 45%、仙桃 60%
-  food: [['bun', -22, 47], ['bun', -21, -12], ['drum', -8, -72], ['peach', 8, -116], ['peach', -10, -138], ['drum', 11, -139]],
+  // 補血食物（world/Food.js）：[種類, x, z]；共 6 個（關卡越難越多，5～10 個），沿主路兩側（走過去一定看得到），其中 2 個在 Boss 場地進場那側。包子 30%、烤雞腿 45%、仙桃 60%
+  food: [['bun', -4, 23], ['bun', 4, -35], ['drum', -4, -81], ['peach', 4, -101], ['peach', -6, -144], ['drum', 6, -144]],
   roamers: [['jiangshi', -5, 36], ['jiangshi', 6, 30], ['ghost', 0, 22], ['skeleton', -7, 12], ['skeleton', 8, 6], ['jiangshi', 0, -12], ['ghost', -10, -30], ['skeleton', 8, -40], ['skeleton', -5, -70], ['ghost', 6, -80], ['jiangshi', 0, -92], ['skeleton', 4, -104], ['skeleton', -4, -110]],
   areas: [
     { id: 'graves', name: '荒墳林', objective: '擊退爬出墳墓的殭屍', zone: [-8, 52], barrierZ: -8, respawn: [0, 52],
@@ -448,8 +448,8 @@ export const FS_STAGE4 = {
 // 第五關「朝歌・摘星樓」（最終章，烽火夜）：朝歌大街 → 午門廣場（守門 90 秒）→ 九間殿前（中頭目 玉石琵琶精）→ 摘星樓高台 最終 Boss 九尾妖狐・妲己真身（三階段）
 // 區域 type：'survive'＝撐過 duration 秒（每 every 秒從 gates 出兵，pool 隨機），之後清掉殘兵；'miniboss'＝清完伏兵後中頭目登場
 export const FS_STAGE5 = {
-  // 補血食物（world/Food.js）：[種類, x, z]，藏在各區角落；共 7 個（關卡越難越多，5～10 個），其中 3 個在 Boss 場地。包子 30%、烤雞腿 45%、仙桃 60%
-  food: [['bun', -3, 49], ['bun', -22, -4], ['drum', -22, -65], ['peach', 20, -114], ['peach', -10, -138], ['drum', 11, -139], ['bun', 9, -163]],
+  // 補血食物（world/Food.js）：[種類, x, z]；共 7 個（關卡越難越多，5～10 個），沿主路兩側（走過去一定看得到），其中 3 個在 Boss 場地進場那側。包子 30%、烤雞腿 45%、仙桃 60%
+  food: [['bun', -4, 26], ['bun', 4, -28], ['drum', -4, -80], ['peach', 4, -99], ['peach', -6, -144], ['drum', 6, -144], ['bun', -9, -152]],
   roamers: [['soldier', -4, 42], ['soldier', 4, 38], ['archer', -6, 28], ['fox', 3, 20], ['soldier', -3, 12], ['archer', 6, 6], ['fox', 0, -80], ['soldier', -6, -90], ['soldier', 6, -104]],
   areas: [
     { id: 'street', name: '朝歌大街', objective: '擊退街上的商軍與妖狐', zone: [0, 52], barrierZ: 0, respawn: [0, 54],
@@ -477,8 +477,8 @@ export const FS_STAGE5 = {
 // ===== 第二部「封神大劫」：區域可加 hazard（區域內隨機落雷／水柱／劍雨，地面預警圈後爆發）=====
 // 第六關「金雞嶺・孔宣」：嶺下營寨 → 糧草營（燒毀 3 輛糧草車，帳篷不斷出兵）→ 嶺上關隘 → 嶺頂 Boss 孔宣（五色神光：要繞背攻擊）
 export const FS_STAGE6 = {
-  // 補血食物（world/Food.js）：[種類, x, z]，藏在各區角落；共 7 個（關卡越難越多，5～10 個），其中 3 個在 Boss 場地。包子 30%、烤雞腿 45%、仙桃 60%
-  food: [['bun', -20, 35], ['bun', -21, -15], ['drum', -13, -66], ['peach', 13, -116], ['peach', -10, -138], ['drum', 11, -139], ['bun', 9, -163]],
+  // 補血食物（world/Food.js）：[種類, x, z]；共 7 個（關卡越難越多，5～10 個），沿主路兩側（走過去一定看得到），其中 3 個在 Boss 場地進場那側。包子 30%、烤雞腿 45%、仙桃 60%
+  food: [['bun', -4, 22], ['bun', 4, -35], ['drum', -4, -81], ['peach', 4, -101], ['peach', -6, -144], ['drum', 6, -144], ['bun', -9, -152]],
   roamers: [['soldier', -5, 36], ['archer', 6, 30], ['soldier', 0, 20], ['peacockSpirit', -8, 8], ['soldier', 8, 4], ['archer', -6, -20], ['soldier', 6, -36], ['ironGuard', 0, -84], ['soldier', -4, -100], ['archer', 4, -108]],
   areas: [
     { id: 'camp', name: '嶺下營寨', objective: '攻破營寨', zone: [-8, 52], barrierZ: -8, respawn: [0, 52],
@@ -502,8 +502,8 @@ export const FS_STAGE6 = {
 };
 // 第七關「十絕陣・聞太師」：天絕陣（落雷）→ 地烈陣（陣眼）→ 紅水陣（水柱）→ 陣心 Boss 聞仲（場上 4 座陣眼護體）
 export const FS_STAGE7 = {
-  // 補血食物（world/Food.js）：[種類, x, z]，藏在各區角落；共 8 個（關卡越難越多，5～10 個），其中 3 個在 Boss 場地。包子 30%、烤雞腿 45%、仙桃 60%
-  food: [['bun', -20, 49], ['bun', -16, -12], ['drum', 16, -58], ['drum', -13, -66], ['peach', 13, -116], ['peach', -10, -140], ['drum', 9, -139], ['bun', 10, -164]],
+  // 補血食物（world/Food.js）：[種類, x, z]；共 8 個（關卡越難越多，5～10 個），沿主路兩側（走過去一定看得到），其中 3 個在 Boss 場地進場那側。包子 30%、烤雞腿 45%、仙桃 60%
+  food: [['bun', -4, 22], ['bun', 4, -26], ['drum', -4, -44], ['drum', 4, -81], ['peach', -4, -101], ['peach', -6, -146], ['drum', 6, -146], ['bun', -9, -154]],
   roamers: [['taoist', -5, 34], ['taoistMage', 6, 28], ['taoist', 0, 16], ['thunderSpirit', -8, 4], ['taoist', 8, -18], ['taoistMage', -6, -30], ['formationGolem', 0, -84], ['taoist', -4, -100], ['taoistMage', 4, -106]],
   areas: [
     { id: 'tianjue', name: '天絕陣', objective: '破天絕陣', zone: [-8, 52], barrierZ: -8, respawn: [0, 52], hazard: { every: 2.2, radius: 2.0, atk: 22, delay: 1.0, kind: 'bolt' },
@@ -527,8 +527,8 @@ export const FS_STAGE7 = {
 };
 // 第八關「九曲黃河陣・三霄娘娘」：黃河渡口 → 黃沙古道（守住 90 秒，沙暴中出兵）→ 九曲燈陣（熄滅 4 座燈台）→ 陣中 Boss 三霄（三位同時）
 export const FS_STAGE8 = {
-  // 補血食物（world/Food.js）：[種類, x, z]，藏在各區角落；共 9 個（關卡越難越多，5～10 個），其中 4 個在 Boss 場地。包子 30%、烤雞腿 45%、仙桃 60%
-  food: [['bun', -17, 42], ['bun', -16, -12], ['drum', 16, -58], ['drum', -13, -70], ['peach', 13, -116], ['peach', -10, -138], ['drum', 11, -139], ['bun', 9, -163], ['peach', -10, -162]],
+  // 補血食物（world/Food.js）：[種類, x, z]；共 9 個（關卡越難越多，5～10 個），沿主路兩側（走過去一定看得到），其中 4 個在 Boss 場地進場那側。包子 30%、烤雞腿 45%、仙桃 60%
+  food: [['bun', -4, 22], ['bun', 4, -26], ['drum', -4, -44], ['drum', 3, -80], ['peach', -2, -101], ['peach', -6, -144], ['drum', 6, -144], ['bun', -9, -152], ['peach', 9, -152]],
   roamers: [['riverCrab', -6, 34], ['taoist', 6, 28], ['fairyMaid', 0, 18], ['taoist', -8, 6], ['sandGolem', 8, -20], ['fairyMaid', -6, -34], ['taoist', 0, -84], ['fairyMaid', 4, -104]],
   areas: [
     { id: 'ferry', name: '黃河渡口', objective: '擊退渡口的妖兵', zone: [-8, 52], barrierZ: -8, respawn: [0, 52], hazard: { every: 3, radius: 2.2, atk: 20, delay: 1.1, kind: 'geyser' },
@@ -547,8 +547,8 @@ export const FS_STAGE8 = {
 };
 // 第九關「誅仙陣」：誅仙門（劍雨）→ 戮仙門（中頭目 多寶道人）→ 陷仙門（擊碎劍陣陣眼）→ 陣心 Boss 誅仙四劍（四劍同時，各守一方）
 export const FS_STAGE9 = {
-  // 補血食物（world/Food.js）：[種類, x, z]，藏在各區角落；共 9 個（關卡越難越多，5～10 個），其中 4 個在 Boss 場地。包子 30%、烤雞腿 45%、仙桃 60%
-  food: [['bun', -20, 49], ['bun', -22, -12], ['drum', 22, -58], ['drum', -13, -70], ['peach', 13, -116], ['peach', -14, -145], ['drum', 14, -145], ['bun', 7, -166], ['peach', -14, -159]],
+  // 補血食物（world/Food.js）：[種類, x, z]；共 9 個（關卡越難越多，5～10 個），沿主路兩側（走過去一定看得到），其中 4 個在 Boss 場地進場那側。包子 30%、烤雞腿 45%、仙桃 60%
+  food: [['bun', -4, 22], ['bun', 4, -26], ['drum', -4, -44], ['drum', 4, -81], ['peach', -4, -101], ['peach', -6, -146], ['drum', 6, -146], ['bun', -9, -154], ['peach', 9, -154]],
   roamers: [['swordSpirit', -5, 34], ['taoist', 6, 28], ['swordSpirit', 0, 16], ['taoistMage', -8, 4], ['swordSpirit', 8, -18], ['taoist', 0, -84], ['swordSpirit', -4, -100]],
   areas: [
     { id: 'zhumen', name: '誅仙門', objective: '穿過劍雨', zone: [-8, 52], barrierZ: -8, respawn: [0, 52], hazard: { every: 1.8, radius: 1.8, atk: 22, delay: 1.0, kind: 'sword' },
@@ -567,8 +567,8 @@ export const FS_STAGE9 = {
 };
 // 第十關「封神台・通天教主」（第二部最終章）：南天門 → 雲海天橋（守住 105 秒）→ 封神台前（中頭目 金靈聖母）→ 封神台頂 最終 Boss 通天教主（三階段）
 export const FS_STAGE10 = {
-  // 補血食物（world/Food.js）：[種類, x, z]，藏在各區角落；共 10 個（關卡越難越多，5～10 個），其中 4 個在 Boss 場地。包子 30%、烤雞腿 45%、仙桃 60%
-  food: [['bun', -20, 41], ['bun', 20, 0], ['bun', -16, -16], ['drum', 16, -58], ['drum', -13, -66], ['peach', 13, -116], ['peach', -10, -138], ['drum', 11, -139], ['bun', 9, -163], ['peach', -10, -162]],
+  // 補血食物（world/Food.js）：[種類, x, z]；共 10 個（關卡越難越多，5～10 個），沿主路兩側（走過去一定看得到），其中 4 個在 Boss 場地進場那側。包子 30%、烤雞腿 45%、仙桃 60%
+  food: [['bun', -4, 32], ['bun', 4, 12], ['bun', -4, -26], ['drum', 4, -44], ['drum', -4, -81], ['peach', 4, -101], ['peach', -6, -144], ['drum', 6, -144], ['bun', -9, -152], ['peach', 9, -152]],
   roamers: [['taoistElite', 0, 30], ['swordSpirit', -6, 20], ['swordSpirit', 6, 20], ['taoistMage', -8, 6], ['heavenGolem', 0, -20], ['taoist', -6, -84], ['taoist', 6, -100]],
   areas: [
     { id: 'nantian', name: '南天門', objective: '奪回南天門', zone: [-8, 52], barrierZ: -8, respawn: [0, 52],
