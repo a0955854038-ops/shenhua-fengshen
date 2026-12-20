@@ -164,6 +164,7 @@ export const FS_BOSS = {
   },
   // 第五關最終 Boss：九尾妖狐・妲己真身（三階段）
   jiuwei: {
+    /* 模型＝獸神化妲己（E:\神話封神\動作模型\獸神化妲己_anim.glb → daji_s.glb，和玩家獸形共用） */
     name: '九尾妖狐・妲己真身', model: 'daji_s', hp: 13200, atk: 33, def: 13, speed: 4.0, radius: 2.4, height: 5.2, aggro: 60, keep: 4.6, color: '#ff4a8a', warn: '#ff2a5a',
     poise: 0.055, stagger: 1.3,
     phase2: { name: '九尾怒焰', at: 0.6, speedMul: 1.25, windupMul: 0.85, summon: [['fox', -10, -146], ['fox', 10, -146], ['foxElite', 0, -140]] },
@@ -302,6 +303,8 @@ export const FS_BOSS = {
 //        waves：at 'enter' 進入區域時出現的伏兵；at 'clear' 區域清空後再出現的增援（精英）。
 export const FS_STAGE1 = {
   roamers: FS_SPAWNS.slice(0, FS_SPAWNS.length - 6),
+  // 補血食物（world/Food.js）：[種類, x, z]；包子回 30%、仙桃回 60%。foodDrop＝小妖倒下掉包子的機率
+  food: [['bun', 3, 36], ['drum', -6, 8], ['peach', 6, -6], ['bun', -8, -28], ['bun', 8, -52], ['drum', -14, -88], ['peach', 14, -96], ['bun', -14, -132], ['drum', 14, -132], ['peach', 0, -154]], foodDrop: 1,
   areas: [
     { id: 'village', name: '村落', objective: '清除村中妖獸', zone: [-15, 52], barrierZ: -15, respawn: [0, 50],
       waves: [
@@ -592,7 +595,9 @@ export const FS_ANIM = {
   }])),
   // 獸神化獸形：施法 Cast、甩尾 TailWhip、變身吼叫 Howl
   yangjian_s: { ...BEAST_ANIM, ...COMBO_ANIM }, nezha_s: BEAST_ANIM, aobing_s: { hover: true, idle: { clip: 'Idle', speed: 1 }, walk: { clip: 'Idle', speed: 1 }, run: { clip: 'Idle', speed: 1 }, dash: { clip: 'Idle', speed: 1 }, dodge: { clip: 'Idle', speed: 1 }, jump: { clip: 'Idle', speed: 1 }, /* 使用者要求：移動時只播待機動作，不左右擺動 */ attack: { clip: 'Fly', speed: 1.7 }, hurt: { clip: 'Fly', speed: 1.5 }, skill: { clip: 'Fly', speed: 1.5 }, spin: { clip: 'TailWhip', speed: 1.3 }, transform: { clip: 'Fly', speed: 1.2 } }, // 獸神化敖丙：飛龍，除了甩尾以外全部用 Fly（Attack／Hit／Cast／Howl 都是四腳著地的姿勢，不用）
-  huangtianhua_s: BEAST_ANIM, daji_s: { ...BEAST_ANIM, mv_claw: { clip: 'Attack', speed: 1.1 }, mv_orbs: { clip: 'Cast', speed: 1.2 }, mv_storm: { clip: 'TailWhip', speed: 1 }, mv_spouts: { clip: 'Howl', speed: 1.3 }, mv_charge: { clip: 'Run', speed: 1.5 } }, /* 第五關 Boss 九尾妖狐也用 daji_s：mv_<招式> 只給 Boss 用 */ // （修正：這行原本接在上面註解後面，被當成註解而沒生效）
+  huangtianhua_s: BEAST_ANIM,
+  // 獸神化妲己：玩家獸形＋第五關頭目九尾妖狐共用；mv_*＝頭目招式對應的動作（玩家不會用到）
+  daji_s: { ...BEAST_ANIM, mv_claw: { clip: 'Attack', speed: 1 }, mv_storm: { clip: 'TailWhip', speed: 1 }, mv_orbs: { clip: 'Cast', speed: 1.2 }, mv_spouts: { clip: 'Cast', speed: 1 }, mv_charge: { clip: 'Run', speed: 1.6 } }, // （修正：這行原本接在上面註解後面，被當成註解而沒生效）
   leizhenzi_s: { hover: true, idle: { clip: 'Fly', speed: 1 }, walk: { clip: 'Fly', speed: 1 }, run: { clip: 'Fly', speed: 1 }, dash: { clip: 'Fly', speed: 1 }, dodge: { clip: 'Fly', speed: 1 }, jump: { clip: 'Fly', speed: 1 }, /* 使用者要求：移動時也只播飛行待機動作，不走路、不擺動 */ skill: { clip: 'Thunder', speed: 1.4 }, spin: { clip: 'Attack', speed: 1.3 }, transform: { clip: 'Thunder', speed: 1 } }, // 獸神化雷震子：一直飛
   yangjian_h: { ...COMBO_ANIM }, yangjian_d: { ...COMBO_ANIM }, daji_h: {}, daji_d: {}, nezha_h: {}, nezha_d: { ring: { clip: 'RingThrow', speed: 1.3 } }, xiaotian: {}, kui_boss: {}, pheasant_boss: {}, huangtianhua_h: {}, huangtianhua_d: {}, leizhenzi_h: { jump: { clip: 'Fly', speed: 1.2 } }, leizhenzi_d: { jump: { clip: 'Fly', speed: 1.2 } }, aobing_h: {}, aobing_d: { jump: { clip: 'Fly', speed: 1.2 } }, // 雷震子跳躍用雷翼飛行
 };

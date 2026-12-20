@@ -236,7 +236,7 @@ export class CombatFx {
     try {
       if (!this.audio) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; this.audio = new AC(); }
       const a = this.audio, t = a.currentTime, o = a.createOscillator(), gn = a.createGain(); o.connect(gn); gn.connect(a.destination);
-      const S = { swing: [380, 120, 0.08, 'sawtooth', 0.05], hit: [180, 60, 0.12, 'square', 0.08], crit: [520, 90, 0.18, 'square', 0.09], skill: [260, 640, 0.25, 'triangle', 0.08], dodge: [600, 300, 0.1, 'sine', 0.05], jump: [300, 520, 0.1, 'sine', 0.04], land: [120, 60, 0.08, 'sine', 0.05], hurt: [140, 70, 0.2, 'sawtooth', 0.08], block: [900, 700, 0.06, 'square', 0.05], die: [200, 40, 0.5, 'sawtooth', 0.08], orb: [700, 400, 0.15, 'sine', 0.04], transform: [200, 900, 0.9, 'sawtooth', 0.09], ready: [660, 990, 0.3, 'triangle', 0.07] }[kind];
+      const S = { swing: [380, 120, 0.08, 'sawtooth', 0.05], hit: [180, 60, 0.12, 'square', 0.08], crit: [520, 90, 0.18, 'square', 0.09], skill: [260, 640, 0.25, 'triangle', 0.08], dodge: [600, 300, 0.1, 'sine', 0.05], pickup: [520, 1040, 0.2, 'sine', 0.07], jump: [300, 520, 0.1, 'sine', 0.04], land: [120, 60, 0.08, 'sine', 0.05], hurt: [140, 70, 0.2, 'sawtooth', 0.08], block: [900, 700, 0.06, 'square', 0.05], die: [200, 40, 0.5, 'sawtooth', 0.08], orb: [700, 400, 0.15, 'sine', 0.04], transform: [200, 900, 0.9, 'sawtooth', 0.09], ready: [660, 990, 0.3, 'triangle', 0.07] }[kind];
       if (!S) return; o.type = S[3]; o.frequency.setValueAtTime(S[0], t); o.frequency.exponentialRampToValueAtTime(S[1], t + S[2]);
       gn.gain.setValueAtTime(S[4] * this.volume, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + S[2]); o.start(t); o.stop(t + S[2] + 0.02);
     } catch (e) { /* 音效失敗不影響遊戲 */ }

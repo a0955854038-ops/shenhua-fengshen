@@ -47,6 +47,7 @@ const STAGES = {
 };
 import { BGM_CONFIG } from './audio/Bgm.js';
 import { Analytics } from './net/Analytics.js';
+import { FoodField } from './world/Food.js';
 
 // ---- 手機除錯面板：攔截錯誤訊息，畫面沒有東西時自動顯示（點右上 FPS 也可開關）----
 const DIAG = { errors: [] };
@@ -200,6 +201,8 @@ class FsGame {
     if (tok !== this._resetTok || mode !== this.mode) return;
     if (this.mode === 'story') await this.loadStage(this.stageId);
     if (tok !== this._resetTok) return;
+    if (this.food) { this.food.dispose(); this.food = null; } // 補血食物：依關卡設定擺放
+    if (this.mode === 'story') { const C = STAGES[this.stageId].cfg; this.food = new FoodField(this.scene, (C && C.food) || [], { dropRate: C && C.foodDrop != null ? C.foodDrop : 1 }); } /* 每一關的敵人都會隨機掉食物，機率看敵人強弱（見 Food.js maybeDrop） */
     this.spawnEnemies(); this.combat.clear(); this.hero.spawn.copy(this.world.spawn); this.hero.reset(); this.hero.tf.count = 0; if (this.beast) this.beast.reset(); this.loadBeastView(this.hero); this.hero.tf.awakened = this.isAwakened(this.soul.id); this.refreshSkillNames(); this.lock = null; this.cam.target.copy(this.world.spawn); this.cam.yaw = 0; this.setPaused(false);
     this.restoreCam();
     $('scRetry').style.display = ''; this.clearGameOver(); if (this.mode === 'story') this.stageSouls = ShenHun.value; // 進關時的神魂（神魂耗盡重新挑戰時還原）
@@ -344,7 +347,7 @@ class FsGame {
     this.settings.lastSoul = id; saveSettings(this.settings); this.stats.setSoul(id);
   }
   openSelect() {
-    this.stats.stageEnd('leave'); // 統計：沒過關就回選單＝中途離開（已過關／失敗的那筆已經結束，不會重複）
+    this.stats.stageEnd('leave'); if (this.food) { this.food.dispose(); this.food = null; } // 統計：沒過關就回選單＝中途離開（已過關／失敗的那筆已經結束，不會重複）
     if (this.story) { this.story.dispose(); this.story = null; }
     this.mode = 'select'; this.setPaused(false); this.clearGameOver(); this.spawnEnemies(); this.combat.clear(); this.hero.reset(); this.hero.yaw = 0; this.restoreCam();
     this.useWorld(this.stageId).then(() => { if (this.mode !== 'select') return; this.spawnEnemies(); this.hero.spawn.copy(this.world.spawn); this.hero.reset(); this.cam.target.copy(this.world.spawn); });
@@ -381,12 +384,13 @@ class FsGame {
   refreshSkillNames() { const sk = this.hero.skills; sk.forEach((S, i) => { for (const el of document.querySelectorAll(`[data-skill="${i}"]`)) { const n = el.querySelector('.sn'); if (n) n.textContent = this.hero.skillLocked(i) ? '🔒' + S.name : (el.classList.contains('tb') ? S.name.slice(0, 2) : S.name); } }); if (document.body.classList.contains('divine') !== this.hero.divine) for (const el of document.querySelectorAll('[data-skill]')) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } document.body.classList.toggle('divine', this.hero.divine); }
   onEnemyKilled(e) {
     this.fx.vfx.death(e.pos, null, e.isBoss); this.fx.pfx.play(e.isBoss ? 'bigBoom' : 'poof', { x: e.pos.x, y: 0, z: e.pos.z }, { size: e.isBoss ? 1.3 : Math.min(1.6, 0.7 + (e.radius || 0.5) * 0.6), speed: e.isBoss ? 1.2 : 1.4 });
-    this.kills++; if (this.lock === e) this.lock = null; this.soulReward(e);
+    this.kills++; if (this.lock === e) this.lock = null; this.soulReward(e); if (this.food) this.food.maybeDrop(e);
     if (this.story) this.story.onKill(e);
     if (this.mode === 'sandbox' && !this.cleared && this.enemies.every((x) => !x.alive)) { this.cleared = true; $('clear').style.display = 'block'; }
   }
-  onHeroDamaged(dmg, blocked) { this.fx.number(this.hero.pos, (blocked ? '格擋 ' : '-') + dmg, blocked ? 'block' : 'hurt'); this.fx.sound(blocked ? 'block' : 'hurt'); addTrauma(this.cam, blocked ? 0.1 : 0.3); if (!blocked) $('flash').classList.add('on'); setTimeout(() => $('flash').classList.remove('on'), 90); }
-  onDodged() { if (this.time - (this.lastDodgeMsg || 0) > 0.4) { this.lastDodgeMsg = this.time; this.fx.number(this.hero.pos, '閃避', 'dodge'); } }
+  onHeroDamaged(dmg, blocked) {
+    if (blocked && this._tutPraise === 'guard') { this._tutPraise = null; this.fx.number(this.hero.pos, '格擋成功！', 'skillname'); } /* 格擋教學後第一次成功 */ this.fx.number(this.hero.pos, (blocked ? '格擋 ' : '-') + dmg, blocked ? 'block' : 'hurt'); this.fx.sound(blocked ? 'block' : 'hurt'); addTrauma(this.cam, blocked ? 0.1 : 0.3); if (!blocked) $('flash').classList.add('on'); setTimeout(() => $('flash').classList.remove('on'), 90); }
+  onDodged() { if (this.time - (this.lastDodgeMsg || 0) > 0.4) { this.lastDodgeMsg = this.time; if (this._tutPraise === 'dodge') { this._tutPraise = null; this.fx.number(this.hero.pos, '閃避成功！', 'skillname'); } else this.fx.number(this.hero.pos, '閃避', 'dodge'); } }
   // ---- 神魂（生命次數＝回魂丹）----
   get shenhun() { return ShenHun; }
   // 神魂靠打擊慢慢累積：每隻敵人的神魂量＝體力 ÷ hpPerSoul（Boss／頭目用 bossHpPerSoul）× 關卡加成；打掉幾成體力就拿幾成
@@ -402,9 +406,33 @@ class FsGame {
   // ---- 第一關神化教學：神魂夠神化、身邊有妖怪時跳出一次（存檔記住看過）----
   tutDone(k) { const t = load(KEYS.tut, {}); return !!t[k]; }
   setTutDone(k) { const t = load(KEYS.tut, {}); t[k] = 1; save(KEYS.tut, t); }
+  // 操作教學卡片（格擋／閃避／離開關卡／食物）：key 存檔只出現一次；targets＝要發亮的按鍵；hold＝暫停遊戲
+  showTut(key, title, text, targets = [], { hold = true, auto = 0 } = {}) {
+    this.setTutDone(key); this._tutOpen = key; this.tutHold = hold && !this.coop.active; // 連線時不暫停
+    $('tutCardTitle').textContent = '✦ ' + title; $('tutCardText').textContent = text; $('tutCard').classList.toggle('nohold', !hold);
+    this._tutGlow = targets.map((q) => document.querySelector(q)).filter(Boolean); this._tutGlow.forEach((el) => el.classList.add('tutGlow'));
+    $('tutCard').classList.add('show'); if (this.tutHold && document.pointerLockElement) document.exitPointerLock();
+    clearTimeout(this._tutT); if (auto || this.coop.active) this._tutT = setTimeout(() => this.closeTut(), (auto || 9) * 1000);
+  }
+  closeTut() {
+    clearTimeout(this._tutT); const k = this._tutOpen; this.tutHold = false; this._tutOpen = false; $('tutCard').classList.remove('show');
+    (this._tutGlow || []).forEach((el) => el.classList.remove('tutGlow')); this._tutGlow = null; this._tutClosedAt = this.time; if (k === 'guard' || k === 'dodge') this._tutPraise = k;
+  }
   updateTutorial() {
     const S = this.story, h = this.hero, tf = h.tf; if (this.tutHold || this._tutOpen) return;
-    if (this.mode !== 'story' || this.stageId !== 'stage1' || !S || this.tutDone('tf')) return;
+    if (this.mode !== 'story' || this.stageId !== 'stage1' || !S) return;
+    if (S.cutscene || S.freeze || this.paused || this.gameOver || !h.alive || $('dlg').classList.contains('show')) return;
+    if (this.time - (this._tutClosedAt ?? -99) < 2.5) return; // 兩個教學之間隔一下
+    const mob = this.isMobile;
+    // 格擋、閃避：小妖要出手（蓄力）而且很近的時候教（先格擋，下一次再閃避）
+    const threat = !h.busy && this.enemies.find((e) => e.alive && !e.isBoss && e.state === 'windup' && Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z) < 5);
+    if (threat && !this.tutDone('guard')) return this.showTut('guard', '格擋教學', mob ? '妖獸要出手了！\n按住右下的「格擋」鍵擋住，正面來的攻擊傷害減少 75%。\n（現在按「格擋」就會開始擋）' : '妖獸要出手了！\n按住滑鼠右鍵（或 K）格擋，正面來的攻擊傷害減少 75%。\n（現在按右鍵／K 就會開始擋）', mob ? ['#tBlock'] : []);
+    if (threat && this.tutDone('guard') && !this.tutDone('dodge') && this.time - this._tutClosedAt > 5) return this.showTut('dodge', '閃避教學', mob ? '也可以按「閃避」翻滾躲開！\n翻滾的瞬間無敵，攻擊打不到你，可以配合搖桿往旁邊翻。\n（現在按「閃避」就會翻滾）' : '也可以按 Shift 翻滾躲開！\n翻滾的瞬間無敵，攻擊打不到你，可以配合方向鍵往旁邊翻。\n（現在按 Shift 就會翻滾）', mob ? ['#tDodge'] : ['.sk[data-dodge]']);
+    // 離開關卡：神化教過之後，第一次體力低於 35%，或要前往天壇打 Boss 時
+    if (this.tutDone('tf') && !this.tutDone('leave') && (h.hp < h.hpMax * 0.35 || S.phase === 'travel')) return this.showTut('leave', '離開關卡', '打不過的話，可以按左上角的「⇤」離開關卡，回到選關畫面。\n已經得到的神魂都會保留，不會減少。', ['#btnLeave']);
+    // 食物：第一次看到地上的食物（不暫停，7 秒後收起）
+    if (!this.tutDone('food') && this.food) { const f = this.food.nearest(h.pos, 9); if (f) return this.showTut('food', '補體力', `地上的${f.T.name}可以補體力（回復 ${Math.round(f.T.heal * 100)}%），走過去就會吃掉。\n體力滿的時候不會吃，會留在原地。`, [], { hold: false, auto: 7 }); }
+    if (this.tutDone('tf')) return;
     // 救完村民（Stage1 設 tutTfReady）、劇情對話結束、恢復操作後才教
     if (S.cutscene || S.freeze || this.paused || this.gameOver || !S.tutTfReady || $('dlg').classList.contains('show')) return;
     if (!h.alive || h.busy || !tf.ready) return;
@@ -488,7 +516,7 @@ class FsGame {
     if (this.story) this.story.update(dt);
     if (this.pet) { if (Math.hypot(this.pet.pos.x - this.hero.pos.x, this.pet.pos.z - this.hero.pos.z) > 30) this.pet.pos.set(this.hero.pos.x - 1.8, 0, this.hero.pos.z + 1); this.pet.update(dt, this.mode === 'select' || !!(this.story && (this.story.freeze || this.story.cutscene))); }
     if (this.mode !== 'select' && !(this.story && this.story.freeze)) for (const e of this.enemies) e.update(dt, this);
-    this.combat.update(dt, this);
+    this.combat.update(dt, this); if (this.food) this.food.update(dt, this.hero, this);
     if (this.lock && !this.lock.alive) this.lock = null;
     this.comboT -= dt; if (this.comboT <= 0) this.comboN = 0;
   }
@@ -512,7 +540,8 @@ class FsGame {
     I.rot = 0; I.wheel = 0; I.edges.clear();
     if (cmd.pause) this.setPaused(!this.paused);
     if (cmd.reset && ((this.cleared && this.mode === 'sandbox') || this.paused)) this.resetScene();
-    if (this.tutHold && cmd.transform) this.closeTutTf(true); // 教學中按 G／點神化鍵：直接神化
+    if (this.tutHold && cmd.transform && !this._tutOpen) this.closeTutTf(true); // 教學中按 G／點神化鍵：直接神化
+    if (this.tutHold && ((this._tutOpen === 'guard' && cmd.block) || (this._tutOpen === 'dodge' && cmd.dodge))) this.closeTut(); // 格擋／閃避教學：直接按就開始
     if (!this.paused && !this.tutHold) {
       if (cmd.lock) this.toggleLock();
       this.acc += dt * (this.timeScale || 1); let n = 0; let first = true;
@@ -626,7 +655,7 @@ class FsGame {
     $('selStart').onclick = () => this.startStory();
     $('scRetry').onclick = () => this.resetScene();
     $('scSelect').onclick = () => this.openSelect();
-    $('tutTfGo').onclick = () => this.closeTutTf(true); $('tutTfOk').onclick = () => this.closeTutTf(false);
+    $('tutTfGo').onclick = () => this.closeTutTf(true); $('tutTfOk').onclick = () => this.closeTutTf(false); $('tutCardOk').onclick = () => this.closeTut();
     $('goRetry').onclick = () => this.retryAfterGameOver(); $('goSelect').onclick = () => { ShenHun.set(Math.max(this.stageSouls || 0, FS_RULES.retryMin || 0)); this.openSelect(); };
     $('scNext').onclick = () => this.nextStage();
     // 多人連線大廳
