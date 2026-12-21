@@ -68,7 +68,7 @@ export class Boss {
     g.fx.number(this.pos, (crit ? '暴擊 ' : '') + dmg, crit ? 'crit' : ''); g.fx.spark({ x: this.pos.x, y: 0.8, z: this.pos.z }, crit ? 0xffd34a : 0xffe0e8, crit ? 10 : 6); g.fx.sound(crit ? 'crit' : 'hit');
     if (this.hp <= 0) { this.hp = 0; this.alive = false; this.setState('dead'); this.hideWarn(); this.play('death', { loop: false, fade: 0.2 }); g.onEnemyKilled(this); g.fx.sound('die'); return; }
     if (this.phase === 1 && this.hp <= this.hpMax * this.T.phase2.at) { this.phase = 2; this.roar(); g.onBossPhase && g.onBossPhase(this); }
-    if (this.phase === 2 && this.T.phase3 && this.hp <= this.hpMax * this.T.phase3.at) { this.phase = 3; this.roar(); g.onBossPhase && g.onBossPhase(this); }
+    if (this.phase === 2 && this.T.phase3 && this.hp <= this.hpMax * this.T.phase3.at) { this.phase = 3; g.onBossPhase && g.onBossPhase(this); }
     this.poise += dmg * (heavy ? 1.3 : 1);
     if (this.poise >= this.hpMax * this.T.poise && this.state !== 'stagger') {
       this.poise = 0; this.hideWarn(); this.setState('stagger'); this.knockV = new THREE.Vector3(dir.x, 0, dir.z).multiplyScalar(4);
